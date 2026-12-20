@@ -6,7 +6,49 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.1.0-beta.1] \u2014 2026-04-23
+## [0.2.0-beta.1] — 2026-12-20
+
+### Fixed
+- **Silent/frozen first playback.** The Mix, Output and makeup smoothers
+  were set with `setTargetValue` but never advanced, so on first playback
+  Mix and Output sat at 0 and the plugin rendered silence (or froze until
+  the host re-prepared it). Smoothers are now initialised at the current
+  parameter values and advanced per sample.
+- **Block-size-dependent sound.** Crest-factor analysis ran per host block,
+  so threshold/ratio/timing jumped block to block and a render differed
+  from a DAW at another buffer size. Analysis is now time-based
+  (exponential peak/RMS windows) and derived targets are time-smoothed.
+- **Clip was always-on loudness.** `tanh(1.35x)/tanh(1.35)` added roughly
+  +3.8 dB of small-signal lift and un-oversampled saturation. Clip is now a
+  4x-oversampled `tanh(x)` ceiling: unity small-signal gain, 0 dBFS ceiling,
+  latency reported to the host.
+- Output gain no longer processes the full prepared buffer, and buffer
+  copies no longer rely on `makeCopyOf(..., true)` reallocation behaviour.
+- Gain smoothing runs four times faster than the detector envelope so the
+  cascaded attack/release stays close to the nominal times instead of
+  roughly doubling them.
+
+### Added
+- Seven factory presets (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus
+  Tight, Dark / Heavy Bus, Parallel Smash, Soft Vintage) with host program
+  support and an editor preset selector. Current program is saved in state.
+- Standard host Bypass parameter (true bypass).
+- Mono-in/mono-out support alongside stereo.
+- Parameter units (%, Hz, dB) for host automation displays.
+- Editor: resizable, gain-reduction bar meter, tooltips, unit readouts,
+  Maid Audio branding.
+- Reproducible build: JUCE pinned to 8.0.0 via FetchContent when no local
+  JUCE is supplied; C++20; version numbers aligned (0.2.0).
+- Linux and Windows CI jobs beside the universal macOS job.
+- `docs/PAPER.md` — design paper with DSP mathematics, literature review
+  and measurements; `tools/measure_gluemaid.py` — pedalboard measurement
+  harness; `docs/MEASUREMENTS.md` — measured results.
+
+### Changed
+- README rewritten with controls, presets, install and build instructions;
+  licence section now matches the shipped MIT LICENSE.
+
+## [0.1.0-beta.1] — 2026-04-23
 
 ### Added
 - Universal (arm64 + x86_64) macOS VST3 + AU + Standalone CI build

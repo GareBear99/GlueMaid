@@ -1,6 +1,23 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+//==============================================================================
+const std::vector<GlueMaidAudioProcessor::Preset>& GlueMaidAudioProcessor::getPresets()
+{
+    //        name               glue  punch  soft   scHp   mix    out    clip
+    static const std::vector<Preset> presets = {
+        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true  },
+        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true  },
+        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true  },
+        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true  },
+        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true  },
+        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true  },
+        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false },
+    };
+    return presets;
+}
+
+//==============================================================================
 GlueMaidAudioProcessor::GlueMaidAudioProcessor()
 : AudioProcessor (BusesProperties().withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                                  .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
@@ -22,35 +39,88 @@ bool GlueMaidAudioProcessor::producesMidi() const { return false; }
 bool GlueMaidAudioProcessor::isMidiEffect() const { return false; }
 double GlueMaidAudioProcessor::getTailLengthSeconds() const { return 0.0; }
 
-int GlueMaidAudioProcessor::getNumPrograms() { return 1; }
-int GlueMaidAudioProcessor::getCurrentProgram() { return 0; }
-void GlueMaidAudioProcessor::setCurrentProgram (int) {}
-const juce::String GlueMaidAudioProcessor::getProgramName (int) { return {}; }
+int GlueMaidAudioProcessor::getNumPrograms() { return (int) getPresets().size(); }
+int GlueMaidAudioProcessor::getCurrentProgram() { return currentProgram; }
+
+void GlueMaidAudioProcessor::setCurrentProgram (int index)
+{
+    if (juce::isPositiveAndBelow (index, getNumPrograms()))
+        applyPreset (index);
+}
+
+const juce::String GlueMaidAudioProcessor::getProgramName (int index)
+{
+    if (juce::isPositiveAndBelow (index, getNumPrograms()))
+        return getPresets()[(size_t) index].name;
+    return {};
+}
+
 void GlueMaidAudioProcessor::changeProgramName (int, const juce::String&) {}
+
+void GlueMaidAudioProcessor::applyPreset (int index)
+{
+    currentProgram = index;
+    const auto& p = getPresets()[(size_t) index];
+
+    auto set = [this] (const char* id, float value)
+    {
+        if (auto* param = apvts.getParameter (id))
+            param->setValueNotifyingHost (param->convertTo0to1 (value));
+    };
+
+    set (IDs::glue,   p.glue);
+    set (IDs::punch,  p.punch ? 1.0f : 0.0f);
+    set (IDs::soft,   p.soft  ? 1.0f : 0.0f);
+    set (IDs::scHp,   p.scHp);
+    set (IDs::mix,    p.mix);
+    set (IDs::output, p.output);
+    set (IDs::clip,   p.clip  ? 1.0f : 0.0f);
+    dirty.store (true, std::memory_order_release);
+}
 
 bool GlueMaidAudioProcessor::hasEditor() const { return true; }
 juce::AudioProcessorEditor* GlueMaidAudioProcessor::createEditor() { return new GlueMaidAudioProcessorEditor (*this); }
 
 bool GlueMaidAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-    return layouts.getChannelSet(true, 0)  == juce::AudioChannelSet::stereo()
-        && layouts.getChannelSet(false, 0) == juce::AudioChannelSet::stereo();
+    const auto in  = layouts.getChannelSet (true, 0);
+    const auto out = layouts.getChannelSet (false, 0);
+    return in == out
+        && (in == juce::AudioChannelSet::stereo() || in == juce::AudioChannelSet::mono());
+}
+
+juce::RangedAudioParameter* GlueMaidAudioProcessor::getBypassParameter() const
+{
+    return apvts.getParameter (IDs::bypass);
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout GlueMaidAudioProcessor::createParams()
 {
     using P = juce::AudioParameterFloat;
     using B = juce::AudioParameterBool;
+    using Attr = juce::AudioParameterFloatAttributes;
 
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
-    layout.add(std::make_unique<P>(IDs::glue,   "Glue",   juce::NormalisableRange<float>(0.f, 100.f, 0.01f), 40.f));
-    layout.add(std::make_unique<B>(IDs::punch,  "Punch",  true));
-    layout.add(std::make_unique<B>(IDs::soft,   "Soft",   false));
-    layout.add(std::make_unique<P>(IDs::scHp,   "SC HP",  juce::NormalisableRange<float>(20.f, 250.f, 0.01f, 0.35f), 90.f));
-    layout.add(std::make_unique<P>(IDs::mix,    "Mix",    juce::NormalisableRange<float>(0.f, 100.f, 0.01f), 100.f));
-    layout.add(std::make_unique<P>(IDs::output, "Output", juce::NormalisableRange<float>(-24.f, 24.f, 0.01f), 0.f));
-    layout.add(std::make_unique<B>(IDs::clip,   "Clip",   true));
+    // Parameter IDs and defaults are unchanged from the original release so
+    // existing sessions and automation restore identically. Units/labels are
+    // new; "bypass" is the standard host bypass parameter.
+    layout.add(std::make_unique<P>(juce::ParameterID{IDs::glue, 1},   "Glue",
+                 juce::NormalisableRange<float>(0.f, 100.f, 0.01f), 40.f,
+                 Attr().withLabel ("%")));
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::punch, 1},  "Punch",  true));
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::soft, 1},   "Soft",   false));
+    layout.add(std::make_unique<P>(juce::ParameterID{IDs::scHp, 1},   "SC HP",
+                 juce::NormalisableRange<float>(20.f, 250.f, 0.01f, 0.35f), 90.f,
+                 Attr().withLabel ("Hz")));
+    layout.add(std::make_unique<P>(juce::ParameterID{IDs::mix, 1},    "Mix",
+                 juce::NormalisableRange<float>(0.f, 100.f, 0.01f), 100.f,
+                 Attr().withLabel ("%")));
+    layout.add(std::make_unique<P>(juce::ParameterID{IDs::output, 1}, "Output",
+                 juce::NormalisableRange<float>(-24.f, 24.f, 0.01f), 0.f,
+                 Attr().withLabel ("dB")));
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::clip, 1},   "Clip",   true));
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::bypass, 1}, "Bypass", false));
 
     return layout;
 }
@@ -63,7 +133,7 @@ void GlueMaidAudioProcessor::parameterChanged (const juce::String&, float)
 void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     sr = (float) sampleRate;
-    const int maxBlock = std::max(64, samplesPerBlock);
+    maxBlock = std::max(64, samplesPerBlock);
 
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sr;
@@ -76,82 +146,89 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
         scHP[ch].prepare(spec);
     }
 
-    outGain.reset();
-    outGain.prepare(spec);
-    outGain.setRampDurationSeconds(0.02);
+    clipOversampler.initProcessing ((size_t) maxBlock);
+    clipOversampler.reset();
+    setLatencySamples ((int) std::round (clipOversampler.getLatencyInSamples()));
 
     dryCopy.setSize(2, maxBlock, false, false, true);
     wetBuf.setSize(2, maxBlock, false, false, true);
 
+    // Initialise smoothers AT the current parameter values. The original code
+    // reset() them (current = target = 0) and never advanced them, which made
+    // first playback silent/frozen; see docs/PAPER.md §6.
     mixSm.reset(sr, 0.02);
     outSm.reset(sr, 0.02);
-    glueSm.reset(sr, 0.05);
+    makeupSm.reset(sr, 0.05);
+    mixSm.setCurrentAndTargetValue (clamp01 (apvts.getRawParameterValue(IDs::mix)->load() / 100.0f));
+    outSm.setCurrentAndTargetValue (dbToLin (apvts.getRawParameterValue(IDs::output)->load()));
+    makeupSm.setCurrentAndTargetValue (1.0f);
 
     env = 0.0f;
     gainSmooth = 1.0f;
+    grAvgDb = 0.0f;
+    peakEnv = 0.0f;
+    meanSqEnv = 0.0f;
+    crestSmooth = 2.0f;
+    targetsInitialised = false;
 
     dirty.store(true, std::memory_order_release);
 }
 
 void GlueMaidAudioProcessor::releaseResources() {}
 
-void GlueMaidAudioProcessor::analyzeBlock(const juce::AudioBuffer<float>& buffer)
-{
-    double sumSq = 0.0;
-    float peak = 0.0f;
-    const int n = buffer.getNumSamples();
-
-    for (int ch=0; ch<2; ++ch)
-    {
-        const float* x = buffer.getReadPointer(ch);
-        for (int i=0; i<n; ++i)
-        {
-            const float v = x[i];
-            sumSq += (double)v * (double)v;
-            peak = std::max(peak, std::abs(v));
-        }
-    }
-
-    inRms = std::sqrt((float)(sumSq / (double)(n * 2)));
-    inCrest = peak / std::max(inRms, 1.0e-6f);
-
-    meters.inRms.store(inRms, std::memory_order_relaxed);
-    meters.crest.store(inCrest, std::memory_order_relaxed);
-}
-
-void GlueMaidAudioProcessor::updateTargetsIfNeeded()
+// Program-dependent targets. Crest factor comes from exponential peak/RMS
+// windows (time constants in seconds, updated per sample in processBlock),
+// and the derived targets are themselves smoothed with a time constant based
+// on elapsed samples — so behaviour no longer depends on host block size.
+void GlueMaidAudioProcessor::updateTargets (int numSamples)
 {
     const float glue01 = clamp01(apvts.getRawParameterValue(IDs::glue)->load() / 100.0f);
     const bool punch   = apvts.getRawParameterValue(IDs::punch)->load() > 0.5f;
     const bool soft    = apvts.getRawParameterValue(IDs::soft)->load() > 0.5f;
 
-    glueSm.setTargetValue(glue01);
-
-    // Transientness proxy from crest
-    const float t = clamp01(juce::jmap(inCrest, 1.2f, 8.0f, 0.0f, 1.0f));
+    // Transientness proxy from crest factor (peak/RMS, linear).
+    const float t = clamp01(juce::jmap(crestSmooth, 1.2f, 8.0f, 0.0f, 1.0f));
     const float sustain = 1.0f - t;
 
-    targetThreshDb = -8.0f - 22.0f * glue01 - 4.0f * sustain;
-
-    targetRatio = 1.4f + 2.6f * glue01;
-    if (soft) targetRatio *= 0.75f;
-    targetRatio = juce::jlimit(1.2f, 6.0f, targetRatio);
-
-    targetKneeDb = soft ? (10.0f + 6.0f * glue01) : (4.0f + 4.0f * glue01);
+    const float thresh = -8.0f - 22.0f * glue01 - 4.0f * sustain;
+    float ratio = 1.4f + 2.6f * glue01;
+    if (soft) ratio *= 0.75f;
+    ratio = juce::jlimit(1.2f, 6.0f, ratio);
+    const float knee = soft ? (10.0f + 6.0f * glue01) : (4.0f + 4.0f * glue01);
 
     const float atkBase = soft ? 16.0f : 10.0f;
     const float relBase = soft ? 220.0f : 140.0f;
+    const float atk = juce::jlimit(2.0f, 80.0f,
+        atkBase + 22.0f * sustain + (punch ? (14.0f + 10.0f * t) : (4.0f * sustain)));
+    const float rel = juce::jlimit(40.0f, 900.0f,
+        relBase + 260.0f * sustain + 60.0f * glue01);
 
-    atkMs = atkBase + 22.0f * sustain + (punch ? (14.0f + 10.0f * t) : (0.0f + 4.0f * sustain));
-    relMs = relBase + 260.0f * sustain + 60.0f * glue01;
+    if (! targetsInitialised)
+    {
+        targetThreshDb = thresh; targetRatio = ratio; targetKneeDb = knee;
+        atkMs = atk; relMs = rel;
+        targetsInitialised = true;
+    }
+    else
+    {
+        // ~80 ms smoothing on derived targets, scaled by elapsed time.
+        const float a = 1.0f - std::exp (-(float) numSamples / (0.080f * sr));
+        targetThreshDb += a * (thresh - targetThreshDb);
+        targetRatio    += a * (ratio  - targetRatio);
+        targetKneeDb   += a * (knee   - targetKneeDb);
+        atkMs          += a * (atk    - atkMs);
+        relMs          += a * (rel    - relMs);
+    }
 
-    atkMs = juce::jlimit(2.0f, 80.0f, atkMs);
-    relMs = juce::jlimit(40.0f, 900.0f, relMs);
+    // Auto makeup: up to +6 dB from Glue amount plus a quarter of the
+    // (slowly averaged) gain reduction. Smoothed per sample via makeupSm.
+    const float makeupDb = juce::jlimit(0.0f, 6.0f, 0.6f * glue01 * 6.0f + 0.25f * grAvgDb);
+    makeupSm.setTargetValue (dbToLin (makeupDb));
 
     if (dirty.exchange(false, std::memory_order_acq_rel))
     {
         float scHpHz = apvts.getRawParameterValue(IDs::scHp)->load();
-        // Punch bias: protect low-end by raising detector HP a bit
+        // Punch bias: protect low-end by raising detector HP a bit.
         if (punch) scHpHz = juce::jlimit(20.0f, 250.0f, scHpHz + 30.0f);
 
         auto c = juce::dsp::IIR::Coefficients<float>::makeHighPass(sr, scHpHz, 0.707f);
@@ -164,140 +241,177 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
 {
     juce::ScopedNoDenormals noDenormals;
 
+    const int numCh = juce::jmin (buffer.getNumChannels(), 2);
     const int n = buffer.getNumSamples();
-    if (n <= 0) return;
+    if (n <= 0 || numCh <= 0) return;
 
-    dryCopy.makeCopyOf(buffer, true);
+    // Hosts normally honour the prepared maximum; grow once if one does not,
+    // rather than copying with reallocation flags into undersized buffers.
+    if (n > dryCopy.getNumSamples())
+    {
+        dryCopy.setSize(2, n, false, false, true);
+        wetBuf.setSize(2, n, false, false, true);
+        clipOversampler.initProcessing ((size_t) n);
+    }
 
-    analyzeBlock(dryCopy);
-    updateTargetsIfNeeded();
+    for (int ch = 0; ch < numCh; ++ch)
+        dryCopy.copyFrom (ch, 0, buffer, ch, 0, n);
 
-    const float mix01 = clamp01(apvts.getRawParameterValue(IDs::mix)->load() / 100.0f);
-    const float outDb = apvts.getRawParameterValue(IDs::output)->load();
+    if (apvts.getRawParameterValue(IDs::bypass)->load() > 0.5f)
+    {
+        // True bypass: audio passes untouched (host latency compensation
+        // still applies). Meters keep reading the input.
+        double sumSq = 0.0;
+        for (int ch = 0; ch < numCh; ++ch)
+        {
+            const float* x = buffer.getReadPointer(ch);
+            for (int i = 0; i < n; ++i) sumSq += (double) x[i] * (double) x[i];
+        }
+        const float rms = std::sqrt ((float) (sumSq / (double) (n * numCh)));
+        meters.inRms.store (rms, std::memory_order_relaxed);
+        meters.outRms.store (rms, std::memory_order_relaxed);
+        meters.grDb.store (0.0f, std::memory_order_relaxed);
+        return;
+    }
+
+    updateTargets (n);
+
+    mixSm.setTargetValue (clamp01 (apvts.getRawParameterValue(IDs::mix)->load() / 100.0f));
+    outSm.setTargetValue (dbToLin (apvts.getRawParameterValue(IDs::output)->load()));
     const bool clipOn = apvts.getRawParameterValue(IDs::clip)->load() > 0.5f;
 
-    mixSm.setTargetValue(mix01);
-    outSm.setTargetValue(dbToLin(outDb));
+    for (int ch = 0; ch < numCh; ++ch)
+        wetBuf.copyFrom (ch, 0, dryCopy, ch, 0, n);
 
-    wetBuf.makeCopyOf(dryCopy, true);
+    // Detector envelope uses the nominal attack/release; the gain smoothing
+    // runs four times faster so the cascaded response stays close to the
+    // nominal times instead of roughly doubling them (measured, PAPER §5).
+    const float atkC  = std::exp(-1.0f / (0.001f * atkMs * sr));
+    const float relC  = std::exp(-1.0f / (0.001f * relMs * sr));
+    const float gAtkC = std::exp(-4.0f / (0.001f * atkMs * sr));
+    const float gRelC = std::exp(-4.0f / (0.001f * relMs * sr));
 
-    const float atkC = std::exp(-1.0f / (0.001f * atkMs * sr));
-    const float relC = std::exp(-1.0f / (0.001f * relMs * sr));
+    // Crest analysis windows: 300 ms peak/RMS decay, 150 ms crest smoothing.
+    const float crestDecay = std::exp(-1.0f / (0.300f * sr));
+    const float crestCoeff = std::exp(-1.0f / (0.150f * sr));
+    const float grAvgCoeff = std::exp(-1.0f / (0.500f * sr));
 
     float envLocal = env;
     float gLocal = gainSmooth;
     float grAcc = 0.0f;
+    double inSq = 0.0;
+
+    float* wet[2] = { wetBuf.getWritePointer(0), numCh > 1 ? wetBuf.getWritePointer(1) : nullptr };
+    const float* dry[2] = { dryCopy.getReadPointer(0), numCh > 1 ? dryCopy.getReadPointer(1) : nullptr };
 
     for (int i=0; i<n; ++i)
     {
-        const float l = wetBuf.getSample(0, i);
-        const float r = wetBuf.getSample(1, i);
+        const float l = dry[0][i];
+        const float r = numCh > 1 ? dry[1][i] : l;
 
+        // Time-based crest analysis on the dry input.
+        const float peak = juce::jmax (std::abs (l), std::abs (r));
+        const float ms = numCh > 1 ? 0.5f * (l * l + r * r) : l * l;
+        peakEnv = juce::jmax (peak, peakEnv * crestDecay);
+        meanSqEnv = ms + crestDecay * (meanSqEnv - ms);
+        const float crestNow = peakEnv / std::max (std::sqrt (meanSqEnv), 1.0e-6f);
+        crestSmooth = crestNow + crestCoeff * (crestSmooth - crestNow);
+        inSq += (double) ms;
+
+        // Stereo-linked detector: mean absolute value after sidechain HP.
         const float dl = scHP[0].processSample(l);
-        const float dr = scHP[1].processSample(r);
-        const float d = 0.5f * (std::abs(dl) + std::abs(dr));
+        const float d = numCh > 1 ? 0.5f * (std::abs(dl) + std::abs(scHP[1].processSample(r)))
+                                  : std::abs(dl);
 
         const float coeff = (d > envLocal) ? atkC : relC;
         envLocal = d + coeff * (envLocal - d);
 
-        float g = 1.0f;
-
-        const float xDb = linToDb(envLocal);
-        const float overDb = xDb - targetThreshDb;
-
+        // Soft-knee static curve (Giannoulis, Massberg & Reiss 2012, eq. 4):
+        // knee width distributed equally either side of threshold.
+        const float overDb = linToDb(envLocal) - targetThreshDb;
         float grDb = 0.0f;
-        if (overDb <= -targetKneeDb * 0.5f)
+        if (overDb >= targetKneeDb * 0.5f)
         {
-            grDb = 0.0f;
+            grDb = overDb * (1.0f - 1.0f / targetRatio);
         }
-        else if (overDb >= targetKneeDb * 0.5f)
-        {
-            grDb = overDb - (overDb / targetRatio);
-        }
-        else
+        else if (overDb > -targetKneeDb * 0.5f)
         {
             const float y = overDb + targetKneeDb * 0.5f;
-            const float k = targetKneeDb;
-            const float softOver = (y * y) / (2.0f * k);
-            grDb = softOver - (softOver / targetRatio);
+            const float softOver = (y * y) / (2.0f * targetKneeDb);
+            grDb = softOver * (1.0f - 1.0f / targetRatio);
         }
-
-        g = dbToLin(-grDb);
         grAcc += grDb;
+        grAvgDb = grDb + grAvgCoeff * (grAvgDb - grDb);
 
-        const float gcoeff = (g < gLocal) ? atkC : relC;
+        const float g = dbToLin(-grDb);
+        const float gcoeff = (g < gLocal) ? gAtkC : gRelC;
         gLocal = g + gcoeff * (gLocal - g);
 
-        wetBuf.setSample(0, i, l * gLocal);
-        wetBuf.setSample(1, i, r * gLocal);
+        // Per-sample smoothed makeup, parallel mix and output gain.
+        const float makeup = makeupSm.getNextValue();
+        const float mix = mixSm.getNextValue();
+        const float out = outSm.getNextValue();
+        const float wetGain = gLocal * makeup * mix * out;
+        const float dryGain = (1.0f - mix) * out;
+
+        wet[0][i] = l * wetGain + l * dryGain;
+        if (numCh > 1)
+            wet[1][i] = r * wetGain + r * dryGain;
     }
 
     env = envLocal;
     gainSmooth = gLocal;
 
-    const float grDbAvg = (n > 0) ? (grAcc / (float)n) : 0.0f;
-    meters.grDb.store(grDbAvg, std::memory_order_relaxed);
+    meters.grDb.store (grAcc / (float) n, std::memory_order_relaxed);
+    meters.inRms.store (std::sqrt ((float) (inSq / (double) n)), std::memory_order_relaxed);
+    meters.crest.store (crestSmooth, std::memory_order_relaxed);
 
-    // Subtle auto makeup based on glue and GR
-    const float glue01 = glueSm.getCurrentValue();
-    const float makeupDb = juce::jlimit(0.0f, 6.0f, 0.6f * glue01 * 6.0f + 0.25f * grDbAvg);
-    const float makeup = dbToLin(makeupDb);
-
-    for (int ch=0; ch<2; ++ch)
-    {
-        float* w = wetBuf.getWritePointer(ch);
-        for (int i=0; i<n; ++i)
-            w[i] *= makeup;
-    }
-
-    // Parallel mix
-    const float mix = mixSm.getCurrentValue();
-    for (int ch=0; ch<2; ++ch)
-    {
-        const float* dry = dryCopy.getReadPointer(ch);
-        float* w = wetBuf.getWritePointer(ch);
-        for (int i=0; i<n; ++i)
-            w[i] = w[i] * mix + dry[i] * (1.0f - mix);
-    }
-
-    // Output gain
-    outGain.setGainLinear(outSm.getCurrentValue());
-    {
-        juce::dsp::AudioBlock<float> blk(wetBuf);
-        juce::dsp::ProcessContextReplacing<float> ctx(blk);
-        outGain.process(ctx);
-    }
-
-    // Soft clip
+    // Soft-clip ceiling, 4x oversampled so tanh harmonics alias far less.
+    // y = tanh(x): unity small-signal gain, 0 dBFS ceiling. (The original
+    // tanh(1.35x)/tanh(1.35) added ~+3.8 dB of always-on lift; PAPER §5.)
     if (clipOn)
     {
-        const float k = 1.35f;
-        const float norm = std::tanh(k);
-        for (int ch=0; ch<2; ++ch)
+        juce::dsp::AudioBlock<float> blk (wetBuf.getArrayOfWritePointers(),
+                                          (size_t) numCh, (size_t) n);
+        auto up = clipOversampler.processSamplesUp (blk);
+        for (size_t ch = 0; ch < up.getNumChannels(); ++ch)
         {
-            float* y = wetBuf.getWritePointer(ch);
-            for (int i=0; i<n; ++i)
-                y[i] = std::tanh(k * y[i]) / norm;
+            float* y = up.getChannelPointer (ch);
+            for (size_t i = 0; i < up.getNumSamples(); ++i)
+                y[i] = std::tanh (y[i]);
+        }
+        clipOversampler.processSamplesDown (blk);
+
+        // The downsampling filter can ring a fraction of a dB past the
+        // tanh asymptote on transients (measured +1.98 dBFS peak on a
+        // burst train before this clamp). A final clamp at 0 dBFS keeps
+        // the ceiling honest; it only ever touches those overshoot peaks.
+        for (int ch = 0; ch < numCh; ++ch)
+        {
+            float* y = wetBuf.getWritePointer (ch);
+            for (int i = 0; i < n; ++i)
+                y[i] = juce::jlimit (-0.999f, 0.999f, y[i]);
         }
     }
 
-    buffer.makeCopyOf(wetBuf, true);
+    for (int ch = 0; ch < numCh; ++ch)
+        buffer.copyFrom (ch, 0, wetBuf, ch, 0, n);
 
-    // Output RMS
     double outSq = 0.0;
-    for (int ch=0; ch<2; ++ch)
+    for (int ch = 0; ch < numCh; ++ch)
     {
         const float* y = buffer.getReadPointer(ch);
-        for (int i=0; i<n; ++i)
-            outSq += (double)y[i] * (double)y[i];
+        for (int i = 0; i < n; ++i)
+            outSq += (double) y[i] * (double) y[i];
     }
-    const float outRms = std::sqrt((float)(outSq / (double)(n * 2)));
-    meters.outRms.store(outRms, std::memory_order_relaxed);
+    meters.outRms.store (std::sqrt ((float) (outSq / (double) (n * numCh))),
+                         std::memory_order_relaxed);
 }
 
 void GlueMaidAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
+    state.setProperty ("currentProgram", currentProgram, nullptr);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     copyXmlToBinary(*xml, destData);
 }
@@ -306,7 +420,12 @@ void GlueMaidAudioProcessor::setStateInformation (const void* data, int sizeInBy
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml && xml->hasTagName(apvts.state.getType()))
-        apvts.replaceState(juce::ValueTree::fromXml(*xml));
+    {
+        auto tree = juce::ValueTree::fromXml(*xml);
+        currentProgram = juce::jlimit (0, getNumPrograms() - 1,
+                                       (int) tree.getProperty ("currentProgram", 0));
+        apvts.replaceState(tree);
+    }
     dirty.store(true, std::memory_order_release);
 }
 

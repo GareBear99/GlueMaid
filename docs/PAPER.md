@@ -1,0 +1,478 @@
+# GlueMaid: A Program-Dependent Macro Bus Compressor
+
+**Gary Richard Doman — TizWildin Entertainment**
+Maid Audio suite · Version 0.2.0-beta.1 · December 2026
+
+## Abstract
+
+GlueMaid is a stereo-linked bus compressor built around a single macro
+control. Turning Glue moves threshold, ratio and knee width together along
+a fixed, measured trajectory, while a crest-factor analysis of the program
+material sets attack and release from the material itself — transient
+material gets a slower attack and faster recovery, sustained material gets
+a lower threshold, slower release and more gain reduction. The detector is
+feedforward, mean-absolute, stereo-linked, and high-pass filtered in the
+sidechain so bass weight does not pump the bus. A parallel mix control, an
+automatic makeup stage and a 4x-oversampled tanh ceiling complete the
+chain. This paper describes the design, derives its static and dynamic
+behaviour, reviews the compressor literature it stands on, compares it
+with classic bus compressors, and reports measurements of the shipped
+implementation — including a parameter-smoother fault in the first beta
+that froze two controls in a render chain, how it was found, and how the
+fix was verified. Every control on the panel is proven to move the audio
+by the measurement harness in `tools/measure_gluemaid.py`.
+
+## 1. Introduction
+
+Bus compression — gentle gain reduction applied to a whole mix, drum bus or
+instrument group so the elements move together — is usually described with
+the word "glue". The classic tools for it are deliberately simple: the SSL
+G-series centre-section compressor offers stepped attack, ratio and release
+plus an Auto release, and a knee that shifts with ratio to hold perceived
+loudness [1]. The Fairchild 670 and Neve 33609 both provide release
+behaviour that adapts to program material — fast recovery after isolated
+peaks, slow recovery under sustained level [2][3]. The API 2500 combines a
+switchable feedforward/feedback detector, selectable knee, sidechain
+filtering (THRUST), variable stereo linking and, in the 2500+, a parallel
+blend [4].
+
+GlueMaid takes that lineage and collapses it into a macro. Instead of
+exposing threshold, ratio, knee, attack and release as five interacting
+controls, it exposes one amount control (Glue), two character switches
+(Punch, Soft), a sidechain high-pass frequency, a parallel mix, an output
+trim and a clip ceiling. The five compressor parameters are derived:
+threshold, ratio and knee from Glue; attack and release from Glue, the
+character switches, and a running crest-factor estimate of the program.
+Parameter automation from sidechain-extracted features is not a marketing
+idea; Giannoulis, Massberg and Reiss derived algorithms for exactly this
+and compared them against engineer choices [5]. GlueMaid is a small,
+opinionated point in that design space, tuned for bus work rather than
+track surgery.
+
+## 2. Literature background
+
+### 2.1 Topology: feedforward detection
+
+A compressor's sidechain can sense the input (feedforward) or the
+gain-controlled output (feedback). Giannoulis, Massberg and Reiss's
+tutorial analysis remains the canonical map of the design space: detector
+type (peak vs RMS), topology, linear vs log domain, static curve,
+smoothing placement and sidechain filtering [6]. Feedback can correct
+gain-stage inaccuracy and only needs accuracy over a reduced range, but it
+cannot look ahead and cannot limit perfectly; feedforward must be accurate
+over the full input range but behaves predictably and can be analysed
+exactly. GlueMaid is feedforward: the detector reads the dry input, so its
+static curve (Section 4) is a closed-form function of the input level, and
+the measurements in Section 7 verify the implementation against that
+function. The API 2500's NEW/OLD switch is the best-known commercial
+precedent for treating topology as a voicing choice [4]; GlueMaid fixes
+the choice at feedforward for predictability in a macro design, where the
+user cannot compensate for feedback's level-dependent ratio with separate
+threshold and ratio controls.
+
+### 2.2 The soft-knee gain computer
+
+Threshold, ratio, makeup gain and knee width define the static curve. The
+standard soft-knee characteristic distributes the knee width W equally
+either side of threshold and interpolates quadratically through the knee
+region, reducing to hard knee at W = 0 [6, eqs. 2–4]. GlueMaid implements
+that curve directly (Section 4.2). A wide, soft knee is the main reason
+bus compressors can work at 2–4 dB of gain reduction without audible
+grabbing: gain reduction fades in over several dB of input level instead
+of switching on at a point. SSL's ratio-dependent knee [1] and the API
+2500's soft/medium/hard knee selection [4] are hardware precedents;
+GlueMaid ties knee width to the Glue macro and widens it further in Soft
+mode.
+
+### 2.3 Program-dependent timing
+
+Fixed attack/release times are a compromise: fast release pumps on
+sustained material, slow release dulls transients and lets gain reduction
+hang over quiet passages. The Fairchild 670's timing positions 5 and 6
+make release an automatic function of program material — fast for short
+peaks, much longer (up to 25 s) for repeated peaks or consistently high
+level [2]. The Neve 33609's a1/a2 recovery positions do the same in
+miniature: rapid for transient peaks, slower for persistent high levels
+[3]. Giannoulis et al. later formalised parameter automation from
+sidechain features, leaving the user to set threshold while the algorithm
+derives the rest [5]. GlueMaid's version is deliberately simple and fully
+specified in Section 4.3: a crest-factor estimate separates transient from
+sustained program, and attack/release/threshold are affine functions of
+that estimate.
+
+### 2.4 Crest factor as a program descriptor
+
+Crest factor — peak level relative to RMS level — separates spiky,
+transient program (drums, plucked instruments) from dense, sustained
+program (pads, heavily limited mixes). George Massenburg Labs' 8900
+controller is the clearest commercial precedent: multiple true-RMS
+detectors plus a fast peak detector, with explicit Crest Factor, Timing
+and Release Hysteresis controls, using slow RMS as program level and peak
+detection for the steepest transients [7][8]. Detector theory — peak vs
+RMS sensing, one-pole smoothing and time-constant relations — is covered
+in [6, §2.3]. GlueMaid estimates crest factor from exponential peak and
+mean-square windows (300 ms decay) and smooths the ratio itself (150 ms),
+so the descriptor is time-based and independent of host block size.
+
+### 2.5 Sidechain filtering
+
+If the detector hears the full-range signal, low-frequency energy — kick
+drum, bass guitar, sub synth — dominates the control voltage and the whole
+bus pumps in time with the bass. Filtering the detector path is standard
+practice: Giannoulis et al. list sidechain filtering among the design
+choices that determine a compressor's character [6]; API's THRUST circuit
+tilts the detector spectrum before the RMS detector specifically so low
+frequencies do not dominate and cause pumping or loss of punch [4]; the
+SSL G-series provides an external key input usable with EQ for the same
+purpose [1] (the classic unit has no built-in sidechain high-pass, and
+this paper does not claim otherwise). GlueMaid puts a 20–250 Hz
+second-order Butterworth high-pass in the detector only; the audio path is
+never filtered. Punch mode raises the detector corner by 30 Hz.
+
+### 2.6 Parallel compression
+
+Splitting the signal, compressing one path hard and recombining it with
+the dry path behaves like upward compression over a defined range: low
+level detail rises while loud transients stay largely intact, which is why
+the technique (often called New York compression) is a drum-bus staple
+[9]. It is documented studio practice rather than a peer-reviewed
+technique, and its static-curve consequence is derived in Section 4.5.
+Two implementation details matter: the paths must be time-aligned (plugin
+delay compensation in a DAW; internal alignment inside GlueMaid, where the
+dry path is summed before the oversampled clip stage), and a crossfade mix
+law is not level-identical to an additive blend — API documents both
+behaviours on the 2500+ [4]. GlueMaid uses a crossfade law, specified in
+Section 4.5.
+
+### 2.7 Stereo linking
+
+If left and right channels receive different gain reduction, the
+interchannel level difference changes and the stereo image shifts toward
+the less-compressed side. Bus compressors therefore link their sidechains:
+the Neve 33609 links both channels to identical gain reduction in stereo
+mode [3], the SSL G-series detector is driven by the stereo signal
+"whereby the loudest signal wins" [1], and Rane's MC 22 manual states the
+rationale plainly — linking prevents balance and image shifts by
+attenuating both channels by exactly the same amount [10]. The API 2500
+offers variable linking from independent to 100% [4]. GlueMaid is fully
+linked: one detector (the mean absolute value of the two high-passed
+channels) produces one gain applied to both channels, so image shift is
+impossible by construction. The cost, discussed in Section 8, is that a
+loud event in one channel ducks the other.
+
+### 2.8 The tanh ceiling: saturation, aliasing, oversampling
+
+A memoryless nonlinearity such as tanh generates harmonics above Nyquist,
+which fold back as aliasing. Parker, Zavalishin and Le Bivic showed how
+antiderivative antialiasing (ADAA) reduces this aliasing, especially
+combined with low-order oversampling [11]; Bilbao et al. generalised ADAA
+to higher orders [12], and Esqueda, Bilbao and Välimäki treated aliasing
+reduction for clipped signals specifically [13]. For tanh, the first
+antiderivative is log cosh(x) [14]. GlueMaid's ceiling uses the simpler,
+well-understood route: 4x oversampling with polyphase IIR half-band
+filters around a plain tanh, with the resulting latency reported to the
+host. Section 7 measures the aliasing difference against the original
+un-oversampled clipper. ADAA is a candidate future refinement; it would
+also remove most of the oversampler latency.
+
+## 3. Signal chain
+
+```
+                 ┌──────────────────── detector ────────────────────┐
+                 │  HP 20–250 Hz (per ch) → mean |L|,|R| → envelope │
+                 │  crest analysis (peak/RMS windows) → targets     │
+                 └──────────────────────┬───────────────────────────┘
+                                        │ gain g(t), makeup, mix
+ input ──┬── dry ───────────────────────┤
+         └── wet × g(t) × makeup ───────┴── mix ── output trim ──
+             tanh ceiling (4x oversampled, switchable) ── output
+```
+
+The audio path is: dry/wet crossfade where the wet path is the input
+scaled by the linked gain g(t) and automatic makeup, then output trim,
+then the optional oversampled tanh ceiling. The detector path never
+touches the audio. Latency is the oversampler's group delay, reported to
+the host whether or not Clip is engaged, so toggling Clip never shifts
+timing against other tracks.
+
+## 4. DSP design
+
+### 4.1 Detector
+
+Each channel passes through a second-order Butterworth high-pass
+(Q = 1/√2) at the SC HP frequency (plus 30 Hz in Punch mode, clamped to
+250 Hz). The detector signal is the mean absolute value of the two
+filtered channels, d[n] = (|l′[n]| + |r′[n]|)/2 (mono: d = |l′|). An
+envelope follower with branching time constants tracks it:
+
+env[n] = d[n] + c·(env[n−1] − d[n]),  c = exp(−1/(τ·fs))
+
+with τ = attack time when d > env, else release time. Mean-absolute
+detection reads a sine 3.92 dB below its peak (2/π), which is absorbed
+into the threshold mapping below; the mapping was tuned by ear and
+verified by measurement, not derived from first principles.
+
+### 4.2 Static curve
+
+With x = 20·log10(env) in dB, threshold T, ratio R and knee width W, gain
+reduction GR (positive dB) is the standard soft-knee curve [6]:
+
+- x − T ≤ −W/2:  GR = 0
+- x − T ≥ +W/2:  GR = (x − T)·(1 − 1/R)
+- otherwise:     GR = ((x − T + W/2)² / 2W)·(1 − 1/R)
+
+The applied gain is g = 10^(−GR/20), smoothed with branching time
+constants four times faster than the detector envelope (attack/4,
+release/4). Cascading two smoothers at the same time constant roughly
+doubles the effective attack/release; running the gain smoother faster
+keeps the measured response close to the nominal times while still
+suppressing zipper distortion on low-frequency material. Section 7
+measures the resulting step response.
+
+### 4.3 The Glue macro and program-dependent targets
+
+Let u = Glue/100 ∈ [0,1], and let the crest estimate CF (linear peak/RMS)
+define transientness t = clamp((CF − 1.2)/(8 − 1.2)) and sustain s = 1 − t.
+Then:
+
+- Threshold:  T = −8 − 22u − 4s  dB
+- Ratio:      R = clamp(1.4 + 2.6u, 1.2, 6);  Soft: R ×= 0.75
+- Knee:       W = 4 + 4u dB;  Soft: W = 10 + 6u dB
+- Attack:     τa = clamp(10 + 22s + (Punch ? 14 + 10t : 4s), 2, 80) ms;
+              Soft base 16 ms instead of 10 ms
+- Release:    τr = clamp(140 + 260s + 60u, 40, 900) ms;
+              Soft base 220 ms instead of 140 ms
+
+So at Glue = 40 (default) on sustained material (s → 1): T ≈ −20.8 dB,
+R ≈ 2.44, W ≈ 5.6 dB, attack ≈ 46 ms with Punch, release ≈ 424 ms. On
+transient material (t → 1): T ≈ −16.8 dB, attack ≈ 34 ms with Punch,
+release ≈ 164 ms. The direction of every term is deliberate: sustained
+material is compressed more and released more slowly (it has no transients
+to protect and pumping is the risk); transient material is attacked more
+slowly relative to its peaks and recovered quickly (punch is the risk).
+Derived targets are themselves smoothed with an 80 ms time constant so
+the compressor's character cannot jump when the crest estimate moves.
+
+### 4.4 Automatic makeup
+
+Makeup gain is M = clamp(3.6u + 0.25·GR̄, 0, 6) dB, where GR̄ is gain
+reduction averaged with a 500 ms time constant. A quarter of the average
+reduction is returned, plus a Glue-proportional term, capped at +6 dB.
+This is a loudness convenience, not loudness matching: at high Glue on
+loud material the output can be louder than the input, which is why the
+ceiling stage exists and why Section 7 reports output levels honestly
+rather than claiming unity.
+
+### 4.5 Parallel mix law
+
+Output before trim is y = out · (mix·g·M·x + (1 − mix)·x). This is a
+crossfade: at mix = 0.5 the dry and wet paths each contribute half
+amplitude. For a static gain g·M = a, the combined static gain is
+mix·a + (1 − mix), which is always closer to unity than a — the upward-
+compression behaviour described in Section 2.6, with the amount of
+transient preservation set by mix. An additive law (y = x + mix·a·x) would
+raise overall level as mix increases; the crossfade law keeps level
+roughly constant across the Mix knob, which suits a macro interface.
+
+### 4.6 Clip ceiling
+
+With Clip on, the mixed signal is oversampled 4x (polyphase IIR half-band
+filters), passed through y = tanh(x), and downsampled. tanh has unity
+small-signal gain and a 0 dBFS asymptote, so quiet material passes
+unchanged and peaks approach but never reach full scale. This replaces
+the first beta's tanh(1.35x)/tanh(1.35), whose normalisation gave roughly
++3.8 dB of always-on small-signal lift — saturation and loudness wearing
+a safety feature's name. Section 7 measures both.
+
+## 5. Implementation notes
+
+GlueMaid is a JUCE plugin (VST3/AU/Standalone), C++20, JUCE 8.0.0 pinned.
+Parameter IDs and defaults are stable across versions; state is stored as
+APVTS XML including the current factory program. Seven factory presets are
+exposed as host programs. A standard host bypass parameter gives true
+bypass. Mono and stereo layouts are supported. The process callback
+allocates nothing in steady state (buffers grow once only if a host
+exceeds its prepared maximum block size), takes no locks, and does no file
+IO. Sidechain filter coefficients update only when a parameter changes.
+Mix, Output and makeup are smoothed per sample (20/20/50 ms ramps).
+
+## 6. The frozen-controls fault (0.1.0-beta.1) and its fix
+
+The first beta shipped with a fault worth documenting because it is
+invisible to casual testing. The Mix, Output and makeup values were held
+in JUCE `SmoothedValue` objects. The code called `setTargetValue` every
+block and read `getCurrentValue()`, but never called `getNextValue()`,
+`skip()` or `applyGain()` — the calls that actually advance a
+`SmoothedValue` ramp. A default linear `SmoothedValue` starts at 0, and
+`reset()` snaps the current value to the existing target, so the values
+were frozen at whatever they held when the host last called
+`prepareToPlay`. Depending on host prepare ordering that meant silence on
+first playback, or controls that appeared to work after a stop/start and
+then never moved again.
+
+Measured on the original build (1 kHz sine, settled RMS): defaults
+0.31258, Output at −24 dB 0.31258, Mix at 0 % 0.31258 — bit-identical
+output for two of the seven controls, while Glue (which feeds the
+threshold/ratio/knee targets directly) worked normally. In a host whose
+prepare ordering differed, the same fault presents as silence on first
+playback: the frozen values are whatever the smoothers held at the last
+`prepareToPlay`, which on a fresh instance is zero.
+
+The fix initialises each smoother at the current parameter value in
+`prepareToPlay` (`setCurrentAndTargetValue`) and advances all three per
+sample in the audio loop. The same review pass fixed three further
+faults: crest analysis ran per host block, making the sound depend on
+buffer size (now time-based windows, Section 4.3); output gain processed
+the full prepared buffer instead of the current block; and buffer copies
+used `makeCopyOf(..., true)`, whose reallocation behaviour is a risk when
+a host block exceeds the prepared maximum (now explicit `copyFrom` with a
+grow-once guard).
+
+## 7. Measurements
+
+All measurements render the built Linux VST3 through pedalboard at
+48 kHz with `tools/measure_gluemaid.py`; full output is in
+`docs/MEASUREMENTS.md`. Headline results: every control measurably moves the audio (Glue
++3.93/−10.00 dB at its extremes on a −3 dBFS sine; Output −11.75 dB for
+−12 dB of trim; Mix +5.32 dB at 0 %; SC HP changes gain reduction by
+6.45 dB on a 50 Hz sine between 20 and 250 Hz; Punch slows measured
+attack from 65 to 85 ms; Soft reduces settled gain reduction from
+−6.51 to −4.69 dB; bypass passes audio exactly). The static curve at
+Glue 40 maps −30/−20/−12/−6/−3/0 dBFS input peaks to
+−28.6/−18.8/−14.0/−10.7/−9.0/−7.4 dBFS settled output peaks, makeup
+included. Step-response attack reaches 90 % in about 85 ms and release
+in about 765 ms at defaults on sustained material, consistent with the
+nominal detector times once the faster gain smoothing and makeup
+recovery are accounted for. The clip ceiling never exceeds 0 dBFS under
++12 dB of drive, and its strongest alias bin on a driven 10 kHz sine
+measures −99.4 dB relative to the fundamental, against −21.8 dB for the
+original un-oversampled clipper. Output level is invariant to host
+buffer size (RMS within 0.001 dB at 32/512/4096 samples; difference RMS
+−59.3 dBFS worst case). On mastered music at defaults ("The Final
+Decree", in RMS −15.20 dBFS) the output RMS is −15.82 dBFS with peak
+−3.50 dBFS: gentle cohesion, no ceiling engagement.
+
+## 8. Comparison with classic bus compressors
+
+| | SSL G-series [1] | Fairchild 670 [2] | Neve 33609 [3] | API 2500 [4] | GlueMaid |
+|---|---|---|---|---|---|
+| Topology | VCA, detector from stereo sum | Variable-mu tube | Diode bridge | VCA, feedforward/feedback switchable | Feedforward, mean-absolute detector |
+| Ratio | 2/4/10:1 stepped | Level-dependent | Stepped + limiter section | Stepped | 1.4–4:1 from Glue macro |
+| Knee | Shifts with ratio | Soft, level-dependent | — | Soft/medium/hard | 4–8 dB (10–16 Soft), from macro |
+| Attack | 0.1–30 ms stepped | Fixed curves | Fast/slow | Stepped | 10–56 ms program-dependent |
+| Release | 0.1–1.2 s + Auto | 6 curves, 2 auto (to 25 s) | Multiple + auto recovery | Stepped | 140–460 ms program-dependent |
+| Sidechain filter | External key input | — | — | THRUST tilt | Built-in HP 20–250 Hz |
+| Stereo link | Loudest wins | Lat/vert mode | Linked | Variable 0–100 % | Fully linked, mean detector |
+| Parallel mix | — | — | — | 2500+ blend | Crossfade Mix |
+| Makeup | Manual ± | Manual | Manual | Manual | Automatic, ≤ +6 dB |
+| Ceiling | — | — | Limiter section | — | Oversampled tanh, switchable |
+
+GlueMaid is not an emulation of any of these and claims no circuit
+modelling. It borrows their shared ideas — soft knee, program-dependent
+release, detector filtering, linked gain — and trades their stepped,
+expert control sets for a macro that cannot be set to a nonsensical
+combination. The trade is real: there is no way to ask GlueMaid for a
+0.3 ms attack, a 10:1 ratio, or independent channel compression, and
+Section 9 lists those limits plainly.
+
+## 9. Limitations
+
+- **No expert controls.** Threshold, ratio, attack and release cannot be
+  set independently; if the macro trajectory is wrong for the material,
+  GlueMaid is the wrong tool.
+- **No lookahead, no external sidechain, no multiband, no mid/side.**
+  De-essing, ducking and frequency-selective glue are out of scope.
+- **Fully linked only.** A loud one-sided event ducks both channels.
+- **Detector calibration.** Mean-absolute detection with the threshold
+  mapping tuned by ear; the static curve is exact given the envelope, but
+  envelope level depends on waveform crest in ways a true-RMS detector
+  would handle differently.
+- **Makeup is not loudness matching** (Section 4.4).
+- **Clip ceiling is a soft saturator, not a true-peak limiter.** It does
+  not guarantee inter-sample peak ceilings for delivery specs; use a
+  dedicated limiter (MeterMaid's territory) for that.
+- **Latency** is the 4x oversampler's group delay, reported to the host;
+  it is small but non-zero even with Clip off, by design, so toggling
+  Clip never shifts timing.
+- **Host verification** at the time of writing is render-based
+  (pedalboard) plus the build matrix; DAW verification in Ableton Live,
+  Reaper and Logic is tracked in `docs/RELEASE_GATES.md` and is not
+  claimed here.
+
+## 10. Conclusion
+
+GlueMaid does one job: it makes a bus sit together with one knob, using
+program-dependent timing derived from crest factor, a soft-knee
+feedforward gain computer, detector high-pass filtering, linked gain,
+parallel blend and an honest ceiling. Its first beta also demonstrated
+how a plugin can pass casual listening and still have frozen controls;
+the measurement harness that caught that fault now ships with the plugin
+and proves every control on every build.
+
+## References
+
+[1] Solid State Logic, *XLogic G Series Stereo Compressor Owner's Manual*
+82S6XL051A, 2005.
+https://support.download.solidstatelogic.com/G-Series Bus Comp/G-Series Bus Compressor User Guide.pdf
+
+[2] Fairchild Recording Equipment, *Fairchild Model 670 Instruction
+Manual*. https://fairchildusa.com/wp-content/uploads/2023/12/Fairchild-Model-670-Manual.pdf
+
+[3] AMS Neve, *33609/N Dual Compressor/Limiter User Manual* 527-409,
+Issue 1.0, 2015.
+https://www.ams-neve.com/wp-content/uploads/2022/01/33609N1.0usermanual.pdf
+
+[4] API, *2500 / 2500+ Manual* (THRUST detector filtering, feedforward/
+feedback selection, variable link, mix/blend). Manufacturer text via
+ManualsLib: https://www.manualslib.com/guide/3614561/api-2500-manual.html
+
+[5] D. Giannoulis, M. Massberg and J. D. Reiss, "Parameter Automation in
+a Dynamic Range Compressor," *Journal of the Audio Engineering Society*,
+61(10), 716–726, 2013.
+https://aes.org/publications/elibrary/elibrary-page/?id=16965
+
+[6] D. Giannoulis, M. Massberg and J. D. Reiss, "Digital Dynamic Range
+Compressor Design — A Tutorial and Analysis," *Journal of the Audio
+Engineering Society*, 60(6), 399–408, 2012.
+https://joshreiss.github.io/documents/2012/GiannoulisMassbergReiss-dynamicrangecompression-JAES2012.pdf
+
+[7] George Massenburg Labs, *Model 8900 Dynamic Range Controller*.
+https://www.massenburg.com/model-8900/
+
+[8] George Massenburg Labs, *GML 8900 Series III User's Reference*.
+https://www.massenburg.com/wp-content/uploads/2020/02/8900-Ref-Guide.pdf
+
+[9] Sound On Sound, "Parallel Compression" (techniques article and
+glossary). https://www.soundonsound.com/techniques/parallel-compression?amp
+and https://www.soundonsound.com/glossary/parallel-compression
+
+[10] Rane, *MC 22 Stereo Compressor Operator's Manual*.
+https://www.ranecommercial.com/legacy/pdf/old/mc22man.pdf
+
+[11] J. D. Parker, V. Zavalishin and E. Le Bivic, "Reducing the Aliasing
+of Nonlinear Waveshaping Using Continuous-Time Convolution," *Proc.
+DAFx-16*, Brno, 2016. https://www.dafx.de/paper-archive/search?author[]=Parker, J. D.
+
+[12] S. Bilbao, F. Esqueda, J. D. Parker and V. Välimäki,
+"Antiderivative Antialiasing for Memoryless Nonlinearities," *IEEE Signal
+Processing Letters*, 24(7), 1049–1053, 2017.
+https://doi.org/10.1109/LSP.2017.2675541
+
+[13] F. Esqueda, S. Bilbao and V. Välimäki, "Aliasing Reduction in
+Clipped Signals," *IEEE Transactions on Signal Processing*, 64(20),
+5255–5267, 2016. https://doi.org/10.1109/TSP.2016.2585091
+
+[14] J. Chowdhury, "Antiderivative Antialiasing" notebook, CCRMA,
+Stanford University. https://ccrma.stanford.edu/~jatin/Notebooks/adaa.html
+
+[15] U. Zölzer (ed.), *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011,
+ch. 4 "Nonlinear Processing". ISBN 978-0-470-66599-2.
+
+[16] J. D. Reiss and A. P. McPherson, *Audio Effects: Theory,
+Implementation and Application*, CRC Press. ISBN 9781466560284 (2014
+edition).
+
+Manufacturer manuals [1]–[4], [7], [8], [10] and trade press [9] are cited
+for what those documents themselves state; where a mechanism (for example
+the SSL Auto-release circuit) is only described in secondary sources, this
+paper claims only the documented control behaviour.

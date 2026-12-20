@@ -1,25 +1,32 @@
 GlueMaid (JUCE) — Automatic Bus Glue / Smart Compressor
 
 Controls:
-- Glue: amount (drives target GR + ratio bias)
-- Punch: preserves transients (attack bias slower + SC HP higher recommended)
-- Soft: gentler knee + lower ratio
-- SC HP: sidechain highpass (Hz) to avoid low-end pumping
-- Mix: parallel dry/wet
-- Output: output gain
-- Clip: safety soft clip on output
+- Glue (0–100 %): macro — threshold, ratio and knee move together
+- Punch: slower attack + detector high-pass raised 30 Hz (transients and
+  low end pass through)
+- Soft: wider knee, lower ratio, slower timing
+- SC HP (20–250 Hz): sidechain highpass to avoid low-end pumping
+- Mix (0–100 %): parallel dry/wet blend
+- Output (−24…+24 dB): output trim
+- Clip: 4x-oversampled tanh ceiling at 0 dBFS (unity small-signal gain)
+- Bypass: true bypass (host bypass parameter)
+
+Seven factory presets (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
+Dark / Heavy Bus, Parallel Smash, Soft Vintage) are exposed as host
+programs and in the editor preset selector.
 
 RT-safe:
-- No allocations in processBlock.
+- No allocations, mutexes, file IO or FFT in processBlock (buffers grow
+  once only if a host exceeds its prepared maximum block size).
 - Sidechain HP coefficients update only on parameter changes.
-- No mutexes, no file IO, no FFT.
+- Crest-factor analysis is time-based, so behaviour is block-size invariant.
 
-Build (CMake):
-cmake -B build -S . -DJUCE_DIR=/path/to/JUCE
-cmake --build build --config Release
+Build (CMake, JUCE 8.0.0 pinned via FetchContent):
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target GlueMaid_VST3
 
-Or:
-cmake -B build -S . -DJUCE_PATH=../JUCE
-cmake --build build --config Release
+Or with a local JUCE checkout:
+cmake -S . -B build -DJUCE_PATH=/path/to/JUCE -DCMAKE_BUILD_TYPE=Release
 
-Formats: AU + VST3 + Standalone
+Formats: VST3 + Standalone (macOS/Windows/Linux), AU (macOS).
+Design paper: ../docs/PAPER.md · Measurements: ../docs/MEASUREMENTS.md

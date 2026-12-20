@@ -1,6 +1,8 @@
 #pragma once
 #include <JuceHeader.h>
 
+// GlueMaid — stereo-linked, program-dependent bus glue compressor.
+// See docs/PAPER.md for the design rationale and measurements.
 class GlueMaidAudioProcessor final : public juce::AudioProcessor,
                                      private juce::AudioProcessorValueTreeState::Listener
 {
@@ -32,6 +34,8 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    juce::RangedAudioParameter* getBypassParameter() const override;
+
     juce::AudioProcessorValueTreeState apvts;
 
     struct IDs
@@ -43,6 +47,7 @@ public:
         static constexpr const char* mix    = "mix";
         static constexpr const char* output = "output";
         static constexpr const char* clip   = "clip";
+        static constexpr const char* bypass = "bypass";
     };
 
     struct MeterState
@@ -53,6 +58,13 @@ public:
         std::atomic<float> crest { 0.0f };
     } meters;
 
+    struct Preset
+    {
+        const char* name;
+        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip;
+    };
+    static const std::vector<Preset>& getPresets();
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParams();
     void parameterChanged (const juce::String& parameterID, float newValue) override;
@@ -61,40 +73,47 @@ private:
     static inline float dbToLin(float db) { return std::pow(10.0f, db / 20.0f); }
     static inline float linToDb(float lin) { return 20.0f * std::log10(std::max(lin, 1.0e-12f)); }
 
-    void analyzeBlock(const juce::AudioBuffer<float>& buffer);
-    void updateTargetsIfNeeded();
+    void updateTargets (int numSamples);
+    void applyPreset (int index);
 
     float sr = 44100.0f;
+    int maxBlock = 512;
+    int currentProgram = 0;
 
-    // Sidechain HP (detector only)
+    // Sidechain HP (detector only), one per channel (mono uses [0]).
     juce::dsp::IIR::Filter<float> scHP[2];
+
+    // Oversampled soft-clip ceiling (4x). Unity small-signal gain:
+    // y = tanh(x), so the ceiling is 0 dBFS and quiet material is untouched.
+    juce::dsp::Oversampling<float> clipOversampler { 2, 2,
+        juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
 
     // Detector state
     float env = 0.0f;
     float gainSmooth = 1.0f;
 
-    // Smoothed parameters
+    // Smoothed parameters — advanced per sample in processBlock.
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> mixSm;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> outSm;
-    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> glueSm;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> makeupSm;
 
-    // Derived compressor targets
+    // Derived compressor targets (smoothed over time, see updateTargets).
     float targetThreshDb = -18.0f;
     float targetRatio = 2.0f;
     float targetKneeDb = 6.0f;
     float atkMs = 10.0f;
     float relMs = 120.0f;
+    float grAvgDb = 0.0f;          // slow average GR, drives auto makeup
+    bool targetsInitialised = false;
 
-    // Analysis metrics
-    float inRms = 0.0f;
-    float inCrest = 2.0f;
+    // Time-based crest analysis (exponential windows, block-size invariant).
+    float peakEnv = 0.0f;          // decaying peak, tau ~300 ms
+    float meanSqEnv = 0.0f;        // decaying mean square, tau ~300 ms
+    float crestSmooth = 2.0f;      // crest factor, tau ~150 ms
 
     // Buffers
     juce::AudioBuffer<float> dryCopy;
     juce::AudioBuffer<float> wetBuf;
-
-    // Output gain
-    juce::dsp::Gain<float> outGain;
 
     std::atomic<bool> dirty { true };
 

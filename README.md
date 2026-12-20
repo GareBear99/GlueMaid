@@ -8,39 +8,81 @@
 
 # GlueMaid
 
+GlueMaid is a stereo-linked, program-dependent bus glue compressor from
+TizWildin Entertainment's Maid Audio suite. One macro control — Glue —
+moves threshold, ratio and knee together while the detector reads the
+program's crest factor and sets attack and release from the material
+itself, so a mix bus, drum bus or instrument bus sits together tighter,
+smoother and more cohesive without a page of compressor controls.
 
+![GlueMaid editor](assets/editor.png)
 
-GlueMaid is a mix-bus and bus-glue style plugin designed to help tracks feel tighter, smoother, and more cohesive.
+Design, DSP mathematics, literature and measurements:
+[docs/PAPER.md](docs/PAPER.md) · [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)
 
-It is built for producers and mix engineers who want a practical “glue” tool that helps a mix sit together without unnecessary complexity.
+## Controls
 
-## What GlueMaid Does
+| Control | Range | Default | What it does |
+|---|---|---|---|
+| Glue | 0–100 % | 40 % | Macro: threshold −8 → −30 dB (plus up to −4 dB more on sustained material), ratio 1.4:1 → 4:1, knee 4 → 8 dB |
+| Punch | on/off | on | Slower attack so transients pass, detector high-pass raised 30 Hz to protect low end |
+| Soft | on/off | off | Wider knee (10–16 dB), ratio × 0.75, slower timing — gentler, vintage-leaning |
+| SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |
+| Mix | 0–100 % | 100 % | Parallel dry/wet blend (New York style glue when pulled back) |
+| Output | −24…+24 dB | 0 dB | Output trim |
+| Clip | on/off | on | 4x-oversampled tanh ceiling at 0 dBFS, unity gain on quiet material |
+| Bypass | on/off | off | True bypass (host bypass parameter) |
 
-GlueMaid is intended for:
+Automatic makeup gain adds up to +6 dB from Glue amount plus a quarter of
+the average gain reduction. Gain reduction is stereo-linked (one detector,
+one gain for both channels), so the stereo image cannot shift. Mono tracks
+are supported as mono-in/mono-out.
 
-- bus compression style glue
-- mix cohesion
-- drum bus tightening
-- subtle dynamics control
-- making elements feel more connected
+## Factory presets
 
-It is designed to provide a fast, musical workflow for everyday mixing.
+Init · Gentle Cohesion · Mix Bus Glue · Drum Bus Tight · Dark / Heavy Bus ·
+Parallel Smash · Soft Vintage — selectable in the editor or from the host's
+program list.
 
-## Intended Use Cases
+## Formats
 
-- drum bus glue
-- mix bus polish
-- instrument bus cohesion
-- gentle compression
-- smoothing peaks while keeping energy
+VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
+AU on macOS. macOS 11.0 or later.
 
-## Core Design Goals
+## Install
 
-- simple control set
-- musical results
-- practical bus workflow
-- fast setup
-- useful in real sessions
+Download the zip for your platform from the
+[Releases](https://github.com/GareBear99/GlueMaid/releases) page, then:
+
+- **macOS VST3:** copy `GlueMaid.vst3` to `~/Library/Audio/Plug-Ins/VST3/`
+- **macOS AU:** copy `GlueMaid.component` to `~/Library/Audio/Plug-Ins/Components/`
+- **Windows VST3:** copy `GlueMaid.vst3` to `C:\Program Files\Common Files\VST3\`
+- **Linux VST3:** copy `GlueMaid.vst3` to `~/.vst3/`
+
+Rescan plugins in your DAW. Note: macOS builds are not yet code-signed or
+notarized, so Gatekeeper may require right-click → Open on first use.
+
+## Build from source
+
+JUCE 8.0.0 is pinned and fetched automatically; a local JUCE checkout can
+be supplied instead with `-DJUCE_PATH=/path/to/JUCE`.
+
+```sh
+cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target GlueMaid_VST3
+```
+
+Linux build dependencies: `libasound2-dev libx11-dev libxext-dev
+libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev
+libfreetype-dev libfontconfig1-dev`.
+
+Measurement harness (renders the built VST3 through pedalboard and checks
+every control, the static curve, timing, clip THD/aliasing and block-size
+invariance):
+
+```sh
+python3 tools/measure_gluemaid.py build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3
+```
 
 ## Position in the Maid Audio Lineup
 
@@ -58,33 +100,23 @@ GlueMaid is part of the Maid Audio suite, anchored by FreeEQ8:
 Together, the Maid Audio suite is a complete, practical mixing + mastering toolkit:
 FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places sources in space, GlueMaid bonds the bus, MixMaid corrects spectral balance, MultiMaid tames multiband dynamics, MeterMaid verifies the result against broadcast and streaming targets, and ChainMaid routes the dynamic interaction between tracks.
 
-## Plugin Format
-
-GlueMaid is built with JUCE and targets modern plugin environments.
-
-Target formats include:
-
-- VST3
-- AU
-
 ## Status
 
-GlueMaid is an active project and is being refined toward release quality.
-
-Current focus includes:
-
-- DSP tuning
-- workflow polish
-- UI improvements
-- stability and testing
+0.2.0-beta.1. The render path, DSP behaviour and editor are measured and
+documented in [docs/PAPER.md](docs/PAPER.md); remaining release gates
+(host verification in Live/Reaper/Logic, signing/notarization) are tracked
+in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
 ## Pricing
 
-GlueMaid is planned as an affordable paid plugin and part of the Maid Audio bundle.
+To be decided. GlueMaid's source is MIT-licensed (below); whether packaged
+builds are free, paid, or part of a Maid Audio bundle is an open decision
+and is not settled by this README.
 
 ## License
 
-License details will be added / finalized in this repository.
+MIT — see [LICENSE](LICENSE). Copyright Gary Richard Doman /
+TizWildin Entertainment.
 
 ## TizWildin FREE sample packs
 

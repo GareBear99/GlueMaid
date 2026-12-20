@@ -1,22 +1,36 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.22)
 
-project(GlueMaid VERSION 1.0.0)
+project(GlueMaid VERSION 0.2.0)
 
+# JUCE is pinned to 8.0.0. A local checkout can be supplied with
+# -DJUCE_PATH=/path/to/JUCE (or an installed JUCE with -DJUCE_DIR=...);
+# otherwise the pinned release is fetched, so a fresh clone builds as-is.
 if (DEFINED JUCE_DIR)
   list(APPEND CMAKE_PREFIX_PATH "${JUCE_DIR}")
   find_package(JUCE CONFIG REQUIRED)
 elseif(DEFINED JUCE_PATH)
   add_subdirectory("${JUCE_PATH}" JUCE)
 else()
-  message(FATAL_ERROR "Please set JUCE_DIR or JUCE_PATH to your local JUCE folder.")
+  include(FetchContent)
+  FetchContent_Declare(JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG 8.0.0
+    GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(JUCE)
+endif()
+
+if (APPLE)
+  set(GLUEMAID_FORMATS AU VST3 Standalone)
+else()
+  set(GLUEMAID_FORMATS VST3 Standalone)
 endif()
 
 juce_add_plugin(GlueMaid
-    COMPANY_NAME "GareBear99"
+    COMPANY_NAME "TizWildin Entertainment"
     PRODUCT_NAME "GlueMaid"
     PLUGIN_MANUFACTURER_CODE GaBr
     PLUGIN_CODE GlMd
-    FORMATS AU VST3 Standalone
+    FORMATS ${GLUEMAID_FORMATS}
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
@@ -25,7 +39,7 @@ juce_add_plugin(GlueMaid
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
 
-target_compile_features(GlueMaid PRIVATE cxx_std_17)
+target_compile_features(GlueMaid PRIVATE cxx_std_20)
 
 target_sources(GlueMaid PRIVATE
     Source/PluginProcessor.cpp
@@ -37,6 +51,7 @@ target_sources(GlueMaid PRIVATE
 target_compile_definitions(GlueMaid PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
 target_link_libraries(GlueMaid PRIVATE
@@ -45,7 +60,4 @@ target_link_libraries(GlueMaid PRIVATE
     juce::juce_gui_extra
 )
 
-# Auto-added: generate JuceHeader.h for sources that include <JuceHeader.h>
 juce_generate_juce_header(GlueMaid)
-
-target_compile_definitions(GlueMaid PRIVATE JUCE_VST3_CAN_REPLACE_VST2=0)

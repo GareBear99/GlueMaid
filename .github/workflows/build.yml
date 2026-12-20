@@ -70,3 +70,79 @@ jobs:
           prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libasound2-dev libx11-dev libxext-dev \
+            libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libfreetype-dev libfontconfig1-dev
+
+      - name: Configure (JUCE 8.0.0 via FetchContent)
+        run: cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
+
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target GlueMaid_VST3 -j
+          cmake --build build --config Release --target GlueMaid_Standalone -j
+
+      - name: Package zip
+        run: |
+          mkdir -p dist
+          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r ../../../../dist/GlueMaid-VST3-Linux-x86_64.zip GlueMaid.vst3)
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlueMaid-linux-x86_64
+          path: dist/*.zip
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.zip
+          prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (JUCE 8.0.0 via FetchContent)
+        run: cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
+
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target GlueMaid_VST3 -j
+          cmake --build build --config Release --target GlueMaid_Standalone -j
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 -DestinationPath dist/GlueMaid-VST3-Windows-x86_64.zip
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlueMaid-windows-x86_64
+          path: dist/*.zip
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.zip
+          prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

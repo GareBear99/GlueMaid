@@ -1,0 +1,127 @@
+# GlueMaid — Measurements (0.2.0-beta.1, 2026-12-20)
+
+Method: Linux VST3 built from this repo (JUCE 8.0.5 local checkout for the
+measurement build; CMake pins JUCE 8.0.0 via FetchContent), rendered
+through pedalboard at 48 kHz with `tools/measure_gluemaid.py`. The
+original 0.1.0-beta.1 code was built the same way from the pre-fix source
+for the fault comparison. Music test: "The Final Decree" master WAV
+(Iron Coronation X Dark Domination set), defaults.
+
+## The frozen-controls fault, measured on the original build
+
+1 kHz sine, 0.5 amplitude, settled RMS. Original build:
+
+| Setting | Settled RMS |
+|---|---|
+| defaults | 0.31258 |
+| Output = -24 dB | 0.31258 (identical — control frozen) |
+| Mix = 0 % | 0.31258 (identical — control frozen) |
+| Glue = 0 | 0.51347 |
+| Glue = 100 | 0.10822 |
+
+Changing Output on the same instance between renders also produced
+identical output. Mix and Output were no-ops in a render chain because
+their `SmoothedValue` ramps were never advanced. Glue worked because it
+feeds the threshold/ratio/knee targets directly.
+
+## Sanity (fixed build)
+
+- Silence in -> silence out, no NaNs. DC 0.1 -> RMS -18.63 dBFS (makeup
+  lift; detector high-pass correctly ignores DC, so no gain reduction).
+- 1 kHz sine at -6 dBFS, defaults: out RMS -13.84 dBFS, peak -6.34 dBFS.
+
+## Parameter sweep — every control moves the audio
+
+1 kHz sine at -3 dBFS, settled RMS, delta vs defaults (-12.31 dBFS):
+
+| Change | Delta |
+|---|---|
+| Glue 0 | +3.93 dB |
+| Glue 100 | -10.00 dB |
+| Punch off | -0.07 dB settled; attack 85 -> 65 ms (timing test) |
+| Soft on | +1.59 dB |
+| SC HP 20 vs 250 Hz (1 kHz) | 0.00 dB (correct: detector HP is far below 1 kHz) |
+| SC HP 20 vs 250 Hz (50 Hz sine) | -12.34 vs -5.89 dBFS settled (6.45 dB less GR at 250 Hz) |
+| Mix 0 % | +5.32 dB |
+| Mix 50 % | +3.22 dB |
+| Output -12 dB | -11.75 dB |
+| Output +12 dB | +9.20 dB (ceiling absorbs the rest) |
+| Clip off | +0.26 dB, peak -2.71 vs -4.10 dBFS |
+| Bypass | +6.30 dB, output = input exactly (RMS -6.01, peak -3.00 dBFS) |
+
+## Static curve (1 kHz sine, settled, makeup included, Clip off)
+
+Input peak dBFS -> output peak dBFS:
+
+| Glue | -30 | -20 | -12 | -6 | -3 | 0 |
+|---|---|---|---|---|---|---|
+| 0 | -30.0 | -20.0 | -12.0 | -7.0 | -4.7 | -2.3 |
+| 40 | -28.6 | -18.8 | -14.0 | -10.7 | -9.0 | -7.4 |
+| 100 | -28.0 | -23.7 | -21.5 | -20.0 | -19.3 | -18.5 |
+
+Glue 100 is deliberately extreme (threshold about -34 dB on sustained
+material, 4:1): it is a smash setting, not a mix-bus setting. The
+factory presets top out at Glue 85 (Parallel Smash, Mix 35 %).
+
+## Timing (level step -30 -> -3 dBFS, 1 kHz)
+
+Time to 90 % of settled gain change (an exponential with time constant
+tau reaches 90 % at 2.3*tau):
+
+| Setting | Settled gain | Attack 90 % | Release 90 % |
+|---|---|---|---|
+| defaults (Punch on) | -6.51 dB | ~85 ms | ~765 ms |
+| Soft | -4.69 dB | ~100 ms | ~765 ms |
+| Punch off | -6.58 dB | ~65 ms | ~765 ms |
+
+Nominal detector times on this sustained sine are attack about 46 ms /
+release about 416 ms at defaults, i.e. 90 % points of about 106/957 ms
+for a single exponential. Measured attack is faster than nominal (gain
+smoothing runs at attack/4) and measured release sits between the
+detector and makeup-recovery rates. Punch measurably slows attack
+(65 -> 85 ms), Soft slows it further (100 ms) with less total reduction.
+
+## Clip ceiling
+
+- Driven hard (Glue 0, Output +12 dB, -6 dBFS sine): peak -0.32 dBFS at
+  1 kHz, -0.01 dBFS at 10 kHz; never above 0 dBFS. Clip off peaks at
+  +6.00 dBFS under the same drive.
+- Aliasing, 10 kHz sine at 0.9 amplitude into the ceiling: original
+  un-oversampled tanh(1.35x)/tanh(1.35) strongest alias bin -21.8 dB
+  relative to fundamental, peak +0.3 dBFS. New 4x-oversampled tanh(x)
+  with +6 dB drive: alias bin -99.4 dB relative to fundamental, peak
+  -0.01 dBFS. At extreme drive (+12 dB) the alias bin rises to -33.7 dB
+  relative — tanh is a saturator, not a brick wall, and is documented as
+  such in the paper.
+- Before the final 0 dBFS clamp was added, downsampler ringing peaked at
+  +1.98 dBFS on a burst train; with the clamp the same render peaks at
+  -0.01 dBFS.
+
+## Block-size invariance
+
+Burst-train test signal, defaults: out RMS -12.624 / -12.625 / -12.625
+dBFS at buffer sizes 32 / 512 / 4096. Difference vs the 512 render:
+diff RMS -89.7 dBFS (32) and -59.3 dBFS (4096), max abs diff 8.2e-03.
+Not bit-identical — derived targets update once per block — but the
+level and character no longer depend on host buffer size.
+
+## Presets and state
+
+All seven factory programs apply through the host program interface
+(rendered RMS differs per preset on identical input; state saved after
+selecting Soft Vintage restores program "Soft Vintage" with Glue 50).
+State round-trip via raw VST3 state: 596 bytes, restored identically.
+
+## Music
+
+"The Final Decree" (master, in RMS -15.20 dBFS) at defaults: out RMS
+-15.82 dBFS, peak -3.50 dBFS. Gentle cohesion at default settings, no
+ceiling engagement on already-mastered material, as intended.
+
+## Editor
+
+Standalone build launches and renders the editor (screenshot in README,
+`assets/editor.png`): knobs with unit readouts, preset selector, GR bar
+meter, tooltips, resizable 640x380 to 1280x760. DAW verification
+(Ableton Live AU/VST3 on the Intel Mac mini, Reaper, Logic) is still
+outstanding — see RELEASE_GATES.md.

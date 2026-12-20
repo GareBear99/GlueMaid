@@ -11,3 +11,9 @@ Suggested validation targets for GlueMaid:
 A full Catch2 / GoogleTest / JUCE UnitTest harness will land in a
 later release pass alongside real automated asserts (tracked in
 `docs/RELEASE_GATES.md` Gate 3).
+
+Update 2026-12-20: `tools/measure_gluemaid.py` implements the sanity,
+parameter-sweep, static-curve, timing, clip THD/aliasing and
+block-size-invariance checks against a built VST3 via pedalboard.
+Results: `docs/MEASUREMENTS.md`. Preset/state round-trip is verified
+there too. A compiled unit-test harness remains future work.
