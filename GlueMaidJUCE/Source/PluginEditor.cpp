@@ -2,31 +2,22 @@
 
 namespace
 {
-    // Void Relic finish (Gary's Void Relic Gate Blender renders):
-    // satin ivory-cream temple stone (TempleWhite, roughness 0.28),
-    // polished metallic gold trim (TempleGold, metallic 0.95,
-    // roughness 0.22), near-black blue-grey void sockets (VoidDark)
-    // holding hot amber glow cores (AmberGlow), soft rounded bevels
-    // catching a highlight rim, warm key light upper-left with a
-    // cooler fill from the right. CARVE proportions, relic materials.
-    const juce::Colour marble   { 0xfff2ecdc };  // TempleWhite stone
-    const juce::Colour marbleLo { 0xffe4dcc6 };  // TempleWhitePanel
+    // CARVE language: cream marble display, brass trim, black central
+    // display, engraved ink labels, black hardware knobs.
+    const juce::Colour marble   { 0xfff0ead9 };
+    const juce::Colour marbleLo { 0xffe2d8c2 };
     const juce::Colour ink      { 0xff1c1a16 };
     const juce::Colour inkSoft  { 0xff57534a };
-    const juce::Colour brass    { 0xffd9a441 };  // TempleGold, polished
-    const juce::Colour brassHi  { 0xffffd977 };  // gold specular
-    const juce::Colour brassLo  { 0xff8a5f14 };  // gold in shade
-    const juce::Colour display  { 0xff0d1017 };  // VoidDark socket
-    const juce::Colour cream    { 0xfff7f1e0 };
-    const juce::Colour amber    { 0xffff9a1f };  // AmberGlow core
-    const juce::Colour amberHot { 0xffffd23e };  // glow hot centre
-    const juce::Colour portal   { 0xfff26d0d };  // PortalGlow field
+    const juce::Colour brass    { 0xffb08d4f };
+    const juce::Colour brassHi  { 0xffd9bc7f };
+    const juce::Colour brassLo  { 0xff7d6234 };
+    const juce::Colour display  { 0xff0a0908 };
+    const juce::Colour cream    { 0xfff5efdd };
+    const juce::Colour amber    { 0xffe8a33d };
     const juce::Colour crimson  { 0xffb3232e };
 
-    // Procedural satin temple stone: smooth ivory base with the soft
-    // sheen of polished stone, barely-there mineral clouds and only
-    // a whisper of veining — the relic renders are clean and glossy,
-    // not weathered marble. Deterministic seed, never changes.
+    // Procedural marble: cream base, soft mineral blotches, grey and
+    // brass veins. Deterministic seed so the display never changes.
     juce::Image makeMarble (int w, int h)
     {
         juce::Image img (juce::Image::ARGB, juce::jmax (2, w), juce::jmax (2, h), true);
@@ -76,26 +67,9 @@ namespace
                                                           juce::PathStrokeType::rounded));
             }
         };
-        veins (6, juce::Colour (0xff9a917c), 0.045f, 0.8f);
-        veins (3, brass, 0.07f, 0.7f);
-
-        // Relic lighting baked into the stone: warm key from the
-        // upper left, cooler blue fill from the right, exactly the
-        // two-light setup of the Void Relic renders.
-        {
-            juce::ColourGradient key (juce::Colour (0xfffff3d9).withAlpha (0.20f),
-                                      0.0f, 0.0f,
-                                      juce::Colour (0xfffff3d9).withAlpha (0.0f),
-                                      (float) w * 0.75f, (float) h * 0.8f, false);
-            g.setGradientFill (key);
-            g.fillAll();
-            juce::ColourGradient fill (juce::Colour (0xffb9c8e8).withAlpha (0.10f),
-                                       (float) w, (float) h * 0.25f,
-                                       juce::Colour (0xffb9c8e8).withAlpha (0.0f),
-                                       (float) w * 0.45f, (float) h * 0.6f, false);
-            g.setGradientFill (fill);
-            g.fillAll();
-        }
+        veins (14, juce::Colour (0xff8d8672), 0.08f, 0.9f);
+        veins (7, juce::Colour (0xff6f6a5c), 0.07f, 0.6f);
+        veins (5, brass, 0.12f, 0.8f);
 
         return img;
     }
@@ -358,29 +332,14 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
                     : ink.withAlpha (highlighted ? 0.40f : 0.22f));
     g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
-    // Relic node: a square void-dark socket with a glowing amber
-    // core, the same node motif that runs down the gate pillars.
-    auto socket = juce::Rectangle<float> (11.0f, 11.0f)
-                      .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
-    g.setColour (display);
-    g.fillRoundedRectangle (socket, 2.0f);
-    g.setColour (brass.withAlpha (on ? 0.85f : 0.40f));
-    g.drawRoundedRectangle (socket, 2.0f, 0.9f);
-    auto core = socket.reduced (3.0f);
+    auto led = juce::Rectangle<float> (6.0f, 6.0f)
+                   .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
+    g.setColour (on ? (danger ? crimson : amber) : inkSoft);
+    g.fillEllipse (led);
     if (on)
     {
-        const auto glow = danger ? crimson : amber;
-        g.setColour (glow.withAlpha (0.30f));
-        g.fillEllipse (core.expanded (4.5f));
-        g.setColour (glow.withAlpha (0.45f));
-        g.fillEllipse (core.expanded (2.0f));
-        g.setColour (danger ? crimson : amberHot);
-        g.fillRoundedRectangle (core, 1.0f);
-    }
-    else
-    {
-        g.setColour (inkSoft.withAlpha (0.55f));
-        g.fillRoundedRectangle (core, 1.0f);
+        g.setColour ((danger ? crimson : amber).withAlpha (0.28f));
+        g.fillEllipse (led.expanded (3.0f));
     }
 
     g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
@@ -597,8 +556,6 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     paintScrew (g, { 20.0f, (float) getHeight() - 20.0f }, 1.4f);
     paintScrew (g, { (float) getWidth() - 20.0f, (float) getHeight() - 20.0f }, 2.8f);
 
-    paintRedstoneCracks (g);
-
     // Sculpted control field: a whisper of inset shading and
     // hairline group grooves, integrated into the marble.
     {
@@ -640,76 +597,6 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
                     juce::Rectangle<int> (0, headerBounds.getBottom() + 6,
                                           getWidth(), 20),
                     juce::Justification::centred);
-    }
-}
-
-void GlueMaidAudioProcessorEditor::paintRedstoneCracks (juce::Graphics& g)
-{
-    // Redstone cracks, after Gary's Brick Wall animated-glowing volume:
-    // fine fractures in the temple stone with a molten red core. The
-    // glow breathes slowly at idle and brightens and quickens with
-    // gain-reduction activity, so the panel visibly works when the
-    // compressor does. Subtle and premium: thin lines, soft halo,
-    // kept to the stone margins so no control or label is crossed.
-    const float gr01 = juce::jlimit (0.0f, 1.0f, grDisplayDb / 8.0f);
-    const float breath = 0.5f + 0.5f * std::sin (pulsePhase);
-    const float intensity = juce::jlimit (0.0f, 1.0f,
-                                          0.18f + 0.30f * breath + 0.65f * gr01);
-    const auto redCore = juce::Colour (0xffff3b1f);
-    const auto redHot  = juce::Colour (0xffff7a2e);
-
-    const float W = (float) getWidth();
-    const float H = (float) getHeight();
-    // Crack seeds on the stone margins: corners, header field, the
-    // seam under the display, and the footer strip. Each crack walks
-    // inward with seeded jitter and one branch, deterministic so the
-    // fractures never crawl between frames.
-    struct Seed { float x, y, dir, len; };
-    const Seed seeds[] = {
-        { 0.015f, 0.10f,  0.5f, 0.16f }, { 0.985f, 0.08f,  2.6f, 0.15f },
-        { 0.020f, 0.92f, -0.4f, 0.17f }, { 0.980f, 0.94f,  3.5f, 0.16f },
-        { 0.42f,  0.015f, 1.35f, 0.07f }, { 0.68f,  0.985f, -1.4f, 0.07f },
-        { 0.012f, 0.55f,  0.15f, 0.10f }, { 0.988f, 0.52f,  3.0f, 0.10f },
-        { 0.30f,  0.975f, -1.2f, 0.08f }, { 0.55f,  0.012f, 1.7f, 0.06f },
-    };
-    juce::Random rng (20261221);
-    for (const auto& seed : seeds)
-    {
-        for (int branch = 0; branch < 2; ++branch)
-        {
-            float px = seed.x * W;
-            float py = seed.y * H;
-            float dir = seed.dir + (branch == 0 ? 0.0f
-                                                : (rng.nextFloat() - 0.5f) * 1.1f);
-            const float total = seed.len * W * 0.72f * (branch == 0 ? 1.0f : 0.5f);
-            const int steps = 9;
-            juce::Path crack;
-            crack.startNewSubPath (px, py);
-            for (int i = 0; i < steps; ++i)
-            {
-                dir += (rng.nextFloat() - 0.5f) * 0.6f;
-                px += std::cos (dir) * total / (float) steps;
-                py += std::sin (dir) * total / (float) steps * 0.62f;
-                crack.lineTo (px, py);
-                if (branch == 0 && i == steps / 2)
-                {
-                    // branch restarts from the midpoint next pass
-                }
-            }
-            // Dark fracture shadow, red halo, molten core.
-            g.setColour (ink.withAlpha (0.20f));
-            g.strokePath (crack, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved,
-                                                       juce::PathStrokeType::rounded));
-            g.setColour (redCore.withAlpha (0.16f * intensity));
-            g.strokePath (crack, juce::PathStrokeType (5.0f, juce::PathStrokeType::curved,
-                                                       juce::PathStrokeType::rounded));
-            g.setColour (redCore.withAlpha (0.38f * intensity));
-            g.strokePath (crack, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved,
-                                                       juce::PathStrokeType::rounded));
-            g.setColour (redHot.withAlpha (0.65f * intensity));
-            g.strokePath (crack, juce::PathStrokeType (1.0f, juce::PathStrokeType::curved,
-                                                       juce::PathStrokeType::rounded));
-        }
     }
 }
 
@@ -759,65 +646,6 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.setFont (capsFont (8.5f));
     g.drawText ("MAID AUDIO SERIES  |  BUS GLUE COMPRESSOR",
                 text.toNearestInt(), juce::Justification::centredLeft);
-
-    // Void Relic signature in the header field: the gate lintel's
-    // polished-gold sine inlay running to a diamond crest with an
-    // amber glow core, warm-lit like the render.
-    {
-        const float yMid = (float) headerBounds.getCentreY();
-        const float x0 = box.getRight() + 26.0f;
-        const float x1 = (float) presetBox.getX() - 26.0f;
-        if (x1 - x0 > 120.0f)
-        {
-            const float crestX = (x0 + x1) * 0.5f;
-            for (int side = 0; side < 2; ++side)
-            {
-                const float sx = side == 0 ? x0 : crestX + 24.0f;
-                const float ex = side == 0 ? crestX - 24.0f : x1;
-                juce::Path inlay;
-                const int steps = 64;
-                for (int i = 0; i <= steps; ++i)
-                {
-                    const float t = (float) i / (float) steps;
-                    const float px = sx + (ex - sx) * t;
-                    const float py = yMid + std::sin (t * juce::MathConstants<float>::twoPi * 1.5f) * 7.0f;
-                    if (i == 0) inlay.startNewSubPath (px, py);
-                    else inlay.lineTo (px, py);
-                }
-                g.setColour (brassLo.withAlpha (0.35f));
-                g.strokePath (inlay, juce::PathStrokeType (2.6f, juce::PathStrokeType::curved,
-                                                           juce::PathStrokeType::rounded));
-                g.setColour (brass.withAlpha (0.90f));
-                g.strokePath (inlay, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved,
-                                                           juce::PathStrokeType::rounded));
-            }
-            // Diamond crest, gold frame, amber core, soft bloom.
-            const float d = 13.0f;
-            juce::Path diamond;
-            diamond.startNewSubPath (crestX, yMid - d);
-            diamond.lineTo (crestX + d, yMid);
-            diamond.lineTo (crestX, yMid + d);
-            diamond.lineTo (crestX - d, yMid);
-            diamond.closeSubPath();
-            g.setColour (amber.withAlpha (0.13f));
-            g.fillEllipse (juce::Rectangle<float> (38.0f, 38.0f)
-                               .withCentre ({ crestX, yMid }));
-            juce::ColourGradient goldGrad (brassHi, crestX - d, yMid - d,
-                                           brassLo, crestX + d, yMid + d, false);
-            goldGrad.addColour (0.45, brass);
-            g.setGradientFill (goldGrad);
-            g.fillPath (diamond);
-            juce::Path corePath;
-            const float cd = 6.5f;
-            corePath.startNewSubPath (crestX, yMid - cd);
-            corePath.lineTo (crestX + cd, yMid);
-            corePath.lineTo (crestX, yMid + cd);
-            corePath.lineTo (crestX - cd, yMid);
-            corePath.closeSubPath();
-            g.setColour (amberHot);
-            g.fillPath (corePath);
-        }
-    }
 }
 
 void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
@@ -874,21 +702,13 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
         }
         fill.lineTo (plot.getRight(), plot.getY());
         fill.closeSubPath();
-        juce::ColourGradient fillGrad (portal.withAlpha (0.50f), 0.0f, plot.getY(),
-                                       portal.withAlpha (0.04f), 0.0f, plot.getBottom(),
+        juce::ColourGradient fillGrad (amber.withAlpha (0.42f), 0.0f, plot.getY(),
+                                       amber.withAlpha (0.05f), 0.0f, plot.getBottom(),
                                        false);
         g.setGradientFill (fillGrad);
         g.fillPath (fill);
-        // AmberGlow bloom: wide soft halo under a hot core line,
-        // like the emissive sigil rings in the portal.
-        g.setColour (amber.withAlpha (0.16f));
-        g.strokePath (trace, juce::PathStrokeType (6.0f, juce::PathStrokeType::curved,
-                                                   juce::PathStrokeType::rounded));
-        g.setColour (amber.withAlpha (0.35f));
-        g.strokePath (trace, juce::PathStrokeType (3.2f, juce::PathStrokeType::curved,
-                                                   juce::PathStrokeType::rounded));
-        g.setColour (amberHot);
-        g.strokePath (trace, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved,
+        g.setColour (amber);
+        g.strokePath (trace, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved,
                                                    juce::PathStrokeType::rounded));
     }
 
@@ -1054,9 +874,6 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     grHistory.pop_front();
     grHistory.push_back (grPeak);
 
-    // Redstone pulse: slow breathing at idle, faster under gain
-    // reduction. Full repaint at the 20 Hz timer rate; the stone is
-    // cached, so this stays cheap.
-    pulsePhase += 0.05f * (1.6f + 2.6f * juce::jlimit (0.0f, 1.0f, grPeak / 8.0f));
-    repaint();
+    repaint (displayBounds);
+    repaint (statsBounds);
 }

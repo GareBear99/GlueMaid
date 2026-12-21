@@ -2,10 +2,11 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 
-// GlueMaid editor: CARVE proportions, Void Relic finish (satin ivory
-// temple stone, polished gold, void-dark display, amber glow), boxed
-// MAID wordmark, and pulsing redstone cracks whose glow is tied to
-// gain-reduction activity. Presentation only; DSP is untouched.
+// GlueMaid editor: CARVE language: cream marble panel with brass trim
+// and corner screws, big black central gain-reduction display, black
+// readout strip, hardware knobs with brass bezels, engraved labels,
+// and a small vector bow mark as the maid branding.
+// DSP and parameters are untouched; this file is presentation only.
 
 class GlueMaidLookAndFeel final : public juce::LookAndFeel_V4
 {
@@ -46,7 +47,6 @@ private:
     void paintDisplay (juce::Graphics&);
     void paintKnobLabels (juce::Graphics&);
     void paintStats (juce::Graphics&);
-    void paintRedstoneCracks (juce::Graphics&);
 
     GlueMaidAudioProcessor& audioProcessor;
     GlueMaidLookAndFeel lookAndFeel;
@@ -60,7 +60,6 @@ private:
     float grDisplayDb = 0.0f;
     float inDb = -120.0f, outDb = -120.0f, crestVal = 0.0f;
     std::deque<float> grHistory;
-    float pulsePhase = 0.0f;   // redstone breathing phase, GR-driven rate
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
 
     using Attach = juce::AudioProcessorValueTreeState::SliderAttachment;
