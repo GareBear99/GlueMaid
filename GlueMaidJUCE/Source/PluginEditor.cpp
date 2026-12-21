@@ -261,8 +261,10 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
     auto bezel = juce::Rectangle<float> (bezelR * 2.0f, bezelR * 2.0f).withCentre (centre);
     // Metallic brass: multi-stop gradient, bright specular band
     // upper-left, deep shadow lower-right, faint bounce at the rim.
-    juce::ColourGradient brassGrad (goldSpec, bezel.getX(), bezel.getY(),
-                                    brassLo, bezel.getRight(), bezel.getBottom(), false);
+    // Vertical gradient: a diagonal from goldSpec made the upper-left
+    // of every bezel read too bright against the balanced gold.
+    juce::ColourGradient brassGrad (brassHi, bezel.getX(), bezel.getY(),
+                                    brassLo, bezel.getX(), bezel.getBottom(), false);
     brassGrad.addColour (0.28, brassHi);
     brassGrad.addColour (0.55, brass);
     brassGrad.addColour (0.85, brassLo);
@@ -333,7 +335,7 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
     g.setColour (ink.withAlpha (0.20f));
     g.fillPath (chamferPath (housing.translated (0.0f, 1.5f), 9.0f));
     juce::ColourGradient plate (juce::Colour (0xff4a4234), housing.getX(), housing.getY(),
-                                juce::Colour (0xff211d16), housing.getRight(), housing.getBottom(),
+                                juce::Colour (0xff211d16), housing.getX(), housing.getBottom(),
                                 false);
     g.setGradientFill (plate);
     g.fillPath (chamferPath (housing, 9.0f));
@@ -373,7 +375,7 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
     }
 
     g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
-    g.setFont (capsFont (11.0f));
+    g.setFont (capsFont (11.0f * scale));
     g.drawText (button.getButtonText().toUpperCase(),
                 r.withTrimmedLeft (26.0f).toNearestInt(),
                 juce::Justification::centredLeft);
@@ -388,7 +390,7 @@ void GlueMaidLookAndFeel::drawComboBox (juce::Graphics& g, int width, int height
     g.setColour (ink.withAlpha (0.20f));
     g.fillPath (chamferPath (housing.translated (0.0f, 1.5f), 9.0f));
     juce::ColourGradient plate (juce::Colour (0xff4a4234), housing.getX(), housing.getY(),
-                                juce::Colour (0xff211d16), housing.getRight(), housing.getBottom(),
+                                juce::Colour (0xff211d16), housing.getX(), housing.getBottom(),
                                 false);
     g.setGradientFill (plate);
     g.fillPath (chamferPath (housing, 9.0f));
@@ -442,17 +444,17 @@ void GlueMaidLookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
 
 juce::Font GlueMaidLookAndFeel::getComboBoxFont (juce::ComboBox&)
 {
-    return juce::Font (juce::FontOptions (12.5f));
+    return juce::Font (juce::FontOptions (12.5f * scale));
 }
 
 juce::Font GlueMaidLookAndFeel::getLabelFont (juce::Label&)
 {
-    return juce::Font (juce::FontOptions (12.0f));
+    return juce::Font (juce::FontOptions (12.0f * scale));
 }
 
 juce::Font GlueMaidLookAndFeel::getPopupMenuFont()
 {
-    return juce::Font (juce::FontOptions (13.5f));
+    return juce::Font (juce::FontOptions (13.5f * scale));
 }
 
 //==============================================================================
@@ -589,10 +591,12 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         g.drawRoundedRectangle (frame.reduced (3.0f), 10.0f, 0.8f);
     }
 
-    paintScrew (g, { 20.0f, 20.0f }, 0.6f);
-    paintScrew (g, { (float) getWidth() - 20.0f, 20.0f }, 2.1f);
-    paintScrew (g, { 20.0f, (float) getHeight() - 20.0f }, 1.4f);
-    paintScrew (g, { (float) getWidth() - 20.0f, (float) getHeight() - 20.0f }, 2.8f);
+    const float screwInset = 20.0f * uiScale;
+    paintScrew (g, { screwInset, screwInset }, 0.6f);
+    paintScrew (g, { (float) getWidth() - screwInset, screwInset }, 2.1f);
+    paintScrew (g, { screwInset, (float) getHeight() - screwInset }, 1.4f);
+    paintScrew (g, { (float) getWidth() - screwInset,
+                     (float) getHeight() - screwInset }, 2.8f);
 
     // Sculpted control field: a whisper of inset shading and
     // hairline group grooves, integrated into the marble.
@@ -620,9 +624,9 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
 
     // Engraved footer, CARVE style.
     g.setColour (inkSoft);
-    g.setFont (capsFont (9.5f));
+    g.setFont (capsFont (9.5f * uiScale));
     g.drawText ("TIZWILDIN  |  GLUEMAID  v0.2",
-                getLocalBounds().removeFromBottom (22),
+                getLocalBounds().removeFromBottom ((int) (22.0f * uiScale)),
                 juce::Justification::centred);
 
     if (bypass.getToggleState())
@@ -630,7 +634,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         g.setColour (marble.withAlpha (0.45f));
         g.fillRect (getLocalBounds().withTrimmedTop (headerBounds.getBottom()));
         g.setColour (crimson);
-        g.setFont (capsFont (13.0f));
+        g.setFont (capsFont (13.0f * uiScale));
         g.drawText ("BYPASSED",
                     juce::Rectangle<int> (0, headerBounds.getBottom() + 6,
                                           getWidth(), 20),
@@ -645,13 +649,15 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     // holding GLUE in cream and MAID in amber over the series line.
     // Every Maid Audio plugin carries this same boxed wordmark,
     // only the first word changes: Glue, Mix, Bass, Chain, Multi.
-    auto box = juce::Rectangle<float> (362.0f, 56.0f)
+    auto box = juce::Rectangle<float> (362.0f * uiScale, 56.0f * uiScale)
                    .withPosition ((float) headerBounds.getX(),
-                                  (float) headerBounds.getCentreY() - 28.0f);
+                                  (float) headerBounds.getCentreY() - 28.0f * uiScale);
     g.setColour (ink.withAlpha (0.22f));
     g.fillPath (chamferPath (box.translated (0.0f, 2.0f), 12.0f));
-    juce::ColourGradient frame (goldSpec, box.getX(), box.getY(),
-                                brassLo, box.getRight(), box.getBottom(), false);
+    // Vertical gradient, same balanced treatment as the toggle box:
+    // a diagonal from goldSpec made the left edge too bright.
+    juce::ColourGradient frame (brassHi, box.getX(), box.getY(),
+                                brassLo, box.getX(), box.getBottom(), false);
     frame.addColour (0.35, brassHi);
     frame.addColour (0.70, brass);
     g.setGradientFill (frame);
@@ -666,12 +672,12 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.setColour (brassHi.withAlpha (0.45f));
     g.strokePath (chamferPath (inset, 10.0f), juce::PathStrokeType (0.8f));
 
-    auto text = inset.reduced (16.0f, 6.0f);
-    auto f = capsFont (24.5f);
+    auto text = inset.reduced (16.0f * uiScale, 6.0f * uiScale);
+    auto f = capsFont (24.5f * uiScale);
     f.setExtraKerningFactor (0.18f);
     g.setFont (f);
     const float glueW = textWidth (f, "GLUE");
-    auto titleRow = text.removeFromTop (30.0f);
+    auto titleRow = text.removeFromTop (30.0f * uiScale);
     g.setColour (cream);
     g.drawText ("GLUE", titleRow.withWidth (glueW + 6.0f).toNearestInt(),
                 juce::Justification::centredLeft);
@@ -681,7 +687,7 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
                 juce::Justification::centredLeft);
 
     g.setColour (brassHi.withAlpha (0.9f));
-    g.setFont (capsFont (9.0f));
+    g.setFont (capsFont (9.0f * uiScale));
     g.drawText ("MAID AUDIO SERIES  |  BUS GLUE COMPRESSOR",
                 text.toNearestInt(), juce::Justification::centredLeft);
 }
@@ -761,7 +767,7 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
                * juce::jlimit (0.0f, 1.0f, grDb / maxGr);
     };
 
-    g.setFont (juce::Font (juce::FontOptions (9.0f)));
+    g.setFont (juce::Font (juce::FontOptions (9.0f * uiScale)));
     for (float db : { 0.0f, 3.0f, 6.0f, 9.0f, 12.0f })
     {
         const float y = yFor (db);
@@ -806,7 +812,7 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     }
 
     g.setColour (brassHi.withAlpha (0.9f));
-    g.setFont (capsFont (9.5f));
+    g.setFont (capsFont (9.5f * uiScale));
     g.drawText ("GAIN REDUCTION",
                 juce::Rectangle<float> (plot.getX(), r.getY() + 6.0f, 200.0f, 13.0f)
                     .toNearestInt(),
@@ -814,9 +820,9 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
 
     // GR number in its own holster, sized to the widest reading
     // ("-12.0 dB") plus padding so it never clips or swims.
-    const auto grFont = juce::Font (juce::FontOptions (15.0f, juce::Font::bold));
+    const auto grFont = juce::Font (juce::FontOptions (15.0f * uiScale, juce::Font::bold));
     const float grBoxW = textWidth (grFont, "-12.0 dB") + 20.0f;
-    auto grBox = juce::Rectangle<float> (grBoxW, 24.0f)
+    auto grBox = juce::Rectangle<float> (grBoxW, 24.0f * uiScale)
                      .withRightX (r.getRight() - 10.0f)
                      .withY (r.getY() + 7.0f);
     paintHolster (g, grBox);
@@ -841,8 +847,8 @@ void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
     const Stat stats[] = {
         { "IN",     dbText (inDb), "-98.9 dB" },
         { "CREST",  juce::String (crestVal, 2), "99.99" },
-        { "GR AVG", (grDisplayDb > 0.005f ? "-" : "")
-                        + juce::String (grDisplayDb, 2) + " dB", "-24.00 dB" },
+        { "GR AVG", (grAvgDisplayDb > 0.005f ? "-" : "")
+                        + juce::String (grAvgDisplayDb, 2) + " dB", "-24.00 dB" },
         { "OUT",    dbText (outDb), "-98.9 dB" },
     };
 
@@ -864,15 +870,16 @@ void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
                                 r.getBottom() - 6.0f);
         }
         g.setColour (brassHi.withAlpha (0.9f));
-        g.setFont (capsFont (9.0f));
+        g.setFont (capsFont (9.0f * uiScale));
         g.drawText (stats[i].label,
                     cell.withTrimmedTop (3.0f).withHeight (11.0f).toNearestInt(),
                     juce::Justification::centred);
-        const auto valueFont = juce::Font (juce::FontOptions (13.0f, juce::Font::bold));
+        const auto valueFont = juce::Font (juce::FontOptions (13.0f * uiScale, juce::Font::bold));
         const float boxW = juce::jmin (cell.getWidth() - 16.0f,
                                        textWidth (valueFont, stats[i].widest) + 22.0f);
-        auto box = juce::Rectangle<float> (boxW, 21.0f)
-                       .withCentre ({ cell.getCentreX(), r.getY() + 25.0f });
+        auto box = juce::Rectangle<float> (boxW, 21.0f * uiScale)
+                       .withCentre ({ cell.getCentreX(),
+                                      r.getY() + 25.0f * uiScale });
         paintHolster (g, box);
         g.setColour (cream);
         g.setFont (valueFont);
@@ -886,8 +893,9 @@ void GlueMaidAudioProcessorEditor::paintKnobLabels (juce::Graphics& g)
     for (auto* s : { &glue, &scHp, &mix, &output })
     {
         auto r = s->getBounds();
-        auto label = juce::Rectangle<int> (r.getX(), r.getY() - 21, r.getWidth(), 15);
-        g.setFont (capsFont (11.0f));
+        auto label = juce::Rectangle<int> (r.getX(), r.getY() - (int) (21.0f * uiScale),
+                                           r.getWidth(), (int) (15.0f * uiScale));
+        g.setFont (capsFont (11.0f * uiScale));
         g.setColour (juce::Colours::white.withAlpha (0.35f));
         g.drawText (s->getName().toUpperCase(), label.translated (0, 1),
                     juce::Justification::centred);
@@ -899,44 +907,53 @@ void GlueMaidAudioProcessorEditor::paintKnobLabels (juce::Graphics& g)
 
 void GlueMaidAudioProcessorEditor::resized()
 {
-    // CARVE proportions: slim header, dominant display with the
-    // readout strip integrated into its foot, compact control
-    // field with knobs sized to their cells and small stacked
-    // toggles at the right, like CARVE's DELTA / SC LISTEN.
-    // Generous margins keep every box clear of the corner screws
-    // (centred 20px from each edge, 10px across): no box edge comes
-    // within 11px of a screw horizontally or 6px vertically.
-    auto r = getLocalBounds().reduced (36, 30);
-    r.removeFromBottom (22);                       // engraved footer
+    // Proportional layout: every dimension below is in 960x625 design
+    // units multiplied by uiScale, so the panel the user approved at
+    // design size is the panel they get at 800x521 and at 1440x938 —
+    // no squeezed knob row at minimum size, no fixed-height display
+    // floating in dead marble at maximum size. Generous margins keep
+    // every box clear of the corner screws at every size.
+    uiScale = (float) getWidth() / 960.0f;
+    lookAndFeel.scale = uiScale;
+    auto S = [this] (float design) { return juce::roundToInt (design * uiScale); };
+
+    auto r = getLocalBounds().reduced (S (36.0f), S (30.0f));
+    r.removeFromBottom (S (22.0f));               // engraved footer
 
     // Header panel a bit higher, and room above the display for
     // the slim top face of its tapered gold rim (7px + air).
-    headerBounds = r.removeFromTop (58);
-    presetBox.setBounds (headerBounds.removeFromRight (156)
-                             .withSizeKeepingCentre (156, 30));
+    headerBounds = r.removeFromTop (S (58.0f));
+    presetBox.setBounds (headerBounds.removeFromRight (S (156.0f))
+                             .withSizeKeepingCentre (S (156.0f), S (30.0f)));
 
-    r.removeFromTop (18);
-    displayBounds = r.removeFromTop (276);
-    statsBounds = displayBounds.withTrimmedTop (displayBounds.getHeight() - 40);
+    r.removeFromTop (S (18.0f));
+    displayBounds = r.removeFromTop (S (276.0f));
+    statsBounds = displayBounds.withTrimmedTop (displayBounds.getHeight() - S (40.0f));
 
-    r.removeFromTop (12);
+    r.removeFromTop (S (12.0f));
     knobRowBounds = r;
 
-    auto toggleCol = r.removeFromRight (128);
-    toggleCol.removeFromTop (22);
+    auto toggleCol = r.removeFromRight (S (128.0f));
+    toggleCol.removeFromTop (S (22.0f));
     for (auto* b : { &punch, &soft, &clip, &bypass })
     {
-        b->setBounds (toggleCol.removeFromTop (30));
-        toggleCol.removeFromTop (8);
+        b->setBounds (toggleCol.removeFromTop (S (30.0f)));
+        toggleCol.removeFromTop (S (8.0f));
     }
 
-    r.removeFromRight (14);
+    r.removeFromRight (S (14.0f));
     const int kw = r.getWidth() / 4;
     for (auto* s : { &glue, &scHp, &mix, &output })
     {
-        auto cell = r.removeFromLeft (kw).reduced (10, 0);
-        cell.removeFromTop (22);                   // engraved label space
+        auto cell = r.removeFromLeft (kw).reduced (S (10.0f), 0);
+        cell.removeFromTop (S (22.0f));           // engraved label space
         s->setBounds (cell);
+        // Value holster scales with the panel, still sized to the
+        // widest number the knob can show.
+        const int boxW = s == &output ? S (82.0f)
+                       : (s == &scHp ? S (74.0f) : S (66.0f));
+        s->setTextBoxStyle (juce::Slider::TextBoxBelow, false,
+                            boxW, S (22.0f));
     }
 }
 
@@ -961,6 +978,15 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     // Drain the SPSC block-rate GR stream and keep the peak since the
     // last tick, so short gain-reduction transients between UI frames
     // still register on the history trace.
+    // Slow average (tau ~2 s at 20 Hz) so GR AVG reads as an average,
+    // not a copy of the instantaneous block value.
+    grAvgDisplayDb += 0.025f * (grDisplayDb - grAvgDisplayDb);
+
+    // Keep the preset selector honest if the host changes program.
+    const int programId = audioProcessor.getCurrentProgram() + 1;
+    if (presetBox.getSelectedId() != programId)
+        presetBox.setSelectedId (programId, juce::dontSendNotification);
+
     float grPeak = grDisplayDb;
     float grSample = 0.0f;
     while (audioProcessor.grHistoryQueue.pop (grSample))

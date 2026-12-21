@@ -1,13 +1,15 @@
 # GlueMaid: A Program-Dependent Macro Bus Compressor
 
 
-> **Revision note (2026-12-20):** §2.8 named ADAA as the candidate
-> refinement that would remove the oversampler latency. That refinement
-> is now the implementation: the ceiling is first-order ADAA tanh at
+> **Revision note (2026-12-20):** An earlier draft of this paper
+> described a 4x-oversampled tanh ceiling and named ADAA as the
+> candidate refinement that would remove the oversampler latency. That
+> refinement is now the implementation, and this paper has been updated
+> throughout to describe it: the ceiling is first-order ADAA tanh at
 > host rate and GlueMaid is zero-latency (0 samples reported and
-> measured). Where this paper says "4x-oversampled" or "latency is the
-> oversampler's group delay", read it as the design at time of writing;
-> current measured figures are in docs/MEASUREMENTS.md.
+> measured). The oversampled ceiling appears below only as retired
+> history, clearly labelled as such; current measured figures are in
+> docs/MEASUREMENTS.md.
 
 **Gary Richard Doman — TizWildin Entertainment**
 Maid Audio suite · Version 0.2.0-beta.1 · December 2026
@@ -22,8 +24,9 @@ material gets a slower attack and faster recovery, sustained material gets
 a lower threshold, slower release and more gain reduction. The detector is
 feedforward, mean-absolute, stereo-linked, and high-pass filtered in the
 sidechain so bass weight does not pump the bus. A parallel mix control, an
-automatic makeup stage and a 4x-oversampled tanh ceiling complete the
-chain. This paper describes the design, derives its static and dynamic
+automatic makeup stage and a zero-latency first-order ADAA tanh ceiling
+complete the chain, so the plugin reports and measures 0 samples of
+latency. This paper describes the design, derives its static and dynamic
 behaviour, reviews the compressor literature it stands on, compares it
 with classic bus compressors, and reports measurements of the shipped
 implementation — including a parameter-smoother fault in the first beta
@@ -148,7 +151,8 @@ the technique (often called New York compression) is a drum-bus staple
 technique, and its static-curve consequence is derived in Section 4.5.
 Two implementation details matter: the paths must be time-aligned (plugin
 delay compensation in a DAW; internal alignment inside GlueMaid, where the
-dry path is summed before the oversampled clip stage), and a crossfade mix
+dry and wet paths are summed before the clip stage and neither path is
+delayed, so alignment holds by construction), and a crossfade mix
 law is not level-identical to an additive blend — API documents both
 behaviours on the 2500+ [4]. GlueMaid uses a crossfade law, specified in
 Section 4.5.
@@ -169,7 +173,7 @@ channels) produces one gain applied to both channels, so image shift is
 impossible by construction. The cost, discussed in Section 8, is that a
 loud event in one channel ducks the other.
 
-### 2.8 The tanh ceiling: saturation, aliasing, oversampling
+### 2.8 The tanh ceiling: saturation, aliasing, ADAA
 
 A memoryless nonlinearity such as tanh generates harmonics above Nyquist,
 which fold back as aliasing. Parker, Zavalishin and Le Bivic showed how
@@ -177,12 +181,16 @@ antiderivative antialiasing (ADAA) reduces this aliasing, especially
 combined with low-order oversampling [11]; Bilbao et al. generalised ADAA
 to higher orders [12], and Esqueda, Bilbao and Välimäki treated aliasing
 reduction for clipped signals specifically [13]. For tanh, the first
-antiderivative is log cosh(x) [14]. GlueMaid's ceiling uses the simpler,
-well-understood route: 4x oversampling with polyphase IIR half-band
-filters around a plain tanh, with the resulting latency reported to the
-host. Section 7 measures the aliasing difference against the original
-un-oversampled clipper. ADAA is a candidate future refinement; it would
-also remove most of the oversampler latency.
+antiderivative is log cosh(x) [14]. GlueMaid's ceiling is first-order
+ADAA tanh running at host rate: it evaluates the antiderivative
+difference between consecutive samples instead of the nonlinearity
+itself, which suppresses aliasing without any oversampling filter and
+therefore without any latency. An earlier build used 4x oversampling
+with polyphase IIR half-band filters around a plain tanh; it measured
+far lower aliasing but reported its filter latency to the host, and
+that trade was explicitly rejected in favour of zero latency. Section 7
+measures the current ceiling against plain tanh, the original
+un-oversampled clipper, and the retired oversampled version.
 
 ## 3. Signal chain
 
@@ -194,15 +202,16 @@ also remove most of the oversampler latency.
                                         │ gain g(t), makeup, mix
  input ──┬── dry ───────────────────────┤
          └── wet × g(t) × makeup ───────┴── mix ── output trim ──
-             tanh ceiling (4x oversampled, switchable) ── output
+             ADAA tanh ceiling (host rate, switchable) ── output
 ```
 
 The audio path is: dry/wet crossfade where the wet path is the input
 scaled by the linked gain g(t) and automatic makeup, then output trim,
-then the optional oversampled tanh ceiling. The detector path never
-touches the audio. Latency is the oversampler's group delay, reported to
-the host whether or not Clip is engaged, so toggling Clip never shifts
-timing against other tracks.
+then the optional ADAA tanh ceiling. The detector path never touches
+the audio. Nothing in the chain delays the signal — there is no
+lookahead and no oversampling filter — so latency is 0 samples whether
+or not Clip is engaged, and toggling Clip never shifts timing against
+other tracks.
 
 ## 4. DSP design
 
@@ -285,13 +294,29 @@ roughly constant across the Mix knob, which suits a macro interface.
 
 ### 4.6 Clip ceiling
 
-With Clip on, the mixed signal is oversampled 4x (polyphase IIR half-band
-filters), passed through y = tanh(x), and downsampled. tanh has unity
-small-signal gain and a 0 dBFS asymptote, so quiet material passes
-unchanged and peaks approach but never reach full scale. This replaces
-the first beta's tanh(1.35x)/tanh(1.35), whose normalisation gave roughly
-+3.8 dB of always-on small-signal lift — saturation and loudness wearing
-a safety feature's name. Section 7 measures both.
+With Clip on, the mixed signal passes through a first-order ADAA tanh
+ceiling at host rate. For consecutive input samples x[n−1] and x[n],
+the output is the antiderivative difference
+(log cosh(x[n]) − log cosh(x[n−1])) / (x[n] − x[n−1]), falling back to
+plain tanh at the midpoint when the two samples are nearly equal.
+Plain ADAA alone would not pass quiet material unchanged: for small
+signals the antiderivative difference degenerates to the average of
+consecutive samples, a two-point moving average measured at
+-11.75 dB at 20 kHz (48 kHz) with the ceiling nowhere near engaging.
+The shipped stage therefore adds an extrapolation compensation term,
+half the tanh difference between consecutive samples, which is exact
+for small signals and is faded out with a smoothstep between
+|x| = 0.25 and 0.75 so deep saturation keeps pure ADAA and its
+aliasing benefit. Measured small-signal response is flat at
+-0.02 dB from 1 to 20 kHz at 44.1-192 kHz. tanh has unity
+small-signal gain and a 0 dBFS asymptote, peaks approach but never
+reach full scale, and because the stage runs at host rate with no
+filter it adds no latency. This replaces the first beta's tanh(1.35x)/tanh(1.35),
+whose normalisation gave roughly +3.8 dB of always-on small-signal
+lift — saturation and loudness wearing a safety feature's name — and
+it also replaces the short-lived 4x-oversampled tanh ceiling, which
+measured lower aliasing but cost reported filter latency. Section 7
+measures all three.
 
 ## 5. Implementation notes
 
@@ -304,6 +329,13 @@ allocates nothing in steady state (buffers grow once only if a host
 exceeds its prepared maximum block size), takes no locks, and does no file
 IO. Sidechain filter coefficients update only when a parameter changes.
 Mix, Output and makeup are smoothed per sample (20/20/50 ms ramps).
+Metering crosses from the audio thread to the editor through a
+triple-buffered atomic snapshot, so the editor always reads one
+coherent frame and never a torn one, plus an SPSC ring carrying
+block-rate gain reduction for the history trace; neither path locks.
+The editor itself is a clean white marble panel with balanced gold
+gloss trim and knob bezels, a boxed MAID wordmark and a cyber-angle
+toggle box, opening at 960x625 and resizing from 800x521 to 1440x938.
 
 ## 6. The frozen-controls fault (0.1.0-beta.1) and its fix
 
@@ -321,7 +353,7 @@ then never moved again.
 
 Measured on the original build (1 kHz sine, settled RMS): defaults
 0.31258, Output at −24 dB 0.31258, Mix at 0 % 0.31258 — bit-identical
-output for two of the seven controls, while Glue (which feeds the
+output for two of the eight controls, while Glue (which feeds the
 threshold/ratio/knee targets directly) worked normally. In a host whose
 prepare ordering differed, the same fault presents as silence on first
 playback: the frozen values are whatever the smoothers held at the last
@@ -352,10 +384,19 @@ Glue 40 maps −30/−20/−12/−6/−3/0 dBFS input peaks to
 included. Step-response attack reaches 90 % in about 85 ms and release
 in about 765 ms at defaults on sustained material, consistent with the
 nominal detector times once the faster gain smoothing and makeup
-recovery are accounted for. The clip ceiling never exceeds 0 dBFS under
-+12 dB of drive, and its strongest alias bin on a driven 10 kHz sine
-measures −99.4 dB relative to the fundamental, against −21.8 dB for the
-original un-oversampled clipper. Output level is invariant to host
+recovery are accounted for. The ADAA clip ceiling never exceeds 0 dBFS
+under +12 dB of drive (peaks −0.33 dBFS at 1 kHz and −0.76 dBFS at
+10 kHz), reported latency is
+0 samples with an impulse emerging at sample 0, its small-signal
+response is flat at −0.02 dB from 1 to 20 kHz (the compensated ADAA
+of Section 4.6; uncompensated ADAA measured −11.75 dB at 20 kHz),
+and its strongest
+alias bin on a driven 10 kHz sine measures −26.3 dB relative
+to the fundamental, against −16.5 dB for plain tanh under identical
+conditions and −21.8 dB for the original un-oversampled clipper. The
+retired 4x-oversampled ceiling reached −99.4 dB on the same test but
+reported filter latency; zero latency is the ruling, and that trade is
+stated plainly rather than hidden. Output level is invariant to host
 buffer size (RMS within 0.001 dB at 32/512/4096 samples; difference RMS
 −59.3 dBFS worst case). On mastered music at defaults ("The Final
 Decree", in RMS −15.20 dBFS) the output RMS is −15.82 dBFS with peak
@@ -374,7 +415,7 @@ Decree", in RMS −15.20 dBFS) the output RMS is −15.82 dBFS with peak
 | Stereo link | Loudest wins | Lat/vert mode | Linked | Variable 0–100 % | Fully linked, mean detector |
 | Parallel mix | — | — | — | 2500+ blend | Crossfade Mix |
 | Makeup | Manual ± | Manual | Manual | Manual | Automatic, ≤ +6 dB |
-| Ceiling | — | — | Limiter section | — | Oversampled tanh, switchable |
+| Ceiling | — | — | Limiter section | — | Zero-latency ADAA tanh, switchable |
 
 GlueMaid is not an emulation of any of these and claims no circuit
 modelling. It borrows their shared ideas — soft knee, program-dependent
@@ -400,9 +441,10 @@ Section 9 lists those limits plainly.
 - **Clip ceiling is a soft saturator, not a true-peak limiter.** It does
   not guarantee inter-sample peak ceilings for delivery specs; use a
   dedicated limiter (MeterMaid's territory) for that.
-- **Latency** is the 4x oversampler's group delay, reported to the host;
-  it is small but non-zero even with Clip off, by design, so toggling
-  Clip never shifts timing.
+- **Latency** is 0 samples, reported and measured, with Clip on or off;
+  the cost of that ruling is aliasing performance, since the ADAA
+  ceiling measures −26.3 dB of alias suppression on the driven 10 kHz
+  test where the retired oversampled ceiling measured −99.4 dB.
 - **Host verification** at the time of writing is render-based
   (pedalboard) plus the build matrix; DAW verification in Ableton Live,
   Reaper and Logic is tracked in `docs/RELEASE_GATES.md` and is not

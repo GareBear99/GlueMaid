@@ -27,6 +27,7 @@ endif()
 
 juce_add_plugin(GlueMaid
     COMPANY_NAME "TizWildin Entertainment"
+    BUNDLE_ID com.tizwildinentertainment.gluemaid
     PRODUCT_NAME "GlueMaid"
     PLUGIN_MANUFACTURER_CODE GaBr
     PLUGIN_CODE GlMd

@@ -8,24 +8,43 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 - **Zero latency.** The 4x-oversampled clip ceiling (and its reported
-  filter latency) is replaced by a first-order ADAA tanh ceiling at host
-  rate. GlueMaid now reports 0 samples of latency and an impulse emerges
-  at sample 0. Measured aliasing at 10 kHz / +6 dB drive is -29.3 dB
-  relative to fundamental (plain tanh -16.5 dB; the oversampled version
-  reached -99.4 dB but cost latency — zero latency is the ruling).
+  filter latency) is replaced by a compensated first-order ADAA tanh
+  ceiling at host rate. GlueMaid now reports 0 samples of latency and
+  an impulse emerges at sample 0. The compensation matters: plain
+  ADAA averages consecutive samples for small signals and dulled
+  quiet material by -11.75 dB at 20 kHz; the shipped ceiling measures
+  flat at -0.02 dB from 1 to 20 kHz. Measured aliasing on a driven
+  10 kHz sine is -26.3 dB relative to fundamental (plain tanh
+  -16.5 dB; the oversampled version reached -99.4 dB but cost
+  latency — zero latency is the ruling).
+- **Robustness.** Non-finite input samples can no longer poison the
+  detector state; oversized host blocks are processed in chunks so
+  the audio thread never allocates; bypass is warm (bit-identical
+  output, no stale-state step on release); sidechain high-pass runs
+  in double precision so its corner holds at 192 kHz.
 - **Lock-free audio/UI, FreeEQ8 style.** Metering is a triple-buffered
   atomic snapshot (coherent frame, never torn) plus an SPSC ring carrying
   block-rate gain reduction to the editor history trace. Sidechain
   coefficient updates no longer allocate on the audio thread.
-- **Clean white editor finish with gold gloss.** Cream marble panel,
-  metallic gold trim and knob bezels, polished top-light sheen, boxed
-  MAID wordmark, cyber-angle toggle box. No decorative overlays, no
-  diagonal cut, and no white dial circles on the white finish. The
+- **Clean white editor finish with gold gloss.** Clean white marble
+  panel, metallic gold trim and knob bezels, polished top-light sheen,
+  boxed MAID wordmark, cyber-angle toggle box. No decorative overlays,
+  no diagonal cut, and no white dial circles on the white finish. The
   header panel is taller and the main visualization sits in a slim
   tapered gold gloss rim, a touch deeper along the top edge and
   narrowing down the sides to a fine bottom edge, with the gold
   specular toned down so the tops of the gold paneling read as
-  balanced brushed gold rather than a thick bright band.
+  balanced brushed gold rather than a thick bright band. The left edge
+  of the toggle button box uses the same balanced vertical gold
+  gradient instead of the earlier diagonal specular, so no edge of the
+  box reads hotter than the rest of the paneling.
+- **Editor sizing.** The editor now opens at 960x625 and resizes from
+  800x521 to 1440x938, and the layout scales proportionally with
+  window size instead of using fixed pixel heights, so the approved
+  panel is the panel at every size. Remaining diagonal gold
+  gradients (header plaque, knob bezels, button plates) now use the
+  balanced vertical treatment, GR AVG reads a true slow average, and
+  the preset selector follows host program changes.
 
 ## [0.2.0-beta.1] — 2026-12-20
 

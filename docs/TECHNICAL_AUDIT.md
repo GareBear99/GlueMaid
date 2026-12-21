@@ -12,11 +12,30 @@ structure so readers can compare plugins apples-to-apples.
 - `docs/PAPER.md` — design paper; `docs/MEASUREMENTS.md` — measured results;
   `tools/measure_gluemaid.py` — pedalboard measurement harness
 
+## Current state (0.2.0-beta.1)
+- Editor: clean white marble panel, balanced gold gloss trim and knob
+  bezels, boxed MAID wordmark, cyber-angle toggle box; 960x625 default,
+  resizable 800x521 to 1440x938.
+- Clip ceiling: zero-latency first-order ADAA tanh at host rate; the
+  plugin reports and measures 0 samples of latency. The earlier
+  4x-oversampled ceiling is retired.
+- Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
+  gain-reduction queue; no locks on the audio thread.
+- Seven factory presets, exposed as host programs and in the editor.
+- Packaged builds are unsigned and not notarized, pricing is an open
+  decision, and the latest code has not been pushed yet because GitHub
+  verification is still pending.
+
 ## Build
-`.github/workflows/build.yml` runs on any `v*` tag (or manual dispatch):
+`.github/workflows/build.yml` runs on any `v*` tag (or manual dispatch).
+The jobs below are defined in the workflow; until the push lands and CI
+runs, only the local Linux build is verified, and the macOS and Windows
+jobs must not be described as green:
 - macOS (`macos-14`): universal arm64 + x86_64 VST3 + AU + Standalone,
   verified with `lipo -info`, zipped, attached to the GitHub Release.
-- Linux (`ubuntu-24.04`): VST3 + Standalone, zipped.
+- Linux (`ubuntu-24.04`): VST3 + Standalone, zipped. A local Linux
+  VST3 + Standalone build was verified on 2026-12-20 and rendered
+  through pedalboard (see `docs/MEASUREMENTS.md`).
 - Windows (`windows-2022`): VST3 + Standalone, zipped.
 
 ## Standards

@@ -2,16 +2,22 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 
-// GlueMaid editor: CARVE language: cream marble panel with brass trim
-// and corner screws, big black central gain-reduction display, black
-// readout strip, hardware knobs with brass bezels, engraved labels,
-// and a small vector bow mark as the maid branding.
+// GlueMaid editor: clean white marble panel with balanced gold gloss
+// trim and corner screws, boxed MAID wordmark, big black central
+// gain-reduction display in a slim tapered gold rim, readout strip
+// integrated into the display foot, hardware knobs with gold bezels,
+// engraved labels, cyber-angle toggle box. Layout scales
+// proportionally with window size (960x625 design size).
 // DSP and parameters are untouched; this file is presentation only.
 
 class GlueMaidLookAndFeel final : public juce::LookAndFeel_V4
 {
 public:
     GlueMaidLookAndFeel();
+
+    // UI scale relative to the 960x625 design size; set by the editor
+    // on resize so type and trim scale with the panel.
+    float scale = 1.0f;
 
     void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height,
                            float sliderPosProportional, float rotaryStartAngle,
@@ -58,6 +64,8 @@ private:
 
     juce::Rectangle<int> headerBounds, displayBounds, statsBounds, knobRowBounds;
     float grDisplayDb = 0.0f;
+    float grAvgDisplayDb = 0.0f;   // editor-side slow average for GR AVG
+    float uiScale = 1.0f;
     float inDb = -120.0f, outDb = -120.0f, crestVal = 0.0f;
     std::deque<float> grHistory;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction

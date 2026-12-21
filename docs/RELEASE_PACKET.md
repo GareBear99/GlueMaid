@@ -2,20 +2,26 @@
 
 Status: prepared 2026-12-20. Nothing here has been submitted or published.
 Pricing is an open decision (see README "Pricing"); do not publish with a
-price until that call is made.
+price until that call is made. The current build is version
+0.2.0-beta.1, unsigned and not notarized, and the latest code has not
+been pushed yet because GitHub verification is still pending, so the
+macOS and Windows CI builds have no green run behind them yet.
 
 ## itch.io listing draft
 
 - **Title:** GlueMaid — Automatic Bus Glue
 - **Classification:** Tools / Audio plugin (closest itch category at publish time)
 - **Cover:** `assets/cover.jpg` (1260×1000, title words on cover)
-- **Description-top preview:** same cover image
+- **Description-top preview:** `assets/editor.png`, the current editor
+  screenshot (clean white marble panel, balanced gold gloss, boxed MAID
+  wordmark, cyber-angle toggle box, 960x625 default size)
 - **Tags (10):** audio-plugin, vst3, compressor, mixing, mastering,
-  drum-bus, mix-bus, music-production, juce, free
-  (drop/adjust `free` if pricing lands paid)
-- **Theme:** background `#0d0a12`, panels `#1a1622`, text `#eee8dc`,
-  links `#d2af73`, accent `#a02332`
-- **AI disclosure:** "No generative AI was used"
+  drum-bus, mix-bus, music-production, juce, dynamics
+  (pricing is still open, so no price tag is claimed here; adjust the
+  tag set once that decision lands)
+- **Theme:** background `#f7f3ea`, panels `#fffdf8`, text `#1a1712`,
+  links `#9a7b2d`, accent `#c9a227` — matched to the clean white marble
+  and balanced gold editor finish
 - **Adult flag:** off
 
 ### Description draft
@@ -26,7 +32,9 @@ Glue moves threshold, ratio and knee together while the detector reads
 your program's crest factor and sets attack and release from the material
 itself. Stereo-linked gain reduction (the image never shifts), sidechain
 high-pass so bass weight doesn't pump the bus, parallel Mix for New York
-style blend, automatic makeup, and an zero-latency ADAA tanh ceiling.
+style blend, automatic makeup, and a zero-latency ADAA tanh ceiling.
+GlueMaid reports and measures 0 samples of latency, so it sits on a bus
+or a parallel chain without shifting timing against other tracks.
 
 Presets: Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage.
@@ -46,7 +54,12 @@ MixMaid, MultiMaid, MeterMaid and ChainMaid.
 - GlueMaid-VST3-Windows-x86_64.zip
 - GlueMaid-VST3-Linux-x86_64.zip
 
-(All four are produced by `.github/workflows/build.yml` on a `v*` tag.)
+(All four are defined in `.github/workflows/build.yml` for a `v*` tag,
+but none of them exists yet: the push is still pending GitHub
+verification and CI has not run green, so do not attach or announce
+downloads until those artefacts are actually produced and verified.
+The macOS builds will be unsigned and not notarized unless the signing
+gate closes first.)
 
 ## KVR product page draft
 
@@ -60,15 +73,23 @@ MixMaid, MultiMaid, MeterMaid and ChainMaid.
   parallel mix, auto makeup, zero-latency ADAA tanh ceiling, seven presets.
 - **Links:** GitHub repo, itch.io page (once live), design paper
   (`docs/PAPER.md`)
-- **Before/after audio:** to be rendered from the final build at publish
-  time (dry bus vs Mix Bus Glue preset vs Parallel Smash preset), loudness
-  matched, metadata stripped.
+- **Before/after audio:** level-matched A/B listening renders already
+  exist from the measurement pass (see `docs/MEASUREMENTS.md`), but the
+  publish set still has to be rendered from the final build at publish
+  time (dry bus vs Mix Bus Glue preset vs Parallel Smash preset),
+  loudness matched, with identifying metadata stripped.
 
 ## Pre-publish checklist
 
 - [ ] Pricing decision made (free / paid / bundle)
 - [ ] Host gates green in Ableton Live (AU + VST3, Intel Mac mini) and Reaper
 - [ ] macOS signing/notarization decision
-- [ ] Editor screenshot from the real plugin (not a mock) for README + listing
-- [ ] Before/after audio rendered and loudness matched
+- [x] Editor screenshot from the real plugin (not a mock) for README +
+      listing — `assets/editor.png` shows the current clean white marble
+      and balanced gold editor; refresh it only if the editor changes
+      again before publish
+- [x] A/B listening renders made and level-matched during the
+      measurement pass (recorded in `docs/MEASUREMENTS.md`)
+- [ ] Final before/after audio re-rendered from the publish build,
+      loudness matched, metadata stripped
 - [ ] Version tag cut (`v0.2.0-beta.1` or later) and CI artefacts verified

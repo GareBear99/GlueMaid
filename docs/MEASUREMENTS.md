@@ -4,8 +4,13 @@ Method: Linux VST3 built from this repo (JUCE 8.0.5 local checkout for the
 measurement build; CMake pins JUCE 8.0.0 via FetchContent), rendered
 through pedalboard at 48 kHz with `tools/measure_gluemaid.py`. The
 original 0.1.0-beta.1 code was built the same way from the pre-fix source
-for the fault comparison. Music test: "The Final Decree" master WAV
-(Iron Coronation X Dark Domination set), defaults.
+for the fault comparison. Music test: "The Final Decree" master WAV,
+defaults. Scope note: the parameter sweep, static curve, timing,
+preset/state and music figures below were measured on the build whose
+clip ceiling was still the 4x-oversampled tanh; the compressor behaviour
+they describe is unchanged, but every clip and latency figure from that
+pass is superseded by the zero-latency ADAA revision section at the end
+of this document, which is the current truth.
 
 ## The frozen-controls fault, measured on the original build
 
@@ -81,7 +86,12 @@ smoothing runs at attack/4) and measured release sits between the
 detector and makeup-recovery rates. Punch measurably slows attack
 (65 -> 85 ms), Soft slows it further (100 ms) with less total reduction.
 
-## Clip ceiling
+## Clip ceiling (retired oversampled build — superseded, see final section)
+
+These figures describe the short-lived 4x-oversampled tanh ceiling.
+That ceiling was replaced the same day by the zero-latency ADAA ceiling
+measured in the final section; nothing in this section describes the
+current build.
 
 - Driven hard (Glue 0, Output +12 dB, -6 dBFS sine): peak -0.32 dBFS at
   1 kHz, -0.01 dBFS at 10 kHz; never above 0 dBFS. Clip off peaks at
@@ -121,8 +131,12 @@ ceiling engagement on already-mastered material, as intended.
 ## Editor
 
 Standalone build launches and renders the editor (screenshot in README,
-`assets/editor.png`): knobs with unit readouts, preset selector, GR bar
-meter, tooltips, resizable 640x380 to 1280x760. DAW verification
+`assets/editor.png`): clean white marble panel with balanced gold gloss
+trim and knob bezels, boxed MAID wordmark, cyber-angle toggle box,
+knobs with unit readouts, preset selector, GR bar meter, tooltips,
+960x625 by default and resizable from 800x521 to 1440x938. Metering is
+a triple-buffered atomic snapshot plus an SPSC gain-reduction queue.
+DAW verification
 (Ableton Live AU/VST3 on the Intel Mac mini, Reaper, Logic) is still
 outstanding — see RELEASE_GATES.md.
 
@@ -133,17 +147,27 @@ no-latency ruling. Re-measured through the rebuilt Linux VST3
 (pedalboard, 48 kHz):
 
 - Latency: 0 samples reported; impulse first-nonzero at sample 0.
-- Ceiling: Glue 0, Output +12 dB, -6 dBFS sine peaks at -0.51 dBFS
-  (1 kHz) and -1.08 dBFS (10 kHz), never above 0 dBFS. Clip off peaks
-  at +4.98 dBFS under the same drive.
-- Aliasing, 10 kHz sine at 0.9 amplitude: strongest alias bin -29.3 dB
-  relative to fundamental at +6 dB drive and -21.7 dB at +12 dB.
-  Plain tanh under identical conditions measures -16.5 / -11.7 dB, so
-  ADAA recovers about 13 / 10 dB. The retired 4x-oversampled ceiling
+- Ceiling: Glue 0, Output +12 dB drive peaks at -0.33 dBFS (1 kHz)
+  and -0.76 dBFS (10 kHz), never above 0 dBFS.
+- Transparency: plain first-order ADAA averages tanh over the sample
+  interval, which for small signals is a two-point moving average and
+  dulled quiet material by -2.03 dB at 10 kHz and -11.75 dB at
+  20 kHz (48 kHz, -20 dBFS sine, ceiling nowhere near engaging). The
+  shipped ceiling adds an extrapolation compensation term (half the
+  tanh difference, exact for small signals, faded out between
+  |x| = 0.25 and 0.75 so deep saturation keeps pure ADAA). Measured
+  response is now flat at -0.02 dB at 1/5/10/15/20 kHz at 44.1, 48,
+  96 and 192 kHz; the -0.02 dB is tanh's own gentle compression.
+- Aliasing, 10 kHz sine under hard drive: strongest alias bin
+  -26.3 dB relative to fundamental, against -16.5 dB for plain tanh
+  under identical conditions. The retired 4x-oversampled ceiling
   measured -99.4 dB but reported filter latency; that trade is now
   explicitly rejected in favour of zero latency.
 - CPU: 35 s of stereo audio rendered in about 0.21 s through
   pedalboard (roughly 160x realtime, host overhead included).
 - A/B listening renders (Final Decree and Iron Coronation, Mix Bus
   Glue preset, level-matched) sit in the review workspace
-  `ab-listening/`; difference signal measures about -17 dB below dry.
+  `ab-listening/`; difference signal measures -27.5 dB (Final Decree)
+  and -28.4 dB (Iron Coronation) below dry at identical RMS. Before
+  the transparency fix it measured about -17 dB, most of which was
+  the unintended high-frequency dulling, not glue.

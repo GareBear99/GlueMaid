@@ -23,6 +23,15 @@ GlueMaidAudioProcessor::GlueMaidAudioProcessor()
                                  .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
   apvts(*this, nullptr, "PARAMS", createParams())
 {
+    glueParam   = apvts.getRawParameterValue (IDs::glue);
+    punchParam  = apvts.getRawParameterValue (IDs::punch);
+    softParam   = apvts.getRawParameterValue (IDs::soft);
+    scHpParam   = apvts.getRawParameterValue (IDs::scHp);
+    mixParam    = apvts.getRawParameterValue (IDs::mix);
+    outputParam = apvts.getRawParameterValue (IDs::output);
+    clipParam   = apvts.getRawParameterValue (IDs::clip);
+    bypassParam = apvts.getRawParameterValue (IDs::bypass);
+
     for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip })
         apvts.addParameterListener(id, this);
 }
@@ -132,8 +141,11 @@ void GlueMaidAudioProcessor::parameterChanged (const juce::String&, float)
 
 void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    sr = (float) sampleRate;
+    // A host should never report a non-positive rate, but every time
+    // constant below divides by it, so never trust it blindly.
+    sr = (sampleRate > 0.0 && std::isfinite (sampleRate)) ? (float) sampleRate : 44100.0f;
     maxBlock = std::max(64, samplesPerBlock);
+    lastNumCh = 0;
 
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sr;
@@ -160,8 +172,8 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     mixSm.reset(sr, 0.02);
     outSm.reset(sr, 0.02);
     makeupSm.reset(sr, 0.05);
-    mixSm.setCurrentAndTargetValue (clamp01 (apvts.getRawParameterValue(IDs::mix)->load() / 100.0f));
-    outSm.setCurrentAndTargetValue (dbToLin (apvts.getRawParameterValue(IDs::output)->load()));
+    mixSm.setCurrentAndTargetValue (clamp01 (mixParam->load() / 100.0f));
+    outSm.setCurrentAndTargetValue (dbToLin (outputParam->load()));
     makeupSm.setCurrentAndTargetValue (1.0f);
 
     env = 0.0f;
@@ -183,9 +195,9 @@ void GlueMaidAudioProcessor::releaseResources() {}
 // on elapsed samples — so behaviour no longer depends on host block size.
 void GlueMaidAudioProcessor::updateTargets (int numSamples)
 {
-    const float glue01 = clamp01(apvts.getRawParameterValue(IDs::glue)->load() / 100.0f);
-    const bool punch   = apvts.getRawParameterValue(IDs::punch)->load() > 0.5f;
-    const bool soft    = apvts.getRawParameterValue(IDs::soft)->load() > 0.5f;
+    const float glue01 = clamp01(glueParam->load() / 100.0f);
+    const bool punch   = punchParam->load() > 0.5f;
+    const bool soft    = softParam->load() > 0.5f;
 
     // Transientness proxy from crest factor (peak/RMS, linear).
     const float t = clamp01(juce::jmap(crestSmooth, 1.2f, 8.0f, 0.0f, 1.0f));
@@ -228,14 +240,14 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
 
     if (dirty.exchange(false, std::memory_order_acq_rel))
     {
-        float scHpHz = apvts.getRawParameterValue(IDs::scHp)->load();
+        float scHpHz = scHpParam->load();
         // Punch bias: protect low-end by raising detector HP a bit.
         if (punch) scHpHz = juce::jlimit(20.0f, 250.0f, scHpHz + 30.0f);
 
         // ArrayCoefficients returns a plain std::array: no allocation on
         // the audio thread, unlike Coefficients::makeHighPass which
         // heap-allocates a ref-counted object.
-        const auto c = juce::dsp::IIR::ArrayCoefficients<float>::makeHighPass(sr, scHpHz, 0.707f);
+        const auto c = juce::dsp::IIR::ArrayCoefficients<double>::makeHighPass((double) sr, (double) scHpHz, 0.707);
         for (int ch=0; ch<2; ++ch)
             *scHP[ch].coefficients = c;
     }
@@ -249,37 +261,55 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     const int n = buffer.getNumSamples();
     if (n <= 0 || numCh <= 0) return;
 
-    // Hosts normally honour the prepared maximum; grow once if one does not,
-    // rather than copying with reallocation flags into undersized buffers.
-    if (n > dryCopy.getNumSamples())
+    // The audio thread never allocates. Hosts normally honour the prepared
+    // maximum block size; if one hands over a larger block anyway, it is
+    // processed in prepared-size chunks through non-owning buffer views
+    // instead of growing the scratch buffers here.
+    if (dryCopy.getNumSamples() <= 0)
     {
-        dryCopy.setSize(2, n, false, false, true);
-        wetBuf.setSize(2, n, false, false, true);
+        // prepareToPlay was never called (host contract violation); size
+        // the scratch once so the chunk loop below can run at all.
+        dryCopy.setSize (2, 1024, false, false, true);
+        wetBuf.setSize (2, 1024, false, false, true);
+    }
+
+    const int chunkSize = dryCopy.getNumSamples();
+    for (int offset = 0; offset < n; offset += chunkSize)
+    {
+        const int chunk = juce::jmin (chunkSize, n - offset);
+        juce::AudioBuffer<float> view (buffer.getArrayOfWritePointers(),
+                                       buffer.getNumChannels(), offset, chunk);
+        processChunk (view, numCh, chunk);
+    }
+}
+
+void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int numCh, int n)
+{
+    if (numCh != lastNumCh)
+    {
+        // Mono/stereo switch without a re-prepare: the unused channel's
+        // detector and clip state are stale, so restart them clean
+        // instead of stepping from old audio when stereo returns.
+        scHP[1].reset();
+        clipPrev[1] = clipPrev[0];
+        lastNumCh = numCh;
     }
 
     for (int ch = 0; ch < numCh; ++ch)
         dryCopy.copyFrom (ch, 0, buffer, ch, 0, n);
 
-    if (apvts.getRawParameterValue(IDs::bypass)->load() > 0.5f)
-    {
-        // True bypass: audio passes untouched (host latency compensation
-        // still applies). Meters keep reading the input.
-        double sumSq = 0.0;
-        for (int ch = 0; ch < numCh; ++ch)
-        {
-            const float* x = buffer.getReadPointer(ch);
-            for (int i = 0; i < n; ++i) sumSq += (double) x[i] * (double) x[i];
-        }
-        const float rms = std::sqrt ((float) (sumSq / (double) (n * numCh)));
-        publishMeters (0.0f, rms, rms, crestSmooth);
-        return;
-    }
+    // Bypass is warm: the full detector/gain/clip path still runs into the
+    // scratch buffer and only the output copy is swapped for the untouched
+    // dry signal, so envelope, crest, smoothers and clip state are already
+    // settled when bypass is released instead of stepping from frozen
+    // state. Output while bypassed is bit-identical to the input.
+    const bool bypassed = bypassParam->load() > 0.5f;
 
     updateTargets (n);
 
-    mixSm.setTargetValue (clamp01 (apvts.getRawParameterValue(IDs::mix)->load() / 100.0f));
-    outSm.setTargetValue (dbToLin (apvts.getRawParameterValue(IDs::output)->load()));
-    const bool clipOn = apvts.getRawParameterValue(IDs::clip)->load() > 0.5f;
+    mixSm.setTargetValue (clamp01 (mixParam->load() / 100.0f));
+    outSm.setTargetValue (dbToLin (outputParam->load()));
+    const bool clipOn = clipParam->load() > 0.5f;
 
     for (int ch = 0; ch < numCh; ++ch)
         wetBuf.copyFrom (ch, 0, dryCopy, ch, 0, n);
@@ -307,8 +337,15 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
 
     for (int i=0; i<n; ++i)
     {
-        const float l = dry[0][i];
-        const float r = numCh > 1 ? dry[1][i] : l;
+        // A single NaN/Inf from an upstream plugin must not poison the
+        // envelope, crest and gain state permanently (they would never
+        // recover on their own). Non-finite samples are treated as
+        // silence for processing; bypass still passes the original
+        // samples untouched because it copies dryCopy, not these values.
+        const float lRaw = dry[0][i];
+        const float rRaw = numCh > 1 ? dry[1][i] : lRaw;
+        const float l = std::isfinite (lRaw) ? lRaw : 0.0f;
+        const float r = std::isfinite (rRaw) ? rRaw : 0.0f;
 
         // Time-based crest analysis on the dry input.
         const float peak = juce::jmax (std::abs (l), std::abs (r));
@@ -320,8 +357,8 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
         inSq += (double) ms;
 
         // Stereo-linked detector: mean absolute value after sidechain HP.
-        const float dl = scHP[0].processSample(l);
-        const float d = numCh > 1 ? 0.5f * (std::abs(dl) + std::abs(scHP[1].processSample(r)))
+        const float dl = (float) scHP[0].processSample ((double) l);
+        const float d = numCh > 1 ? 0.5f * (std::abs(dl) + std::abs((float) scHP[1].processSample ((double) r)))
                                   : std::abs(dl);
 
         const float coeff = (d > envLocal) ? atkC : relC;
@@ -374,6 +411,18 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     // tanh(1.35) added ~+3.8 dB of always-on lift; PAPER §5. The 4x
     // oversampled version that replaced it reported filter latency;
     // Gary's ruling is no latency, so ADAA replaces oversampling.)
+    //
+    // Plain ADAA1 has a defect the first measurements missed: it is the
+    // average of tanh over the sample interval, i.e. an estimate of tanh
+    // at the interval midpoint. For small signals that degenerates to
+    // (x + xPrev) / 2, a two-point moving average that measured -2.0 dB
+    // at 10 kHz, -5.1 dB at 15 kHz and -11.8 dB at 20 kHz (48 kHz,
+    // -20 dBFS sine, Clip on) — the always-on ceiling was dulling every
+    // mix. The compensation term below extrapolates the midpoint estimate
+    // to the current sample by adding half the tanh difference, which is
+    // exact for small signals (response flat to 20 kHz) and is faded out
+    // between |x| = 0.25 and 0.75, so deep saturation keeps pure ADAA
+    // and its aliasing benefit where that benefit actually matters.
     if (clipOn)
     {
         auto logCosh = [] (float x)
@@ -388,19 +437,28 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
             float* y = wetBuf.getWritePointer (ch);
             float prev = clipPrev[ch];
             float prevF = logCosh (prev);
+            float prevTanh = std::tanh (prev);
             for (int i = 0; i < n; ++i)
             {
                 const float x = y[i];
                 const float f = logCosh (x);
                 const float dx = x - prev;
+                const float tanhX = std::tanh (x);
                 float out = (std::abs (dx) > 1.0e-5f)
                                 ? (f - prevF) / dx
                                 : std::tanh (0.5f * (x + prev));
-                // ADAA can overshoot the tanh asymptote by a hair on
-                // hard steps; the clamp keeps the ceiling honest.
+
+                const float mag = juce::jmax (std::abs (x), std::abs (prev));
+                float w = clamp01 ((mag - 0.25f) / 0.5f);
+                w = w * w * (3.0f - 2.0f * w); // smoothstep fade to pure ADAA
+                out += (1.0f - w) * 0.5f * (tanhX - prevTanh);
+
+                // The compensation can overshoot the tanh asymptote by a
+                // hair on hard steps; the clamp keeps the ceiling honest.
                 y[i] = juce::jlimit (-0.999f, 0.999f, out);
                 prev = x;
                 prevF = f;
+                prevTanh = tanhX;
             }
             clipPrev[ch] = prev;
         }
@@ -413,17 +471,22 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
             clipPrev[ch] = wetBuf.getReadPointer (ch)[n - 1];
     }
 
+    // Bypass copies the untouched dry signal; the wet path above ran only
+    // to keep state warm (see the bypass note at the top of processChunk).
     for (int ch = 0; ch < numCh; ++ch)
-        buffer.copyFrom (ch, 0, wetBuf, ch, 0, n);
+        buffer.copyFrom (ch, 0, bypassed ? dryCopy : wetBuf, ch, 0, n);
 
     double outSq = 0.0;
     for (int ch = 0; ch < numCh; ++ch)
     {
         const float* y = buffer.getReadPointer(ch);
         for (int i = 0; i < n; ++i)
-            outSq += (double) y[i] * (double) y[i];
+        {
+            const float v = std::isfinite (y[i]) ? y[i] : 0.0f;
+            outSq += (double) v * (double) v;
+        }
     }
-    publishMeters (grDbBlock, inRmsBlock,
+    publishMeters (bypassed ? 0.0f : grDbBlock, inRmsBlock,
                    std::sqrt ((float) (outSq / (double) (n * numCh))),
                    crestSmooth);
 }
@@ -438,6 +501,9 @@ void GlueMaidAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 
 void GlueMaidAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
+    if (data == nullptr || sizeInBytes <= 0)
+        return;
+
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml && xml->hasTagName(apvts.state.getType()))
     {
@@ -445,8 +511,12 @@ void GlueMaidAudioProcessor::setStateInformation (const void* data, int sizeInBy
         currentProgram = juce::jlimit (0, getNumPrograms() - 1,
                                        (int) tree.getProperty ("currentProgram", 0));
         apvts.replaceState(tree);
+        // replaceState does not reliably fire parameter listeners, so the
+        // sidechain coefficients must be refreshed explicitly; mix/output
+        // smoothers pick the restored values up as targets next block and
+        // ramp to them instead of stepping.
+        dirty.store(true, std::memory_order_release);
     }
-    dirty.store(true, std::memory_order_release);
 }
 
 // Standard JUCE factory (required by juce_add_plugin).

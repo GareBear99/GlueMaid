@@ -17,6 +17,12 @@ smoother and more cohesive without a page of compressor controls.
 
 ![GlueMaid editor](assets/editor.png)
 
+The editor is a clean white marble panel with balanced gold gloss trim
+and knob bezels, a boxed MAID wordmark and a cyber-angle toggle box. It
+opens at 960x625 and resizes from 800x521 to 1440x938. Metering reaches
+the editor through a triple-buffered atomic snapshot plus an SPSC
+gain-reduction queue, so the audio thread never locks or waits on the UI.
+
 Design, DSP mathematics, literature and measurements:
 [docs/PAPER.md](docs/PAPER.md) · [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)
 
@@ -104,8 +110,10 @@ FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places sources in spac
 
 0.2.0-beta.1. The render path, DSP behaviour and editor are measured and
 documented in [docs/PAPER.md](docs/PAPER.md); remaining release gates
-(host verification in Live/Reaper/Logic, signing/notarization) are tracked
-in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
+(host verification in Live/Reaper/Logic, signing/notarization, and the
+first green CI run for the macOS and Windows builds) are tracked in
+[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md). Packaged builds are not
+yet code-signed or notarized, and pricing is still an open decision.
 
 ## Pricing
 

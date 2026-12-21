@@ -86,16 +86,32 @@ private:
 
     void updateTargets (int numSamples);
     void applyPreset (int index);
+    void processChunk (juce::AudioBuffer<float>& buffer, int numCh, int numSamples);
 
     float sr = 44100.0f;
     int maxBlock = 512;
     int currentProgram = 0;
+    int lastNumCh = 0;
+
+    // Raw parameter pointers cached once at construction, so the audio
+    // thread never does APVTS string-hash lookups per block.
+    std::atomic<float>* glueParam = nullptr;
+    std::atomic<float>* punchParam = nullptr;
+    std::atomic<float>* softParam = nullptr;
+    std::atomic<float>* scHpParam = nullptr;
+    std::atomic<float>* mixParam = nullptr;
+    std::atomic<float>* outputParam = nullptr;
+    std::atomic<float>* clipParam = nullptr;
+    std::atomic<float>* bypassParam = nullptr;
 
     // Sidechain HP (detector only), one per channel (mono uses [0]).
-    juce::dsp::IIR::Filter<float> scHP[2];
+    // Double precision: at 192 kHz a 20 Hz high-pass has its poles so
+    // close to z = 1 that float coefficients measurably shift the corner.
+    juce::dsp::IIR::Filter<double> scHP[2];
 
     // Zero-latency soft-clip ceiling: first-order ADAA (antiderivative
-    // antialiasing) tanh at the host sample rate. Unity small-signal gain,
+    // antialiasing) tanh at the host sample rate, with the extrapolation
+    // compensation described in processChunk. Unity small-signal gain,
     // 0 dBFS ceiling, and no oversampling filter, so the plugin reports
     // and measures 0 samples of latency. Previous input sample per channel
     // is the only state.
