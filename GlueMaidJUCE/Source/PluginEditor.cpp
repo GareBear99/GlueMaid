@@ -132,6 +132,23 @@ namespace
         return glyphs.getBoundingBox (0, -1, true).getWidth();
     }
 
+    // Cyber angle language, shared by the maid badge box and the
+    // button housings: top-right and bottom-left corners clipped
+    // at 45 degrees, the other two corners kept tight. One angle,
+    // everywhere, so the series reads as one designed system.
+    juce::Path chamferPath (juce::Rectangle<float> r, float cut)
+    {
+        juce::Path p;
+        p.startNewSubPath (r.getX(), r.getY());
+        p.lineTo (r.getRight() - cut, r.getY());
+        p.lineTo (r.getRight(), r.getY() + cut);
+        p.lineTo (r.getRight(), r.getBottom());
+        p.lineTo (r.getX() + cut, r.getBottom());
+        p.lineTo (r.getX(), r.getBottom() - cut);
+        p.closeSubPath();
+        return p;
+    }
+
     // A recessed black holster box with brass trim, sized by caller
     // to fit its number with padding on every side.
     void paintHolster (juce::Graphics& g, juce::Rectangle<float> r)
@@ -180,13 +197,13 @@ namespace
     {
         // Drop shadow, then brass frame with metallic gradient.
         g.setColour (ink.withAlpha (0.22f));
-        g.fillRoundedRectangle (r.translated (0.0f, 2.0f), 8.0f);
+        g.fillPath (chamferPath (r.translated (0.0f, 2.0f), 9.0f));
         juce::ColourGradient frame (juce::Colour (0xfff2ddae), r.getX(), r.getY(),
                                     brassLo, r.getRight(), r.getBottom(), false);
         frame.addColour (0.35, brassHi);
         frame.addColour (0.70, brass);
         g.setGradientFill (frame);
-        g.fillRoundedRectangle (r, 8.0f);
+        g.fillPath (chamferPath (r, 9.0f));
 
         // Dark inset plaque with glass top-light.
         auto inset = r.reduced (3.0f);
@@ -194,16 +211,16 @@ namespace
                                      juce::Colour (0xff100e0c), inset.getX(), inset.getBottom(),
                                      false);
         g.setGradientFill (plaque);
-        g.fillRoundedRectangle (inset, 6.0f);
+        g.fillPath (chamferPath (inset, 7.0f));
         g.setColour (brassHi.withAlpha (0.45f));
-        g.drawRoundedRectangle (inset, 6.0f, 0.8f);
+        g.strokePath (chamferPath (inset, 7.0f), juce::PathStrokeType (0.8f));
         {
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.14f),
                                         inset.getX(), inset.getY(),
                                         juce::Colours::white.withAlpha (0.0f),
                                         inset.getX(), inset.getCentreY(), false);
             g.saveState();
-            juce::Path clip; clip.addRoundedRectangle (inset, 6.0f);
+            auto clip = chamferPath (inset, 7.0f);
             g.reduceClipRegion (clip);
             g.setGradientFill (gloss);
             g.fillRect (inset.withHeight (inset.getHeight() * 0.5f));
@@ -418,27 +435,44 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
                                             juce::ToggleButton& button,
                                             bool highlighted, bool /*down*/)
 {
-    auto r = button.getLocalBounds().toFloat().reduced (1.0f);
+    auto housing = button.getLocalBounds().toFloat().reduced (0.5f);
     const bool on = button.getToggleState();
     const bool danger = button.getName() == "Bypass";
 
+    // Boxed housing: dark plate with cyber-clipped corners and a
+    // brass edge, the button face recessed inside it. Same angle
+    // language as the maid badge box.
+    g.setColour (ink.withAlpha (0.20f));
+    g.fillPath (chamferPath (housing.translated (0.0f, 1.5f), 9.0f));
+    juce::ColourGradient plate (juce::Colour (0xff4a4234), housing.getX(), housing.getY(),
+                                juce::Colour (0xff211d16), housing.getRight(), housing.getBottom(),
+                                false);
+    g.setGradientFill (plate);
+    g.fillPath (chamferPath (housing, 9.0f));
+    g.setColour (brass.withAlpha (on ? 0.75f : 0.42f));
+    g.strokePath (chamferPath (housing, 9.0f), juce::PathStrokeType (0.9f));
+
+    auto r = housing.reduced (2.5f);
     juce::ColourGradient grad (juce::Colour (0xff2b2926), r.getX(), r.getY(),
                                juce::Colour (0xff131211), r.getX(), r.getBottom(),
                                false);
     g.setGradientFill (grad);
-    g.fillRoundedRectangle (r, 6.0f);
+    g.fillPath (chamferPath (r, 7.0f));
     // Gloss: light pooling on the upper half of the button face.
     {
         juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.13f),
                                     r.getX(), r.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     r.getX(), r.getCentreY(), false);
+        g.saveState();
+        g.reduceClipRegion (chamferPath (r, 7.0f));
         g.setGradientFill (gloss);
-        g.fillRoundedRectangle (r.withHeight (r.getHeight() * 0.52f), 6.0f);
+        g.fillRect (r.withHeight (r.getHeight() * 0.52f));
+        g.restoreState();
     }
     g.setColour (on ? (danger ? crimson.withAlpha (0.75f) : brass.withAlpha (0.65f))
                     : ink.withAlpha (highlighted ? 0.40f : 0.22f));
-    g.drawRoundedRectangle (r, 6.0f, 0.9f);
+    g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
     auto led = juce::Rectangle<float> (6.0f, 6.0f)
                    .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
@@ -461,23 +495,37 @@ void GlueMaidLookAndFeel::drawComboBox (juce::Graphics& g, int width, int height
                                         bool /*isButtonDown*/, int, int, int, int,
                                         juce::ComboBox& box)
 {
-    auto r = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height)
-                 .reduced (0.5f);
+    auto housing = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height)
+                       .reduced (0.5f);
+    g.setColour (ink.withAlpha (0.20f));
+    g.fillPath (chamferPath (housing.translated (0.0f, 1.5f), 9.0f));
+    juce::ColourGradient plate (juce::Colour (0xff4a4234), housing.getX(), housing.getY(),
+                                juce::Colour (0xff211d16), housing.getRight(), housing.getBottom(),
+                                false);
+    g.setGradientFill (plate);
+    g.fillPath (chamferPath (housing, 9.0f));
+    g.setColour (brass.withAlpha (0.42f));
+    g.strokePath (chamferPath (housing, 9.0f), juce::PathStrokeType (0.9f));
+
+    auto r = housing.reduced (2.5f);
     juce::ColourGradient grad (juce::Colour (0xff2b2926), r.getX(), r.getY(),
                                juce::Colour (0xff131211), r.getX(), r.getBottom(),
                                false);
     g.setGradientFill (grad);
-    g.fillRoundedRectangle (r, 6.0f);
+    g.fillPath (chamferPath (r, 7.0f));
     {
         juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.13f),
                                     r.getX(), r.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     r.getX(), r.getCentreY(), false);
+        g.saveState();
+        g.reduceClipRegion (chamferPath (r, 7.0f));
         g.setGradientFill (gloss);
-        g.fillRoundedRectangle (r.withHeight (r.getHeight() * 0.52f), 6.0f);
+        g.fillRect (r.withHeight (r.getHeight() * 0.52f));
+        g.restoreState();
     }
     g.setColour (box.hasKeyboardFocus (false) ? brass.withAlpha (0.8f) : brassLo.withAlpha (0.55f));
-    g.drawRoundedRectangle (r, 6.0f, 0.9f);
+    g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
     auto arrow = juce::Rectangle<float> (9.0f, 5.0f)
                      .withCentre ({ r.getRight() - 16.0f, r.getCentreY() });
