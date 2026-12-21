@@ -1479,14 +1479,15 @@ void GlueMaidAudioProcessorEditor::resized()
         b->setBounds (toggleCol.removeFromTop (S (25.0f)));
         toggleCol.removeFromTop (S (6.0f));
     }
-    // Pattern analyzer meter near the bottom, clean under the
-    // button boxed area: same column and width as the buttons
-    // above it (never widened left into the OUTPUT readout),
-    // anchored to the panel foot with a clear gap of air under
-    // the box and clear of the corner screw and engraved footer
-    // at every size (all proportional).
+    // Pattern analyzer meter down in the footer section, clean
+    // under the button boxed area: same column and width as the
+    // buttons above it (never widened left into the OUTPUT
+    // readout), its base sitting in the engraved footer band
+    // beside the footer text, clear of the corner screw (the
+    // column ends before it) and inside the brass frame at
+    // every size (all proportional).
     patternBounds = { toggleColX,
-                      getHeight() - S (24.0f) - S (32.0f),
+                      getHeight() - S (7.0f) - S (32.0f),
                       S (128.0f), S (32.0f) };
 
     r.removeFromRight (S (14.0f));
