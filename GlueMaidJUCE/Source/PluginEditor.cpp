@@ -2,45 +2,313 @@
 
 namespace
 {
-    const juce::Colour bg      { 0xff0d0a12 };
-    const juce::Colour panel   { 0xff1a1622 };
-    const juce::Colour text    { 0xffeee8dc };
-    const juce::Colour muted   { 0xffa89fc0 };
-    const juce::Colour gold    { 0xffd2af73 };
-    const juce::Colour accent  { 0xffa02332 };
+    // CARVE language: cream marble display, brass trim, black central
+    // display, engraved ink labels, black hardware knobs.
+    const juce::Colour marble   { 0xfff0ead9 };
+    const juce::Colour marbleLo { 0xffe2d8c2 };
+    const juce::Colour ink      { 0xff1c1a16 };
+    const juce::Colour inkSoft  { 0xff57534a };
+    const juce::Colour brass    { 0xffb08d4f };
+    const juce::Colour brassHi  { 0xffd9bc7f };
+    const juce::Colour brassLo  { 0xff7d6234 };
+    const juce::Colour display  { 0xff0a0908 };
+    const juce::Colour cream    { 0xfff5efdd };
+    const juce::Colour amber    { 0xffe8a33d };
+    const juce::Colour crimson  { 0xffb3232e };
+
+    // Procedural marble: cream base, soft mineral blotches, grey and
+    // brass veins. Deterministic seed so the display never changes.
+    juce::Image makeMarble (int w, int h)
+    {
+        juce::Image img (juce::Image::ARGB, juce::jmax (2, w), juce::jmax (2, h), true);
+        juce::Graphics g (img);
+        juce::ColourGradient base (marble, 0.0f, 0.0f, marbleLo,
+                                   (float) w * 0.4f, (float) h, false);
+        g.setGradientFill (base);
+        g.fillAll();
+
+        juce::Random rng (20261220);
+        // Mineral clouds.
+        for (int i = 0; i < 46; ++i)
+        {
+            const float cx = rng.nextFloat() * (float) w;
+            const float cy = rng.nextFloat() * (float) h;
+            const float rw = 60.0f + rng.nextFloat() * 260.0f;
+            const float rh = rw * (0.25f + rng.nextFloat() * 0.4f);
+            auto c = (rng.nextBool() ? juce::Colour (0xffd8cdb2)
+                                     : juce::Colour (0xfff8f3e4))
+                         .withAlpha (0.10f + rng.nextFloat() * 0.12f);
+            juce::ColourGradient cloud (c, cx, cy, c.withAlpha (0.0f),
+                                        cx + rw * 0.5f, cy, true);
+            g.setGradientFill (cloud);
+            g.fillEllipse (juce::Rectangle<float> (rw, rh).withCentre ({ cx, cy }));
+        }
+        // Veins: random walks drifting down-right, grey then brass.
+        auto veins = [&] (int count, juce::Colour colour, float alpha, float width)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                float px = rng.nextFloat() * (float) w;
+                float py = rng.nextFloat() * (float) h * 0.5f;
+                float dir = 0.6f + rng.nextFloat() * 0.9f;   // radians, down-right
+                juce::Path vein;
+                vein.startNewSubPath (px, py);
+                const int steps = 26 + rng.nextInt (40);
+                for (int step = 0; step < steps; ++step)
+                {
+                    dir += (rng.nextFloat() - 0.5f) * 0.55f;
+                    px += std::cos (dir) * (6.0f + rng.nextFloat() * 14.0f);
+                    py += std::sin (dir) * (6.0f + rng.nextFloat() * 14.0f);
+                    vein.lineTo (px, py);
+                }
+                g.setColour (colour.withAlpha (alpha * (0.5f + rng.nextFloat() * 0.5f)));
+                g.strokePath (vein, juce::PathStrokeType (width,
+                                                          juce::PathStrokeType::curved,
+                                                          juce::PathStrokeType::rounded));
+            }
+        };
+        veins (18, juce::Colour (0xff8d8672), 0.13f, 1.0f);
+        veins (9, juce::Colour (0xff6f6a5c), 0.11f, 0.7f);
+        veins (6, brass, 0.20f, 0.9f);
+        return img;
+    }
+
+    void paintScrew (juce::Graphics& g, juce::Point<float> c, float angle)
+    {
+        auto r = juce::Rectangle<float> (13.0f, 13.0f).withCentre (c);
+        juce::ColourGradient grad (brassHi, r.getX(), r.getY(),
+                                   brassLo, r.getRight(), r.getBottom(), false);
+        g.setGradientFill (grad);
+        g.fillEllipse (r);
+        g.setColour (ink.withAlpha (0.45f));
+        g.drawEllipse (r, 0.8f);
+        const auto d = juce::Point<float> (std::cos (angle), std::sin (angle)) * 4.2f;
+        g.setColour (ink.withAlpha (0.65f));
+        g.drawLine ({ c - d, c + d }, 1.6f);
+    }
+
+    juce::Font capsFont (float height, bool bold = true)
+    {
+        auto f = juce::Font (juce::FontOptions (height, bold ? juce::Font::bold
+                                                             : juce::Font::plain));
+        f.setExtraKerningFactor (0.14f);
+        return f;
+    }
+
+    // The maid mark, reduced to a clean vector bow inside a ring.
+    void paintBowMark (juce::Graphics& g, juce::Rectangle<float> r)
+    {
+        g.setColour (brassLo);
+        g.drawEllipse (r, 1.4f);
+
+        const auto c = r.getCentre();
+        const float w = r.getWidth() * 0.30f;
+        const float h = r.getHeight() * 0.20f;
+
+        juce::Path bow;
+        bow.addTriangle (c.x - w, c.y - h, c.x - w, c.y + h, c.x - 2.0f, c.y);
+        bow.addTriangle (c.x + w, c.y - h, c.x + w, c.y + h, c.x + 2.0f, c.y);
+        g.fillPath (bow);
+        g.fillEllipse (juce::Rectangle<float> (7.0f, 7.0f).withCentre (c));
+    }
 }
 
-GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcessor& p)
-: AudioProcessorEditor (&p), audioProcessor (p)
+//==============================================================================
+GlueMaidLookAndFeel::GlueMaidLookAndFeel()
 {
-    setResizable (true, true);
-    setResizeLimits (640, 380, 1280, 760);
-    setSize (760, 440);
+    setColour (juce::PopupMenu::backgroundColourId, ink);
+    setColour (juce::PopupMenu::textColourId, cream);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, brass.withAlpha (0.30f));
+    setColour (juce::PopupMenu::highlightedTextColourId, cream);
+    setColour (juce::TooltipWindow::backgroundColourId, ink);
+    setColour (juce::TooltipWindow::textColourId, cream);
+    setColour (juce::TooltipWindow::outlineColourId, brass);
+}
 
-    setupKnob(glue,   "Glue",   " %",
-              "Macro: threshold, ratio and knee move together. More Glue, more cohesion.");
-    setupKnob(scHp,   "SC HP",  " Hz",
-              "Sidechain high-pass: keeps bass weight from pumping the detector.");
-    setupKnob(mix,    "Mix",    " %",
-              "Parallel blend. Pull back for New York style glue under the dry signal.");
-    setupKnob(output, "Output", " dB",
-              "Output trim after makeup, mix and before the clip ceiling.");
+void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
+                                            int width, int height,
+                                            float sliderPosProportional,
+                                            float rotaryStartAngle,
+                                            float rotaryEndAngle,
+                                            juce::Slider& slider)
+{
+    auto bounds = juce::Rectangle<float> ((float) x, (float) y,
+                                          (float) width, (float) height)
+                      .reduced (8.0f);
+    const auto centre = bounds.getCentre();
+    const float radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+    const float angle = rotaryStartAngle
+                        + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
+    const bool active = slider.isEnabled();
 
-    punch.setButtonText("Punch");
-    punch.setTooltip("Slower attack and higher detector high-pass: transients and low end pass through.");
-    soft.setButtonText("Soft");
-    soft.setTooltip("Wider knee, lower ratio, slower timing: gentler, vintage-leaning glue.");
-    clip.setButtonText("Clip");
-    clip.setTooltip("Oversampled tanh ceiling at 0 dBFS. Unity gain on quiet material.");
-    bypass.setButtonText("Bypass");
-    bypass.setTooltip("True bypass. Audio passes untouched.");
-
-    for (auto* b : { &punch, &soft, &clip, &bypass })
+    // Engraved tick ring on the marble.
+    for (int i = 0; i <= 10; ++i)
     {
-        b->setColour (juce::ToggleButton::textColourId, text);
-        b->setColour (juce::ToggleButton::tickColourId, gold);
-        addAndMakeVisible (*b);
+        const float a = rotaryStartAngle
+                        + (rotaryEndAngle - rotaryStartAngle) * (float) i / 10.0f;
+        const bool major = (i == 0 || i == 5 || i == 10);
+        const float r1 = radius - (major ? 10.0f : 7.0f);
+        const auto dir = juce::Point<float> (std::sin (a), -std::cos (a));
+        g.setColour (ink.withAlpha (active ? (major ? 0.75f : 0.45f) : 0.25f));
+        g.drawLine ({ centre + dir * r1, centre + dir * radius },
+                    major ? 1.8f : 1.1f);
     }
+
+    // Brass value arc.
+    const float arcR = radius - 11.0f;
+    juce::Path track, value;
+    track.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f,
+                         rotaryStartAngle, rotaryEndAngle, true);
+    value.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f,
+                         rotaryStartAngle, angle, true);
+    g.setColour (ink.withAlpha (0.18f));
+    g.strokePath (track, juce::PathStrokeType (3.5f, juce::PathStrokeType::curved,
+                                               juce::PathStrokeType::rounded));
+    g.setColour (brass.withAlpha (active ? 1.0f : 0.4f));
+    g.strokePath (value, juce::PathStrokeType (3.5f, juce::PathStrokeType::curved,
+                                               juce::PathStrokeType::rounded));
+
+    // Hardware body: brass bezel ring, black knurled cap, cream pointer.
+    const float bezelR = arcR - 4.0f;
+    auto bezel = juce::Rectangle<float> (bezelR * 2.0f, bezelR * 2.0f).withCentre (centre);
+    juce::ColourGradient brassGrad (brassHi, bezel.getX(), bezel.getY(),
+                                    brassLo, bezel.getRight(), bezel.getBottom(), false);
+    g.setColour (ink.withAlpha (0.25f));
+    g.fillEllipse (bezel.translated (0.0f, 3.0f));
+    g.setGradientFill (brassGrad);
+    g.fillEllipse (bezel);
+    g.setColour (ink.withAlpha (0.5f));
+    g.drawEllipse (bezel, 1.0f);
+
+    const float capR = bezelR - 5.0f;
+    auto cap = juce::Rectangle<float> (capR * 2.0f, capR * 2.0f).withCentre (centre);
+    juce::ColourGradient capGrad (juce::Colour (0xff33302c), centre.x, cap.getY(),
+                                  juce::Colour (0xff100f0e), centre.x, cap.getBottom(),
+                                  false);
+    g.setGradientFill (capGrad);
+    g.fillEllipse (cap);
+
+    // Knurling.
+    for (int i = 0; i < 48; ++i)
+    {
+        const float a = juce::MathConstants<float>::twoPi * (float) i / 48.0f;
+        const auto dir = juce::Point<float> (std::sin (a), -std::cos (a));
+        g.setColour (juce::Colours::white.withAlpha (i % 2 ? 0.05f : 0.10f));
+        g.drawLine ({ centre + dir * (capR - 5.0f), centre + dir * (capR - 1.5f) },
+                    1.4f);
+    }
+    g.setColour (juce::Colours::white.withAlpha (0.10f));
+    g.drawEllipse (cap.reduced (2.0f), 1.0f);
+
+    const auto dir = juce::Point<float> (std::sin (angle), -std::cos (angle));
+    g.setColour (cream.withAlpha (active ? 1.0f : 0.45f));
+    g.drawLine ({ centre + dir * (capR * 0.38f), centre + dir * (capR * 0.86f) },
+                3.2f);
+    g.setColour (amber.withAlpha (active ? 1.0f : 0.4f));
+    g.fillEllipse (juce::Rectangle<float> (6.0f, 6.0f)
+                       .withCentre (centre + dir * (capR * 0.86f)));
+}
+
+void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
+                                            juce::ToggleButton& button,
+                                            bool highlighted, bool /*down*/)
+{
+    auto r = button.getLocalBounds().toFloat().reduced (1.0f);
+    const bool on = button.getToggleState();
+    const bool danger = button.getName() == "Bypass";
+
+    juce::ColourGradient grad (juce::Colour (0xff2b2926), r.getX(), r.getY(),
+                               juce::Colour (0xff131211), r.getX(), r.getBottom(),
+                               false);
+    g.setGradientFill (grad);
+    g.fillRoundedRectangle (r, 7.0f);
+    g.setColour (on ? (danger ? crimson : brass)
+                    : ink.withAlpha (highlighted ? 0.65f : 0.4f));
+    g.drawRoundedRectangle (r, 7.0f, on ? 1.6f : 1.0f);
+
+    auto led = juce::Rectangle<float> (7.0f, 7.0f)
+                   .withCentre ({ r.getX() + 17.0f, r.getCentreY() });
+    g.setColour (on ? (danger ? crimson : amber) : inkSoft);
+    g.fillEllipse (led);
+    if (on)
+    {
+        g.setColour ((danger ? crimson : amber).withAlpha (0.28f));
+        g.fillEllipse (led.expanded (3.5f));
+    }
+
+    g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
+    g.setFont (capsFont (12.5f));
+    g.drawText (button.getButtonText().toUpperCase(),
+                r.withTrimmedLeft (29.0f).toNearestInt(),
+                juce::Justification::centredLeft);
+}
+
+void GlueMaidLookAndFeel::drawComboBox (juce::Graphics& g, int width, int height,
+                                        bool /*isButtonDown*/, int, int, int, int,
+                                        juce::ComboBox& box)
+{
+    auto r = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height)
+                 .reduced (0.5f);
+    juce::ColourGradient grad (juce::Colour (0xff2b2926), r.getX(), r.getY(),
+                               juce::Colour (0xff131211), r.getX(), r.getBottom(),
+                               false);
+    g.setGradientFill (grad);
+    g.fillRoundedRectangle (r, 7.0f);
+    g.setColour (box.hasKeyboardFocus (false) ? brass : brassLo);
+    g.drawRoundedRectangle (r, 7.0f, 1.2f);
+
+    auto arrow = juce::Rectangle<float> (10.0f, 6.0f)
+                     .withCentre ({ r.getRight() - 16.0f, r.getCentreY() });
+    juce::Path p;
+    p.addTriangle (arrow.getX(), arrow.getY(), arrow.getRight(), arrow.getY(),
+                   arrow.getCentreX(), arrow.getBottom());
+    g.setColour (brassHi);
+    g.fillPath (p);
+}
+
+juce::Font GlueMaidLookAndFeel::getComboBoxFont (juce::ComboBox&)
+{
+    return juce::Font (juce::FontOptions (13.5f));
+}
+
+juce::Font GlueMaidLookAndFeel::getLabelFont (juce::Label&)
+{
+    return juce::Font (juce::FontOptions (13.0f));
+}
+
+juce::Font GlueMaidLookAndFeel::getPopupMenuFont()
+{
+    return juce::Font (juce::FontOptions (13.5f));
+}
+
+//==============================================================================
+GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcessor& p)
+    : AudioProcessorEditor (&p), audioProcessor (p)
+{
+    setLookAndFeel (&lookAndFeel);
+    setResizable (true, true);
+    setResizeLimits (720, 460, 1320, 845);
+    getConstrainer()->setFixedAspectRatio (880.0 / 540.0);
+    setSize (880, 540);
+
+    setupKnob (glue,   "Glue",   " %",
+               "Macro: threshold, ratio and knee move together. More Glue, more cohesion.");
+    setupKnob (scHp,   "SC HP",  " Hz",
+               "Sidechain high-pass: keeps bass weight from pumping the detector.");
+    setupKnob (mix,    "Mix",    " %",
+               "Parallel blend. Pull back for New York style glue under the dry signal.");
+    setupKnob (output, "Output", " dB",
+               "Output trim after makeup, mix and before the clip ceiling.");
+
+    setupToggle (punch,  "Punch",
+                 "Slower attack and higher detector high-pass: transients and low end pass through.");
+    setupToggle (soft,   "Soft",
+                 "Wider knee, lower ratio, slower timing: gentler, vintage-leaning glue.");
+    setupToggle (clip,   "Clip",
+                 "Oversampled tanh ceiling at 0 dBFS. Unity gain on quiet material.");
+    setupToggle (bypass, "Bypass",
+                 "True bypass. Audio passes untouched.");
+    bypass.onClick = [this] { repaint(); };
 
     presetBox.setTooltip ("Factory presets");
     for (int i = 0; i < audioProcessor.getNumPrograms(); ++i)
@@ -53,150 +321,326 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
         if (idx >= 0)
             audioProcessor.setCurrentProgram (idx);
     };
-    presetBox.setColour (juce::ComboBox::backgroundColourId, panel);
-    presetBox.setColour (juce::ComboBox::textColourId, text);
-    presetBox.setColour (juce::ComboBox::outlineColourId, gold);
+    presetBox.setColour (juce::ComboBox::textColourId, cream);
+    presetBox.setJustificationType (juce::Justification::centredLeft);
     addAndMakeVisible (presetBox);
 
-    for (auto* l : { &inLbl,&crestLbl,&grLbl,&outLbl })
-    {
-        l->setJustificationType(juce::Justification::centredLeft);
-        l->setColour (juce::Label::textColourId, muted);
-        addAndMakeVisible(*l);
-    }
-
     auto& apvts = audioProcessor.apvts;
-    aGlue = std::make_unique<Attach>(apvts, GlueMaidAudioProcessor::IDs::glue, glue);
-    aSc   = std::make_unique<Attach>(apvts, GlueMaidAudioProcessor::IDs::scHp, scHp);
-    aMix  = std::make_unique<Attach>(apvts, GlueMaidAudioProcessor::IDs::mix, mix);
-    aOut  = std::make_unique<Attach>(apvts, GlueMaidAudioProcessor::IDs::output, output);
+    aGlue = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::glue, glue);
+    aSc   = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::scHp, scHp);
+    aMix  = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::mix, mix);
+    aOut  = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::output, output);
 
-    aPunch  = std::make_unique<BAttach>(apvts, GlueMaidAudioProcessor::IDs::punch, punch);
-    aSoft   = std::make_unique<BAttach>(apvts, GlueMaidAudioProcessor::IDs::soft, soft);
-    aClip   = std::make_unique<BAttach>(apvts, GlueMaidAudioProcessor::IDs::clip, clip);
-    aBypass = std::make_unique<BAttach>(apvts, GlueMaidAudioProcessor::IDs::bypass, bypass);
+    aPunch  = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::punch, punch);
+    aSoft   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::soft, soft);
+    aClip   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::clip, clip);
+    aBypass = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::bypass, bypass);
 
-    startTimerHz(20);
+    // SliderAttachment installs its own ink formatter; restore ours.
+    for (auto* s : { &glue, &scHp, &mix })
+        s->textFromValueFunction = [] (double v) { return juce::String (v, 0); };
+    output.textFromValueFunction = [] (double v) { return juce::String (v, 1); };
+    for (auto* s : { &glue, &scHp, &mix, &output })
+        s->updateText();
+
+    grHistory.assign (240, 0.0f);
+    startTimerHz (20);
 }
 
-GlueMaidAudioProcessorEditor::~GlueMaidAudioProcessorEditor() {}
-
-void GlueMaidAudioProcessorEditor::setupKnob(juce::Slider& s, const juce::String& name,
-                                             const juce::String& suffix,
-                                             const juce::String& tooltip)
+GlueMaidAudioProcessorEditor::~GlueMaidAudioProcessorEditor()
 {
-    s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 96, 18);
-    s.setTextValueSuffix (suffix);
-    s.setName(name);
-    s.setTooltip (tooltip);
-    s.setMouseDragSensitivity(160);
-    s.setColour (juce::Slider::rotarySliderFillColourId, gold);
-    s.setColour (juce::Slider::rotarySliderOutlineColourId, panel.brighter (0.4f));
-    s.setColour (juce::Slider::thumbColourId, accent);
-    s.setColour (juce::Slider::textBoxTextColourId, text);
-    s.setColour (juce::Slider::textBoxOutlineColourId, panel);
-    addAndMakeVisible(s);
+    setLookAndFeel (nullptr);
 }
 
+void GlueMaidAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& name,
+                                              const juce::String& suffix,
+                                              const juce::String& tooltip)
+{
+    s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    s.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f,
+                           juce::MathConstants<float>::pi * 2.75f, true);
+    s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 110, 20);
+    s.setTextValueSuffix (suffix);
+    const int decimals = (name == "Output" ? 1 : 0);
+    s.textFromValueFunction = [decimals] (double v)
+    {
+        return juce::String (v, decimals);
+    };
+    s.setName (name);
+    s.setTooltip (tooltip);
+    s.setMouseDragSensitivity (180);
+    s.setColour (juce::Slider::textBoxTextColourId, ink);
+    s.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
+    s.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+    s.setColour (juce::Slider::textBoxHighlightColourId, brass.withAlpha (0.35f));
+    addAndMakeVisible (s);
+}
+
+void GlueMaidAudioProcessorEditor::setupToggle (juce::ToggleButton& b,
+                                                const juce::String& name,
+                                                const juce::String& tooltip)
+{
+    b.setButtonText (name);
+    b.setName (name);
+    b.setTooltip (tooltip);
+    b.setClickingTogglesState (true);
+    addAndMakeVisible (b);
+}
+
+//==============================================================================
 void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (bg);
+    if (marbleCache.getWidth() != getWidth() || marbleCache.getHeight() != getHeight())
+        marbleCache = makeMarble (getWidth(), getHeight());
+    g.drawImageAt (marbleCache, 0, 0);
 
-    g.setColour (gold);
-    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawText ("GlueMaid", 16, 8, 300, 30, juce::Justification::left);
+    // Brass trim frame, double rule, corner screws.
+    auto frame = getLocalBounds().toFloat().reduced (7.0f);
+    g.setColour (brassLo);
+    g.drawRoundedRectangle (frame, 12.0f, 2.2f);
+    g.setColour (brassHi.withAlpha (0.8f));
+    g.drawRoundedRectangle (frame.reduced (3.5f), 10.0f, 1.0f);
+    g.setColour (ink.withAlpha (0.35f));
+    g.drawRoundedRectangle (frame.reduced (6.0f), 9.0f, 0.8f);
 
-    g.setFont (12.0f);
-    g.setColour (muted);
-    g.drawText ("TizWildin Maid Audio - automatic bus glue "
-                "(program-dependent timing, parallel mix)",
-                16, 38, getWidth() - 240, 18, juce::Justification::left);
+    paintScrew (g, { 22.0f, 22.0f }, 0.6f);
+    paintScrew (g, { (float) getWidth() - 22.0f, 22.0f }, 2.1f);
+    paintScrew (g, { 22.0f, (float) getHeight() - 22.0f }, 1.4f);
+    paintScrew (g, { (float) getWidth() - 22.0f, (float) getHeight() - 22.0f }, 2.8f);
 
-    auto label = [&](juce::Slider& s)
+    paintHeader (g);
+    paintDisplay (g);
+    paintStats (g);
+    paintKnobLabels (g);
+
+    // Engraved footer, CARVE style.
+    g.setColour (inkSoft);
+    g.setFont (capsFont (10.5f));
+    g.drawText ("TIZWILDIN  |  GLUEMAID  v0.2",
+                getLocalBounds().removeFromBottom (26),
+                juce::Justification::centred);
+
+    if (bypass.getToggleState())
     {
-        auto r = s.getBounds();
-        g.setColour (text);
-        g.setFont (13.0f);
-        g.drawFittedText(s.getName(), r.withY(r.getY()-18).withHeight(18),
-                         juce::Justification::centred, 1);
+        g.setColour (marble.withAlpha (0.45f));
+        g.fillRect (getLocalBounds().withTrimmedTop (headerBounds.getBottom()));
+        g.setColour (crimson);
+        g.setFont (capsFont (13.0f));
+        g.drawText ("BYPASSED",
+                    juce::Rectangle<int> (0, headerBounds.getBottom() + 6,
+                                          getWidth(), 20),
+                    juce::Justification::centred);
+    }
+}
+
+void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
+{
+    auto r = headerBounds;
+    paintBowMark (g, juce::Rectangle<float> (36.0f, 36.0f)
+                         .withCentre ({ (float) r.getX() + 18.0f,
+                                        (float) r.getCentreY() - 2.0f }));
+
+    auto title = r.withTrimmedLeft (50);
+    // Engraved: pale offset under dark type.
+    auto f = capsFont (27.0f);
+    f.setExtraKerningFactor (0.20f);
+    g.setFont (f);
+    g.setColour (juce::Colours::white.withAlpha (0.55f));
+    g.drawText ("GLUEMAID", title.withHeight (34).translated (0, 1),
+                juce::Justification::bottomLeft);
+    g.setColour (ink);
+    g.drawText ("GLUEMAID", title.withHeight (34),
+                juce::Justification::bottomLeft);
+
+    g.setColour (brassLo);
+    g.setFont (capsFont (10.5f));
+    g.drawText ("MAID AUDIO  |  BUS GLUE COMPRESSOR",
+                title.withTrimmedTop (36).withHeight (16),
+                juce::Justification::topLeft);
+}
+
+void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
+{
+    auto r = displayBounds.toFloat();
+    g.setColour (ink.withAlpha (0.30f));
+    g.fillRoundedRectangle (r.translated (0.0f, 3.0f), 10.0f);
+    g.setColour (display);
+    g.fillRoundedRectangle (r, 10.0f);
+    g.setColour (brassLo);
+    g.drawRoundedRectangle (r, 10.0f, 2.0f);
+    g.setColour (brassHi.withAlpha (0.55f));
+    g.drawRoundedRectangle (r.reduced (3.5f), 8.0f, 0.8f);
+
+    auto plot = r.reduced (16.0f, 12.0f).withTrimmedLeft (32.0f).withTrimmedTop (22.0f);
+    const float maxGr = 12.0f;
+    auto yFor = [&] (float grDb)
+    {
+        return plot.getY() + plot.getHeight()
+               * juce::jlimit (0.0f, 1.0f, grDb / maxGr);
     };
-    for (auto* s : { &glue,&scHp,&mix,&output })
-        label(*s);
 
-    // Gain-reduction bar: 0 dB at the right, -12 dB at the left.
-    if (! grMeterBounds.isEmpty())
+    g.setFont (juce::Font (juce::FontOptions (10.0f)));
+    for (float db : { 0.0f, 3.0f, 6.0f, 9.0f, 12.0f })
     {
-        auto r = grMeterBounds.toFloat();
-        g.setColour (panel);
-        g.fillRoundedRectangle (r, 3.0f);
-        const float frac = juce::jlimit (0.0f, 1.0f, grDisplayDb / 12.0f);
-        if (frac > 0.001f)
-        {
-            auto fill = r.withWidth (r.getWidth() * frac)
-                         .withX (r.getRight() - r.getWidth() * frac);
-            g.setColour (accent);
-            g.fillRoundedRectangle (fill, 3.0f);
-        }
-        g.setColour (muted);
-        g.setFont (11.0f);
-        g.drawText ("GR", r.withWidth (28).translated (-30, 0).toNearestInt(),
+        const float y = yFor (db);
+        g.setColour (cream.withAlpha (db == 0.0f ? 0.22f : 0.10f));
+        g.drawHorizontalLine ((int) y, plot.getX(), plot.getRight());
+        g.setColour (juce::Colour (0xff8f8878));
+        g.drawText (db == 0.0f ? "0" : "-" + juce::String ((int) db),
+                    juce::Rectangle<float> (r.getX() + 6.0f, y - 7.0f, 24.0f, 14.0f)
+                        .toNearestInt(),
                     juce::Justification::centredRight);
-        g.drawText ("0 dB", r.withX (r.getRight() + 2).withWidth (32).toNearestInt(),
-                    juce::Justification::centredLeft);
+    }
+
+    if (grHistory.size() > 1)
+    {
+        juce::Path trace, fill;
+        const float step = plot.getWidth() / (float) (grHistory.size() - 1);
+        for (size_t i = 0; i < grHistory.size(); ++i)
+        {
+            const float px = plot.getX() + step * (float) i;
+            const float py = yFor (grHistory[i]);
+            if (i == 0) { trace.startNewSubPath (px, py); fill.startNewSubPath (px, plot.getY()); }
+            trace.lineTo (px, py);
+            fill.lineTo (px, py);
+        }
+        fill.lineTo (plot.getRight(), plot.getY());
+        fill.closeSubPath();
+        juce::ColourGradient fillGrad (amber.withAlpha (0.42f), 0.0f, plot.getY(),
+                                       amber.withAlpha (0.05f), 0.0f, plot.getBottom(),
+                                       false);
+        g.setGradientFill (fillGrad);
+        g.fillPath (fill);
+        g.setColour (amber);
+        g.strokePath (trace, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved,
+                                                   juce::PathStrokeType::rounded));
+    }
+
+    g.setColour (brassHi);
+    g.setFont (capsFont (10.5f));
+    g.drawText ("GAIN REDUCTION",
+                juce::Rectangle<float> (plot.getX(), r.getY() + 7.0f, 200.0f, 14.0f)
+                    .toNearestInt(),
+                juce::Justification::centredLeft);
+
+    g.setColour (grDisplayDb > 0.05f ? amber : juce::Colour (0xff8f8878));
+    g.setFont (juce::Font (juce::FontOptions (18.0f, juce::Font::bold)));
+    g.drawText ((grDisplayDb > 0.05f ? "-" : "") + juce::String (grDisplayDb, 1) + " dB",
+                juce::Rectangle<float> (r.getRight() - 118.0f, r.getY() + 5.0f,
+                                        102.0f, 24.0f).toNearestInt(),
+                juce::Justification::centredRight);
+}
+
+void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
+{
+    struct Stat { const char* label; juce::String value; };
+    auto dbText = [] (float db)
+    {
+        return db <= -99.0f ? juce::String ("-inf")
+                            : juce::String (db, 1) + " dB";
+    };
+    const Stat stats[] = {
+        { "IN",     dbText (inDb) },
+        { "CREST",  juce::String (crestVal, 2) },
+        { "GR AVG", (grDisplayDb > 0.005f ? "-" : "")
+                        + juce::String (grDisplayDb, 2) + " dB" },
+        { "OUT",    dbText (outDb) },
+    };
+
+    auto r = statsBounds.toFloat();
+    g.setColour (display);
+    g.fillRoundedRectangle (r, 7.0f);
+    g.setColour (brassLo);
+    g.drawRoundedRectangle (r, 7.0f, 1.4f);
+
+    const float cellW = r.getWidth() / 4.0f;
+    for (int i = 0; i < 4; ++i)
+    {
+        auto cell = juce::Rectangle<float> (r.getX() + cellW * (float) i, r.getY(),
+                                            cellW, r.getHeight());
+        if (i > 0)
+        {
+            g.setColour (brassLo.withAlpha (0.55f));
+            g.drawVerticalLine ((int) cell.getX(), r.getY() + 6.0f,
+                                r.getBottom() - 6.0f);
+        }
+        g.setColour (brassHi);
+        g.setFont (capsFont (10.0f));
+        g.drawText (stats[i].label,
+                    cell.withTrimmedTop (5.0f).withHeight (13.0f).toNearestInt(),
+                    juce::Justification::centred);
+        g.setColour (cream);
+        g.setFont (juce::Font (juce::FontOptions (15.5f, juce::Font::bold)));
+        g.drawText (stats[i].value,
+                    cell.withTrimmedTop (19.0f).withHeight (20.0f).toNearestInt(),
+                    juce::Justification::centred);
+    }
+}
+
+void GlueMaidAudioProcessorEditor::paintKnobLabels (juce::Graphics& g)
+{
+    for (auto* s : { &glue, &scHp, &mix, &output })
+    {
+        auto r = s->getBounds();
+        auto label = juce::Rectangle<int> (r.getX(), r.getY() - 25, r.getWidth(), 18);
+        g.setFont (capsFont (12.5f));
+        g.setColour (juce::Colours::white.withAlpha (0.5f));
+        g.drawText (s->getName().toUpperCase(), label.translated (0, 1),
+                    juce::Justification::centred);
+        g.setColour (ink);
+        g.drawText (s->getName().toUpperCase(), label,
+                    juce::Justification::centred);
     }
 }
 
 void GlueMaidAudioProcessorEditor::resized()
 {
-    auto r = getLocalBounds().reduced(14);
+    auto r = getLocalBounds().reduced (30, 24);
+    r.removeFromBottom (26);                       // engraved footer
 
-    auto header = r.removeFromTop(56);
-    presetBox.setBounds (header.removeFromRight (210).withHeight (26)
-                               .withY (header.getY() + 6));
+    headerBounds = r.removeFromTop (56);
+    presetBox.setBounds (headerBounds.removeFromRight (196)
+                             .withSizeKeepingCentre (196, 34));
 
-    const int knobRowH = juce::jmax (180, r.getHeight() - 170);
-    auto top = r.removeFromTop (knobRowH);
-    const int kw = top.getWidth() / 4;
-    glue.setBounds  (top.removeFromLeft(kw).reduced(12).withTrimmedTop(18));
-    scHp.setBounds  (top.removeFromLeft(kw).reduced(12).withTrimmedTop(18));
-    mix.setBounds   (top.removeFromLeft(kw).reduced(12).withTrimmedTop(18));
-    output.setBounds(top.reduced(12).withTrimmedTop(18));
+    r.removeFromTop (12);
+    displayBounds = r.removeFromTop (142);
+    r.removeFromTop (10);
+    statsBounds = r.removeFromTop (46);
 
-    auto mid = r.removeFromTop(44);
-    const int bw = mid.getWidth() / 4;
-    punch.setBounds (mid.removeFromLeft(bw).reduced(8).withHeight(26));
-    soft.setBounds  (mid.removeFromLeft(bw).reduced(8).withHeight(26));
-    clip.setBounds  (mid.removeFromLeft(bw).reduced(8).withHeight(26));
-    bypass.setBounds(mid.reduced(8).withHeight(26));
+    r.removeFromTop (8);
+    auto toggleRow = r.removeFromBottom (40);
+    const int tw = (toggleRow.getWidth() - 3 * 12) / 4;
+    for (auto* b : { &punch, &soft, &clip, &bypass })
+    {
+        b->setBounds (toggleRow.removeFromLeft (tw));
+        toggleRow.removeFromLeft (12);
+    }
 
-    grMeterBounds = r.removeFromTop(20).reduced (34, 2);
-
-    auto meters = r;
-    const int lh = juce::jmax (18, meters.getHeight() / 4);
-    inLbl.setBounds(meters.removeFromTop(lh));
-    crestLbl.setBounds(meters.removeFromTop(lh));
-    grLbl.setBounds(meters.removeFromTop(lh));
-    outLbl.setBounds(meters.removeFromTop(lh));
+    knobRowBounds = r;
+    const int kw = r.getWidth() / 4;
+    for (auto* s : { &glue, &scHp, &mix, &output })
+    {
+        auto cell = r.removeFromLeft (kw).reduced (18, 0);
+        cell.removeFromTop (32);                   // engraved label space
+        s->setBounds (cell);
+    }
 }
 
 void GlueMaidAudioProcessorEditor::timerCallback()
 {
-    auto toDb = [](float rms){ return 20.0f * std::log10(std::max(rms, 1.0e-12f)); };
-
-    const float inR = audioProcessor.meters.inRms.load(std::memory_order_relaxed);
-    const float outR = audioProcessor.meters.outRms.load(std::memory_order_relaxed);
-    const float crest = audioProcessor.meters.crest.load(std::memory_order_relaxed);
-    const float gr = audioProcessor.meters.grDb.load(std::memory_order_relaxed);
-
-    inLbl.setText("In RMS:  " + juce::String(toDb(inR), 1) + " dBFS", juce::dontSendNotification);
-    crestLbl.setText("Crest:   " + juce::String(crest, 2) + " (peak/rms)", juce::dontSendNotification);
-    grLbl.setText("GR Avg:  " + juce::String(gr, 2) + " dB", juce::dontSendNotification);
-    outLbl.setText("Out RMS: " + juce::String(toDb(outR), 1) + " dBFS", juce::dontSendNotification);
-
-    if (std::abs (gr - grDisplayDb) > 0.05f)
+    auto toDb = [] (float rms)
     {
-        grDisplayDb = gr;
-        repaint (grMeterBounds.expanded (34, 0));
-    }
+        return 20.0f * std::log10 (std::max (rms, 1.0e-12f));
+    };
+
+    inDb = toDb (audioProcessor.meters.inRms.load (std::memory_order_relaxed));
+    outDb = toDb (audioProcessor.meters.outRms.load (std::memory_order_relaxed));
+    crestVal = audioProcessor.meters.crest.load (std::memory_order_relaxed);
+    grDisplayDb = audioProcessor.meters.grDb.load (std::memory_order_relaxed);
+
+    grHistory.pop_front();
+    grHistory.push_back (grDisplayDb);
+
+    repaint (displayBounds);
+    repaint (statsBounds);
 }
