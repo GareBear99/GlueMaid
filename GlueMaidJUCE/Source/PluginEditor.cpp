@@ -9,9 +9,9 @@ namespace
     const juce::Colour ink      { 0xff1c1a16 };
     const juce::Colour inkSoft  { 0xff57534a };
     const juce::Colour brass    { 0xffc9a227 };   // gold
-    const juce::Colour brassHi  { 0xfff0d488 };   // polished gold highlight
+    const juce::Colour brassHi  { 0xffe3c476 };   // polished gold highlight, toned down
     const juce::Colour brassLo  { 0xff8a6d1f };   // deep gold shadow
-    const juce::Colour goldSpec { 0xfff7e3a1 };   // gold specular band
+    const juce::Colour goldSpec { 0xffe9cf8a };   // gold specular, balanced not blown out
     const juce::Colour display  { 0xff0a0908 };
     const juce::Colour cream    { 0xfff5efdd };
     const juce::Colour amber    { 0xffe8a33d };
@@ -689,46 +689,44 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     auto r = displayBounds.toFloat();
 
     // Tapered gold gloss rim around the main visualization: a
-    // machined bezel that is thickest along the top edge (14px),
-    // narrows down the sides (6px) and finishes fine at the
-    // bottom (4px), so the eye is led into the display. One
-    // vertical gold gradient lights the whole rim, brightest
-    // where the taper is deepest, with a polished gloss pool
-    // along the top face and a soft shadow where it meets the
-    // white marble. Nothing else on the panel changes.
-    auto rim = juce::Rectangle<float> (r.getX() - 6.0f, r.getY() - 14.0f,
-                                       r.getWidth() + 12.0f,
-                                       r.getHeight() + 18.0f);
-    g.setColour (ink.withAlpha (0.16f));
-    g.fillRoundedRectangle (rim.translated (0.0f, 3.0f), 16.0f);
+    // slim machined bezel, a touch deeper along the top edge
+    // (7px), narrowing down the sides (4px) and finishing fine
+    // at the bottom (3px). The gradient starts at the mid gold,
+    // not the specular, so the top face reads as brushed gold
+    // rather than a thick bright band; only a whisper of gloss
+    // sits on it.
+    auto rim = juce::Rectangle<float> (r.getX() - 4.0f, r.getY() - 7.0f,
+                                       r.getWidth() + 8.0f,
+                                       r.getHeight() + 10.0f);
+    g.setColour (ink.withAlpha (0.14f));
+    g.fillRoundedRectangle (rim.translated (0.0f, 2.0f), 13.0f);
     {
-        juce::ColourGradient goldRim (goldSpec, 0.0f, rim.getY(),
+        juce::ColourGradient goldRim (brassHi, 0.0f, rim.getY(),
                                       brassLo, 0.0f, rim.getBottom(), false);
-        goldRim.addColour (0.10, brassHi);
-        goldRim.addColour (0.32, brass);
-        goldRim.addColour (0.72, brassLo);
+        goldRim.addColour (0.08, brass);
+        goldRim.addColour (0.45, brass);
+        goldRim.addColour (0.85, brassLo);
         goldRim.addColour (1.0, juce::Colour (0xff9a7a45));
         g.setGradientFill (goldRim);
-        g.fillRoundedRectangle (rim, 16.0f);
+        g.fillRoundedRectangle (rim, 13.0f);
     }
-    // Gloss pool on the deep top face of the taper, fading out
-    // before it reaches the glass.
+    // Faint gloss on the top face only, gone before the glass.
     {
-        juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.38f),
+        juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.12f),
                                     0.0f, rim.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     0.0f, r.getY(), false);
         g.saveState();
-        juce::Path clip; clip.addRoundedRectangle (rim, 16.0f);
+        juce::Path clip; clip.addRoundedRectangle (rim, 13.0f);
         g.reduceClipRegion (clip);
         g.setGradientFill (gloss);
-        g.fillRect (rim.withHeight (14.0f));
+        g.fillRect (rim.withHeight (7.0f));
         g.restoreState();
     }
-    g.setColour (brassLo.withAlpha (0.55f));
-    g.drawRoundedRectangle (rim, 16.0f, 0.9f);
-    g.setColour (goldSpec.withAlpha (0.50f));
-    g.drawRoundedRectangle (rim.reduced (1.6f), 14.5f, 0.7f);
+    g.setColour (brassLo.withAlpha (0.45f));
+    g.drawRoundedRectangle (rim, 13.0f, 0.8f);
+    g.setColour (goldSpec.withAlpha (0.28f));
+    g.drawRoundedRectangle (rim.reduced (1.2f), 11.8f, 0.6f);
 
     // Glass set into the rim, with a fine gold inner edge.
     g.setColour (ink.withAlpha (0.35f));
@@ -910,7 +908,7 @@ void GlueMaidAudioProcessorEditor::resized()
     r.removeFromBottom (22);                       // engraved footer
 
     // Header panel a bit higher, and room above the display for
-    // the deep top face of its tapered gold rim (14px + air).
+    // the slim top face of its tapered gold rim (7px + air).
     headerBounds = r.removeFromTop (58);
     presetBox.setBounds (headerBounds.removeFromRight (156)
                              .withSizeKeepingCentre (156, 30));
