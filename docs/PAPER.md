@@ -330,7 +330,15 @@ With Smart Glue off, the derived targets are:
 With Smart Glue on, two bounded pattern terms steer those targets
 (Section 4.7 gives the classification): steadiness
 q = clamp(1.2s)·clamp((GR̄ − 1.25)/3.75), where GR̄ is the 500 ms averaged
-gain reduction in dB, and sparse punch p = t·clamp(1 − GR̄/6). The Smart
+gain reduction in dB, and sparse punch p = clamp(2.2t)·clamp(1 − GR̄/6). The 2.2 factor was
+added by the Smart Glue audit of 2026-12-21: with the raw crest map,
+real punchy material (crest estimate about 2.4, hence t about 0.18)
+barely steered at all, moving threshold by only 0.05 dB and attack by
+1.5 ms, so the transient-protection side of Smart Glue was under-used.
+Scaling p into its useful range leaves dense and steady material
+largely unaffected because their averaged gain reduction already
+suppresses this term, and every steered quantity remains inside the
+hard bounds below. The Smart
 amount a ∈ [0,1] ramps over about 120 ms on toggle so the sound never
 steps. The steered targets are exactly as implemented:
 
@@ -384,7 +392,7 @@ bounded to [6, 12], a narrow 3 dB knee, 1.2 ms attack, 90 ms release
 scaled by the blend, the Mix and Output settings, and still summed
 before the ceiling, so the ceiling protects the combined signal. The
 blend is 0.36 fixed with Smart Glue off; with Smart Glue on the
-classified pattern adapts it within hard bounds [0.20, 0.49] —
+continuous pattern terms adapt it within hard bounds [0.20, 0.49] —
 0.36 + a·(0.13q − 0.10p) with a, q, p as in Section 4.3 — so steady,
 dense material takes more crushed body underneath and punchy, sparse
 material takes less. The blend ramps over about 120 ms so toggling never
@@ -456,9 +464,24 @@ counted as sharp gain-reduction rises (> 0.35 dB per 50 ms tick) over
 the last 5 seconds; and rhythm regularity, the strongest normalised
 autocorrelation of the demeaned gain-reduction rhythm at musical lags
 of 0.25–2 s, shown as a tick under the bars. The classification, in
-priority order, is SILENT (input below −50 dB), PUNCHY (crest above 4
-with high transient density), DENSE (averaged gain reduction above
-4 dB), SPARSE (low transient density and low crest), otherwise STEADY.
+priority order, is SILENT (input below −50 dB sustained for two
+seconds), DENSE (averaged gain reduction above 4 dB), PUNCHY (transient
+density at least 0.8, rhythm regularity at least 0.65 and crest estimate
+at least 2.2), SPARSE (smoothed quiet-time share above 0.35, or low
+transient density with low crest), otherwise STEADY. A candidate label
+must persist for eight editor ticks (0.4 s) before it replaces the
+displayed label. These thresholds and the hysteresis are the direct
+result of the 2026-12-21 audit: the original PUNCHY rule required a
+crest estimate above 4, which measured punchy material (about 2.4) never
+reached; sparse material flickered between STEADY and SILENT in every
+gap between notes; and SPARSE was unreachable while note onsets kept
+transient density high. It is important to state the division of labour
+exactly: crest, transient density, rhythm regularity and quiet-time
+share classify the displayed pattern, while the DSP steering itself is
+continuous and is driven by the crest estimate and averaged gain
+reduction through q and p in Section 4.3, not by the displayed label.
+That separation is deliberate, because continuous smoothed steering
+cannot oscillate when a label boundary is crossed.
 With Smart Glue off the whole meter greys out and reads N/A, because
 the analyzer is not steering anything then. The classification
 thresholds are bench-tuned values, labelled as such; the bars and
@@ -656,6 +679,76 @@ single-number effect is labelled honestly as modest: its claim rests on
 adaptation across changing material, which the Ableton session still
 has to prove. Every preset was measured on the same stretch, and every
 control swept: nothing on the Alpha panel is decorative-only.
+
+A separate Smart Glue utilization and hinderance audit was then run on
+2026-12-21 against the real processor and editor, using steady, dense
+Final Decree, punchy, sparse and silent material, each with Smart Glue
+off and on and CRUSH off and on. On steady material Smart Glue moved
+the settled targets from threshold −21.43 dB, ratio 2.57, knee 5.80 dB,
+attack 44.6 ms and release 396 ms to −23.81 dB, 3.64, 4.19 dB, 31.5 ms
+and 271 ms, raised makeup from 2.43 dB to 5.00 dB and the CRUSH blend
+target from the fixed 0.360 to 0.488; mean gain reduction deepened from
+3.50 dB to 5.85 dB while output RMS rose from −16.91 dBFS to −16.71 dBFS
+and crest changed only from 7.15 dB to 7.08 dB. On dense Final Decree
+material it moved threshold −20.88 dB to −22.44 dB, ratio 2.57 to 3.26,
+knee 5.80 dB to 4.77 dB, attack 42.9 ms to 36.3 ms, release 361 ms to
+290 ms, makeup 2.30 dB to 4.08 dB and CRUSH blend 0.360 to 0.435; mean
+gain reduction deepened from 3.23 dB to 4.78 dB, output RMS rose from
+−17.09 dBFS to −16.80 dBFS, peak rose from −4.56 dBFS to −4.30 dBFS and
+crest was effectively unchanged at 12.53 dB versus 12.50 dB, so the
+denser glue did not cost loudness. On punchy material, after the
+sparse-punch scaling above, it moved threshold −20.99 dB to −20.74 dB,
+ratio 2.57 to 2.42, knee 5.80 dB to 6.03 dB, attack 43.3 ms to 48.8 ms,
+release 368 ms to 390 ms and CRUSH blend 0.360 to 0.327; mean gain
+reduction eased from 1.71 dB to 1.45 dB, RMS rose from −17.56 dBFS to
+−17.30 dBFS, and the measured hit peak was preserved equally in both
+states (input peak 0.950, output 0.814 with Smart Glue off and 0.813
+with it on), so there was no measured transient damage. On sparse
+material RMS rose slightly from −23.40 dBFS to −23.32 dBFS with the same
+−4.71 dBFS peak, and on silence both states produced silence with zero
+gain reduction. The gain-reduction spread between the 5th and 95th
+percentiles, used here only as a pumping index, rose on steady material
+from 1.01 dB to 1.27 dB and on dense material from 1.13 dB to 1.52 dB,
+which is the expected consequence of firmer glue and is flagged rather
+than hidden; it fell on punchy material from 3.63 dB to 3.05 dB and on
+sparse material from 5.51 dB to 5.36 dB. Toggling Smart Glue produced
+maximum sample steps of 0.0099 in both directions against natural
+baseline steps of 0.0088 and 0.0115, so no toggle click was measured.
+Stereo image error on unequal channels was −0.318 dB with Smart Glue off
+and −0.301 dB with it on, so Smart Glue did not damage the image beyond
+the ceiling behaviour already present in both states. Under a driven
+10 kHz ceiling test the worst non-harmonic alias component measured
+−33.25 dB relative to the fundamental with Smart Glue off and −29.65 dB
+with it on at the same Output setting, but that comparison is not
+level-matched because Smart Glue changed the gain staging and ceiling
+peak (−3.30 dBFS versus −3.88 dBFS); with Smart Glue on and trim raised
+to bring its ceiling peak to −3.49 dBFS, the alias component measured
+−33.13 dB, effectively the same as Smart Glue off, so no aliasing
+mechanism hinderance was found and no ceiling breach occurred. Sample
+rates 44.1, 48, 96 and 192 kHz settled within 0.001 dB RMS with latency
+reported as 0 at every rate; block sizes 16, 64, 512 and 8192 samples
+settled at the same −17.575 dBFS RMS, with mean gain reduction 4.83 dB
+at the three smaller sizes and 4.87 dB at 8192. All seven presets carried
+their intended Smart Glue and CRUSH states, state save and recall
+restored Smart Glue off on program 2, host bypass with Smart Glue on was
+bit-identical (maximum difference 0.000000), mono and stereo were
+sample-identical with Smart Glue on, and CPU showed no Smart Glue cost:
+140 seconds of dense stereo audio rendered in 1.505 s with Smart Glue
+off and 1.496 s with it on on this bench machine, a difference inside
+run-to-run noise. In the real editor, silent, steady, dense, punchy,
+sparse and changing sequences ended classified SILENT, DENSE, DENSE,
+PUNCHY, SPARSE and DENSE respectively after the classification fix, and
+sparse material no longer flickered in the gaps between notes. Two
+honest flags remain. First, the steady synthetic chord is classified
+DENSE rather than STEADY because its averaged gain reduction exceeds
+4 dB; that is musically defensible, since the glue really is working
+densely, but the label names the compression state rather than the
+source genre. Second, classification necessarily lags abrupt material
+changes because transient density, regularity and averaged gain
+reduction are measured over multi-second windows and the new hysteresis
+adds 0.4 s; the DSP steering does not wait for the label and remains
+continuous, but the displayed word should be read as the recent pattern,
+not as an instantaneous detector.
 
 The lock-free metering was stress-tested for this revision with the
 threaded harness in `tests/lockfree_test.cpp`, reproduced here rather

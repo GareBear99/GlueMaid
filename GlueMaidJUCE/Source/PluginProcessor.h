@@ -87,6 +87,22 @@ public:
     gluemaid::SpscRing<float, 32768> spectrumQueue;
     std::atomic<bool> spectrumDisplayWanted { false };
 
+    // Smart Glue steering state, exposed for verification: the
+    // exact bounded targets the pattern steering produced.
+    struct SmartState
+    {
+        float amount, thresholdDb, ratio, kneeDb, attackMs, releaseMs;
+        float makeupDb, crushBlend, crest, grAvgDb, steady, sparsePunch;
+    };
+    SmartState getSmartState() const
+    {
+        return { smartAmt, targetThreshDb, targetRatio, targetKneeDb,
+                 atkMs, relMs,
+                 20.0f * std::log10 (std::max (makeupSm.getCurrentValue(), 1.0e-6f)),
+                 crushBlendTarget, crestSmooth, grAvgDb,
+                 lastSteady, lastSparsePunch };
+    }
+
     struct Preset
     {
         const char* name;
@@ -177,6 +193,8 @@ private:
     float relMs = 120.0f;
     float grAvgDb = 0.0f;          // slow average GR, drives auto makeup
     float smartAmt = 1.0f;         // smoothed Smart Glue amount 0..1
+    float lastSteady = 0.0f;       // Smart steadiness term q, 0..1
+    float lastSparsePunch = 0.0f;  // Smart sparse-punch term p, 0..1
     bool targetsInitialised = false;
 
     // Time-based crest analysis (exponential windows, block-size invariant).

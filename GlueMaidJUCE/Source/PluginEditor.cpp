@@ -1432,7 +1432,7 @@ void GlueMaidAudioProcessorEditor::mouseExit (const juce::MouseEvent&)
 }
 
 // Pattern analyzer: why the glue reacts the way it does. Bars are
-// the real gain-reduction pattern of the last ~9 seconds (18 bins,
+// the real gain-reduction pattern of the last ~4.5 seconds (18 bins,
 // peak per bin). With Smart Glue on, the meter also classifies
 // that pattern from crest factor, transient density and the
 // regularity (autocorrelation) of the gain-reduction rhythm --
@@ -1478,16 +1478,58 @@ void GlueMaidAudioProcessorEditor::updatePatternAnalysis()
         }
     patternRegularity = juce::jlimit (0.0f, 1.0f, best);
 
-    if (inDb < -50.0f)
-        patternClass = "SILENT";
-    else if (crestVal > 4.0f && patternActivity > 0.35f)
-        patternClass = "PUNCHY";
+    // Classification with hysteresis, audited 2026-12-21. The
+    // original thresholds hindered in three measured ways:
+    // PUNCHY required crest above 4, which real punchy material
+    // (crest estimate ~2.4) never reached; sparse material
+    // flickered STEADY/SILENT in every gap between notes; and
+    // SPARSE was unreachable while note onsets kept transient
+    // density high. Now SILENT requires two sustained seconds
+    // below -50 dB, PUNCHY uses the measured feature region
+    // (high transient density, regular rhythm, crest above
+    // 2.2, not already dense), SPARSE reads the smoothed
+    // quiet-time share, and any new label must persist for
+    // eight ticks (0.4 s) before it replaces the old one, so
+    // the meter never flickers or oscillates on changing
+    // material. The DSP steering itself is continuous and
+    // smoothed in the processor; this only steadies the label.
+    patternSilentTicks = inDb < -50.0f ? patternSilentTicks + 1 : 0;
+    patternQuietFraction += 0.02f * ((inDb < -40.0f ? 1.0f : 0.0f)
+                                     - patternQuietFraction);
+
+    juce::String candidate;
+    if (patternSilentTicks >= 40)
+        candidate = "SILENT";
     else if (grAvgDisplayDb > 4.0f)
-        patternClass = "DENSE";
-    else if (patternActivity < 0.12f && crestVal < 3.0f)
-        patternClass = "SPARSE";
+        candidate = "DENSE";
+    else if (patternActivity >= 0.8f && patternRegularity >= 0.65f
+             && crestVal >= 2.2f)
+        candidate = "PUNCHY";
+    else if (patternQuietFraction > 0.35f
+             || (patternActivity < 0.12f && crestVal < 3.0f))
+        candidate = "SPARSE";
     else
-        patternClass = "STEADY";
+        candidate = "STEADY";
+
+    if (candidate == patternClass)
+    {
+        patternCandidate.clear();
+        patternCandidateTicks = 0;
+    }
+    else if (candidate == patternCandidate)
+    {
+        if (++patternCandidateTicks >= 8)
+        {
+            patternClass = candidate;
+            patternCandidate.clear();
+            patternCandidateTicks = 0;
+        }
+    }
+    else
+    {
+        patternCandidate = candidate;
+        patternCandidateTicks = 1;
+    }
 }
 
 void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)

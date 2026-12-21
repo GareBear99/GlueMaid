@@ -173,11 +173,20 @@ AU on macOS. macOS 11.0 or later.
 | Mix | 0–100 % | 100 % | Parallel dry/wet blend |
 | Output | −24…+24 dB | 0 dB | Output trim |
 | Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS |
-| Smart Glue | on/off | on | Pattern-adaptive glue: crest/density pattern steers threshold, ratio, knee, timing and makeup within bounded limits; the pattern meter shows the classification. No bypass button — bypass is the host's own command |
+| Smart Glue | on/off | on | Pattern-adaptive glue: continuous crest/density pattern terms steer threshold, ratio, knee, timing, makeup and the CRUSH blend within bounded limits; the pattern meter classifies the recent pattern for display. No bypass button — bypass is the host's own command |
 
 Automatic makeup gain adds up to +3.6 dB from Glue amount plus a quarter of
 the average gain reduction, plus up to +2 dB more from Smart Glue on
 steady, dense material, capped at +7 dB total.
+
+Smart Glue was audited on steady, dense, punchy, sparse and silent
+material on 2026-12-21. It glued steady and dense material firmer while
+raising RMS, eased gain reduction and preserved the measured hit peak on
+punchy material, left silence silent, and showed no measured toggle
+click, stereo-image damage, ceiling breach, level-matched aliasing
+increase, latency or CPU cost. The full measured audit, including the
+classification faults it found and fixed, is in
+[docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/PAPER.md](docs/PAPER.md).
 
 **Factory presets:** Init · Gentle Cohesion · Mix Bus Glue · Drum Bus
 Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.

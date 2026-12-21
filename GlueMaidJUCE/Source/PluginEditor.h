@@ -61,6 +61,11 @@ public:
         return spectrumLevelsDb;
     }
 
+    // Pattern classification state, exposed for verification.
+    juce::String getPatternClass() const { return patternClass; }
+    float getPatternRegularity() const { return patternRegularity; }
+    float getPatternActivity() const { return patternActivity; }
+
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseMove (const juce::MouseEvent&) override;
@@ -137,6 +142,10 @@ private:
 
     // Pattern analyzer state, from the live meter stream.
     juce::String patternClass = "STEADY";
+    juce::String patternCandidate;
+    int patternCandidateTicks = 0;    // hysteresis: label hold
+    int patternSilentTicks = 0;       // sustained-silence count
+    float patternQuietFraction = 0.0f; // smoothed quiet-time share
     float patternRegularity = 0.0f;   // 0..1 autocorrelation peak
     float patternActivity = 0.0f;     // 0..1 transient density
     bool displayHovered = false;

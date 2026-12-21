@@ -72,7 +72,7 @@ The design follows the primary compressor literature, verified
 | Punch | Slower attack, detector HP +30 Hz: transients and low end pass | settled −0.08 dB; timing change is the point |
 | Soft | Wider knee, ratio x0.75, slower timing: vintage-leaning | +1.38 dB settled |
 | Clip | ADAA tanh ceiling, unity on quiet material, 0 dBFS ceiling | off: +0.15 dB settled, peak −10.99 vs −11.21; ceiling table above |
-| Smart Glue | Pattern classification steers threshold/ratio/knee/timing/makeup within bounds; replaces the bypass button, bypass is host-command only | sine off +1.18 dB; music matrix below |
+| Smart Glue | Continuous crest/density pattern terms steer threshold/ratio/knee/timing/makeup/CRUSH blend within bounds; the pattern meter classifies the result for display. Replaces the bypass button, bypass is host-command only | sine off +1.18 dB; music and audit matrices below |
 | SC HP 20–250 Hz | Detector-only high-pass so bass does not pump the bus | 50 Hz sine: −12.87 dBFS at 20 Hz vs −5.76 at 250 Hz (7.1 dB less GR) |
 | Mix | Parallel dry/wet blend | 0%: −6.99 dBFS (dry, makeup-free) |
 | Output | Trim after makeup/mix, before ceiling | −12 dB → −11.86 dB measured |
@@ -94,6 +94,73 @@ peak stays far from clipping. Smart Glue alone adds +0.23 dB RMS on
 this dense stretch by gluing firmer; its larger effect is timing and
 threshold adaptation on changing material, which a single RMS number
 understates — labelled honestly as such.
+
+## Smart Glue utilization and hinderance audit, 2026-12-21
+
+Measured against the real processor and editor. Steady, dense Final
+Decree, punchy, sparse and silent material were each rendered with
+Smart Glue off/on and CRUSH off/on; the table shows CRUSH off so the
+Smart Glue effect is isolated. GR spread is the 95th-minus-5th
+percentile gain-reduction range, used only as a pumping index.
+
+| Material | Smart | RMS dBFS | Peak dBFS | Crest dB | Mean GR dB | GR spread dB | Threshold / ratio / knee | Attack / release | Makeup | CRUSH blend target |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Steady | off | −16.91 | −9.77 | 7.15 | 3.50 | 1.01 | −21.43 dB / 2.57 / 5.80 dB | 44.6 / 396 ms | 2.43 dB | 0.360 fixed |
+| Steady | on | −16.71 | −9.63 | 7.08 | 5.85 | 1.27 | −23.81 dB / 3.64 / 4.19 dB | 31.5 / 271 ms | 5.00 dB | 0.488 |
+| Dense Final Decree | off | −17.09 | −4.56 | 12.53 | 3.23 | 1.13 | −20.88 dB / 2.57 / 5.80 dB | 42.9 / 361 ms | 2.30 dB | 0.360 fixed |
+| Dense Final Decree | on | −16.80 | −4.30 | 12.50 | 4.78 | 1.52 | −22.44 dB / 3.26 / 4.77 dB | 36.3 / 290 ms | 4.08 dB | 0.435 |
+| Punchy | off | −17.56 | −1.79 | 15.77 | 1.71 | 3.63 | −20.99 dB / 2.57 / 5.80 dB | 43.3 / 368 ms | 2.00 dB | 0.360 fixed |
+| Punchy | on | −17.30 | −1.80 | 15.50 | 1.45 | 3.05 | −20.74 dB / 2.42 / 6.03 dB | 48.8 / 390 ms | 1.97 dB | 0.327 |
+| Sparse | off | −23.40 | −4.71 | 18.69 | 1.29 | 5.51 | −21.90 dB / 2.57 / 5.80 dB | 46.0 / 427 ms | 1.67 dB | 0.360 fixed |
+| Sparse | on | −23.32 | −4.71 | 18.62 | 1.37 | 5.36 | −21.90 dB / 2.57 / 5.80 dB | 46.0 / 427 ms at the silent tail | 1.68 dB | 0.360 |
+| Silent | off/on | silence | silence | — | 0.00 | 0.00 | no steering excursion | — | — | 0.360 |
+
+With CRUSH on, Smart Glue on measured RMS −15.79 dBFS steady, −15.97
+dense, −16.73 punchy and −22.61 sparse, each above its Smart-off/CRUSH-on
+counterpart (−15.94, −16.19, −16.93 and −22.68), so the adapted blend
+did not hinder density in any tested material. The audit found and fixed
+three genuine utilization faults before these final numbers: punchy
+material barely steered because the sparse-punch term was too small at
+real crest estimates, so that term is now scaled by 2.2 inside the same
+hard bounds; PUNCHY classification was unreachable because it required
+a crest estimate above 4 while measured punchy material sits near 2.4;
+and sparse material flickered STEADY/SILENT between notes. Classification
+now requires two sustained seconds for SILENT, uses the measured
+PUNCHY feature region (transient density at least 0.8, regularity at
+least 0.65, crest estimate at least 2.2, and not already DENSE), reads
+smoothed quiet-time share for SPARSE, and holds every candidate label
+for 0.4 s before displaying it. In the real editor the silent, steady,
+dense, punchy, sparse and changing sequences then ended SILENT, DENSE,
+DENSE, PUNCHY, SPARSE and DENSE, with no sparse-gap flicker. The steady
+chord reading DENSE is flagged honestly: its averaged gain reduction
+really does exceed 4 dB, so the label describes the compression state,
+not the source genre. Classification also lags abrupt changes because
+its features are multi-second measurements; the DSP steering is
+continuous from crest and averaged gain reduction and does not wait for
+the displayed label, so that lag cannot make the audio oscillate.
+
+Hinderance checks: punchy hit peak 0.950 in, 0.814 out Smart off and
+0.813 out Smart on, so no transient damage was measured. Dense RMS and
+peak both rose with Smart on and crest was unchanged within 0.03 dB, so
+there was no over-compression loudness loss. The pumping index rose on
+steady (1.01 to 1.27 dB) and dense (1.13 to 1.52 dB) material as the
+direct consequence of firmer glue; that increase is reported, not
+defended away, and it fell on punchy and sparse material. Toggle steps
+measured 0.0099 both ways against natural baselines 0.0088 and 0.0115,
+so no click. Stereo ratio error was −0.318 dB off and −0.301 dB on.
+Driven 10 kHz ceiling alias measured −33.25 dB relative to fundamental
+Smart off and −29.65 dB Smart on at equal Output trim, but Smart on also
+changed ceiling peak from −3.30 to −3.88 dBFS; level-matched to a
+−3.49 dBFS ceiling peak, Smart on measured −33.13 dB, so the aliasing
+mechanism itself did not worsen and the ceiling never breached 0 dBFS.
+Sample rates 44.1/48/96/192 kHz settled within 0.001 dB RMS at latency
+0; block sizes 16/64/512/8192 settled at identical RMS, mean GR 4.83 dB
+except 4.87 dB at 8192. Presets carried the intended Smart/CRUSH states,
+state recall restored Smart off, host bypass was bit-identical with
+Smart on, mono/stereo were sample-identical, and CPU for 140 s of dense
+stereo audio was 1.505 s Smart off versus 1.496 s Smart on, no measured
+Smart Glue cost. No tested case had Smart Glue on measuring worse than
+off without the documented musical reason above.
 
 ## Presets, measured
 

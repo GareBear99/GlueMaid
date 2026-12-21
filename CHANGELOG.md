@@ -64,6 +64,21 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   not yet code-signed or notarized. Ableton proof is still pending.
 
 ### Changed
+- **Smart Glue utilization and hinderance audit.** Smart Glue was
+  measured on and off, with CRUSH on and off, across steady, dense,
+  punchy, sparse and silent material. The audit found that punchy
+  material barely steered, that PUNCHY classification was unreachable at
+  real crest estimates, and that sparse material flickered between
+  STEADY and SILENT between notes. The sparse-punch steering term is now
+  scaled into its useful range inside the same hard bounds, PUNCHY uses
+  the measured transient-density/regularity/crest region, SILENT
+  requires two sustained seconds, SPARSE reads smoothed quiet-time
+  share, and displayed labels are held for 0.4 s so they cannot flicker.
+  Final measurements showed firmer steady/dense glue with higher RMS,
+  eased punchy gain reduction with the hit peak preserved, silence left
+  silent, and no measured toggle click, stereo damage, ceiling breach,
+  level-matched aliasing increase, latency or CPU cost. Full numbers are
+  in docs/BENCHMARK.md and docs/PAPER.md.
 - **Equalizer restricted to Void Gold, pattern meter a bit lower.**
   The live spectrum equalizer now plays only in the Void Gold
   third-dot theme; matte white and warm keep the clean
@@ -95,7 +110,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   +9 dB makeup, blended underneath the main glued path with a
   ~120 ms ramp so toggling never clicks. Phase-coherent and zero
   latency; summed before the existing ceiling. With Smart Glue on
-  the classified pattern adapts the blend within 0.20–0.49; with
+  the continuous pattern terms adapt the blend within 0.20–0.49; with
   Smart Glue off it is a fixed 0.36 recipe. Off by default and in
   most presets; on in Dark / Heavy Bus and Parallel Smash.
   Measured on the same 14 s Final Decree stretch (Mix Bus Glue):

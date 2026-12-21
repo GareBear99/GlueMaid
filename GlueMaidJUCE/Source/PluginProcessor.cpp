@@ -238,7 +238,18 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
     smartAmt += smartCoeff * (smartTarget - smartAmt);
     const float density = clamp01 ((grAvgDb - 1.25f) / 3.75f);
     const float steady = clamp01 (1.2f * sustain) * density;
-    const float sparsePunch = t * clamp01 (1.0f - grAvgDb / 6.0f);
+    // Audited 2026-12-21: with the raw crest map, real punchy
+    // material (crest estimate ~2.4, t ~0.18) barely steered at
+    // all -- threshold moved 0.05 dB and attack 1.5 ms, so the
+    // transient-protection side of Smart Glue was under-used.
+    // The sparse-punch term is therefore scaled into its useful
+    // range before the same hard bounds are applied; dense and
+    // steady material are barely affected because their averaged
+    // gain reduction already suppresses this term.
+    const float sparsePunch = clamp01 (2.2f * t)
+                              * clamp01 (1.0f - grAvgDb / 6.0f);
+    lastSteady = steady;
+    lastSparsePunch = sparsePunch;
 
     // CRUSH blend: a fixed musical recipe (0.36 underneath the main
     // path) when Smart Glue is off. With Smart Glue on, the same
