@@ -49,6 +49,16 @@ public:
     explicit GlueMaidAudioProcessorEditor (GlueMaidAudioProcessor&);
     ~GlueMaidAudioProcessorEditor() override;
 
+    // Live spectrum equalizer state, exposed for verification: 56
+    // log-frequency bands from 20 Hz to 20 kHz, levels in dBFS,
+    // analysed from the real output audio (see updateSpectrum).
+    static constexpr int spectrumBands = 56;
+    static float spectrumBandCentreHz (int band);
+    const std::array<float, spectrumBands>& getSpectrumLevelsDb() const
+    {
+        return spectrumLevelsDb;
+    }
+
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseMove (const juce::MouseEvent&) override;
@@ -64,6 +74,7 @@ private:
     void paintBackdropDots (juce::Graphics&);
     void paintPatternMeter (juce::Graphics&);
     void updatePatternAnalysis();
+    void updateSpectrum();
     juce::Rectangle<float> backdropDotBounds (int dot) const;
     bool isVoidGold() const { return selectedDot == 2; }
 
@@ -91,6 +102,26 @@ private:
     float inDb = -120.0f, outDb = -120.0f, crestVal = 0.0f;
     std::deque<float> grHistory;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
+
+    // Live spectrum equalizer, analysed on the editor timer thread
+    // from the lock-free SPSC sample feed: 4096-point Hann-windowed
+    // FFT of the latest output audio, 56 log bands, fast attack /
+    // slower release smoothing and falling peak caps. No analysis
+    // runs on the audio thread, so latency stays 0 samples.
+    static constexpr int spectrumFftOrder = 12;          // 4096 points
+    static constexpr int spectrumFftSize = 1 << spectrumFftOrder;
+    juce::dsp::FFT spectrumFft { spectrumFftOrder };
+    juce::dsp::WindowingFunction<float> spectrumWindow
+        { (size_t) spectrumFftSize,
+          juce::dsp::WindowingFunction<float>::hann };
+    std::array<float, 8192> spectrumRing {};
+    int spectrumRingWrite = 0;
+    int spectrumRingCount = 0;
+    std::array<float, spectrumFftSize * 2> spectrumFftData {};
+    std::array<float, spectrumBands> spectrumLevelsDb {};
+    std::array<float, spectrumBands> spectrumPeaksDb {};
+    std::array<int, spectrumBands> spectrumPeakHold {};
+    float spectrumSampleRate = 48000.0f;
 
     // Exact deep-GR visualizer glow (reference still) plus the
     // three dots under the visualizer's left corner, in order:

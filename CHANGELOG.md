@@ -40,6 +40,15 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   Smart Glue, all five uniform: a parallel crushed path blended
   underneath the main glue, measured denser on The Final Decree
   (RMS +0.86 dB, peak +0.57 dB, crest −0.29 dB).
+- **Live spectrum equalizer in the meter glass.** Fifty-six
+  log-frequency bars (20 Hz–20 kHz) of the real output audio play
+  behind the gain-reduction trace in the original gold, with falling
+  peak caps, so the trace and readouts stay fully legible. The audio
+  thread only pushes a mono mixdown into a lock-free SPSC ring; the
+  4096-point Hann FFT runs on the editor timer thread, so latency
+  stays 0 samples. Verified with known tones: 100 Hz, 1 kHz and
+  10 kHz each peak in their own band, and silence sits at the
+  −72 dB floor with no fake bars.
 - **Three dots.** Matte white first (black glass on the white Lite
   panel, the opening look), warm second (heated backdrop with the
   glow in the back of the glass), Void Gold third (black void, gold

@@ -116,6 +116,23 @@ character calls for it.
   the lock-free meter stream (triple-buffered snapshot plus SPSC
   queue; the audio thread never locks). IN/CREST/OUT readouts are
   measured per block. Nothing displayed is invented.
+- Live spectrum equalizer: 56 log-frequency bars (20 Hz–20 kHz)
+  behind the gain-reduction trace, analysed from the real output.
+  The audio thread pushes a mono mixdown into a bounded lock-free
+  SPSC ring (32,768 samples, dropped when full, skipped with no
+  editor open); the editor drains it and runs a 4096-point
+  Hann-windowed FFT on its 20 Hz timer thread, so no analysis runs
+  on the audio thread and latency remains 0 samples, impulse at
+  sample 0. Measured with −6 dBFS tones through Mix Bus Glue:
+  100 Hz peaks in the 105.7 Hz band at −4.07 dB, 1 kHz in the
+  973.9 Hz band at −6.40 dB, 10 kHz in the 10,148 Hz band at
+  −6.33 dB; silence measures −72.00 dB at the floor and decays back
+  to −71.97 dB after the tones stop. Smoothing (fast attack, slower
+  release, ~0.5 s peak hold, ~9 dB/s peak fall) and the −72 dB
+  display floor are bench display values with no literature basis
+  claimed. Lock-free stress re-run after the change: 706,330
+  coherent triple-buffer frames of 2,000,000 published, none torn;
+  SPSC ring 5,000,000 items in order, none lost.
 - Pattern analyzer meter: eighteen bars of the real gain-reduction
   pattern of the last ~9 seconds, classified STEADY / PUNCHY / DENSE /
   SPARSE / SILENT from crest factor, transient density and rhythm

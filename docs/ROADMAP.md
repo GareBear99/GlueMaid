@@ -12,7 +12,8 @@ GlueMaid Lite is a free, standalone, stereo-linked, program-dependent
 macro bus glue compressor at unconditional zero latency. The Alpha
 panel, in order, is: CRUSH first in the button panel, then Punch, Soft,
 Clip and Smart Glue; Glue, SC HP, Mix and Output knobs; a
-gain-reduction display with IN / CREST / GR AVG / OUT readouts; a
+gain-reduction display with a live spectrum equalizer playing
+behind the trace and IN / CREST / GR AVG / OUT readouts; a
 pattern analyzer meter clean near the bottom in the footer section,
 off the rim, greyed with N/A when Smart Glue is off; and three dots
 under the visualizer's left corner — matte white first, warm second,

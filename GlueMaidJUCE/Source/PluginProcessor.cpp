@@ -589,6 +589,22 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             outSq += (double) v * (double) v;
         }
     }
+
+    // Spectrum equalizer feed: mono mixdown of the real output into
+    // the lock-free SPSC ring for the editor's FFT. Display only --
+    // a full ring drops samples, the audio path is never delayed,
+    // and the push is skipped while no editor is open.
+    if (spectrumDisplayWanted.load (std::memory_order_relaxed))
+    {
+        const float* l = buffer.getReadPointer (0);
+        const float* r = numCh > 1 ? buffer.getReadPointer (1) : l;
+        for (int i = 0; i < n; ++i)
+        {
+            const float lv = std::isfinite (l[i]) ? l[i] : 0.0f;
+            const float rv = std::isfinite (r[i]) ? r[i] : 0.0f;
+            spectrumQueue.push (0.5f * (lv + rv));
+        }
+    }
     publishMeters (bypassed ? 0.0f : grDbBlock, inRmsBlock,
                    std::sqrt ((float) (outSq / (double) (n * numCh))),
                    crestSmooth);

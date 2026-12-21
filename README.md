@@ -59,7 +59,7 @@ following releases Void Gold comes only with the full Maid suite.
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip and Smart Glue; bypass is a host command only, never a button. Under the panel, the pattern analyzer meter shows the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip and Smart Glue; bypass is a host command only, never a button. The live spectrum equalizer plays behind the gain-reduction trace in the meter glass, analysed from the real output audio. Under the panel, the pattern analyzer meter shows the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 

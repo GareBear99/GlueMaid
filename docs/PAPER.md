@@ -506,6 +506,29 @@ reduction for the history trace and pattern analyzer; a full ring drops
 the new display item instead of blocking. Section 7 reports the
 threaded stress evidence reproduced for this revision.
 
+The live spectrum equalizer inside the meter glass follows the same
+discipline. The audio thread pushes a mono mixdown of the actual
+output, sample by sample, into a second bounded lock-free SPSC ring
+(32,768 samples); pushing is skipped entirely while no editor is open,
+and a full ring drops display samples rather than delaying audio. All
+analysis runs on the editor timer thread: at 20 Hz the editor drains
+the ring and computes a 4096-point Hann-windowed FFT of the latest
+output audio, mapping magnitudes into 56 log-spaced bands from 20 Hz
+to 20 kHz with centre-frequency interpolation for bands narrower than
+one FFT bin, fast-attack/slower-release smoothing and falling peak
+caps. The bars are drawn in the original gold behind the
+gain-reduction trace, clipped to the plot, so the trace and the
+IN/CREST/GR AVG/OUT readouts remain fully legible. Because no FFT or
+other analysis runs on the audio thread and nothing is inserted into
+the signal path, latency remains exactly 0 samples. Measured with
+−6 dBFS tones through the Mix Bus Glue preset, 100 Hz, 1 kHz and
+10 kHz peak in the 105.7 Hz, 973.9 Hz and 10,148 Hz bands
+respectively, silence sits at the −72 dB display floor, and the
+lock-free stress harness still passes with no torn frames and no lost
+or reordered SPSC items. The smoothing constants, peak-fall rate and
+display floor are bench display values, labelled as such; no
+literature basis is claimed for them.
+
 The editor is a clean white marble Lite panel with balanced gold gloss
 trim and knob bezels and a boxed MAID wordmark, opening at 960x625 and
 resizing from 800x521 to 1440x938, eye-checked at all three sizes. Three

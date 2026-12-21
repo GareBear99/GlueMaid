@@ -721,12 +721,126 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
         s->updateText();
 
     grHistory.assign (240, 0.0f);
+    spectrumLevelsDb.fill (-72.0f);
+    spectrumPeaksDb.fill (-72.0f);
+    spectrumPeakHold.fill (0);
+    // Ask the audio thread to feed the spectrum ring while this
+    // editor exists; it is skipped entirely with no editor open.
+    audioProcessor.spectrumDisplayWanted.store (true,
+                                                std::memory_order_relaxed);
     startTimerHz (20);
 }
 
 GlueMaidAudioProcessorEditor::~GlueMaidAudioProcessorEditor()
 {
+    audioProcessor.spectrumDisplayWanted.store (false,
+                                                std::memory_order_relaxed);
     setLookAndFeel (nullptr);
+}
+
+float GlueMaidAudioProcessorEditor::spectrumBandCentreHz (int band)
+{
+    // 56 log-spaced bands, 20 Hz to 20 kHz (three decades).
+    const float t = ((float) band + 0.5f) / (float) spectrumBands;
+    return 20.0f * std::pow (1000.0f, t);
+}
+
+void GlueMaidAudioProcessorEditor::updateSpectrum()
+{
+    // Drain the lock-free SPSC feed into the editor-side ring.
+    float sample = 0.0f;
+    while (audioProcessor.spectrumQueue.pop (sample))
+    {
+        spectrumRing[(size_t) spectrumRingWrite] = sample;
+        spectrumRingWrite = (spectrumRingWrite + 1)
+                            % (int) spectrumRing.size();
+        spectrumRingCount = juce::jmin (spectrumRingCount + 1,
+                                        (int) spectrumRing.size());
+    }
+
+    std::array<float, spectrumBands> targetDb;
+    targetDb.fill (-72.0f);
+
+    if (spectrumRingCount >= spectrumFftSize)
+    {
+        // Latest 4096 output samples, Hann-windowed, FFT on this
+        // editor timer thread -- never on the audio thread.
+        const int start = (spectrumRingWrite - spectrumFftSize
+                           + (int) spectrumRing.size())
+                          % (int) spectrumRing.size();
+        for (int i = 0; i < spectrumFftSize; ++i)
+            spectrumFftData[(size_t) i] =
+                spectrumRing[(size_t) ((start + i)
+                                       % (int) spectrumRing.size())];
+        std::fill (spectrumFftData.begin() + spectrumFftSize,
+                   spectrumFftData.end(), 0.0f);
+        spectrumWindow.multiplyWithWindowingTable (spectrumFftData.data(),
+                                                   (size_t) spectrumFftSize);
+        spectrumFft.performFrequencyOnlyForwardTransform (
+            spectrumFftData.data());
+
+        const float binHz = spectrumSampleRate / (float) spectrumFftSize;
+        for (int band = 0; band < spectrumBands; ++band)
+        {
+            const float lo = 20.0f * std::pow (1000.0f,
+                                 (float) band / (float) spectrumBands);
+            const float hi = 20.0f * std::pow (1000.0f,
+                                 (float) (band + 1) / (float) spectrumBands);
+            // Bins whose centre frequency falls inside the band,
+            // so neighbouring low bands never share the same bin
+            // and a tone peaks in the band that contains it. A
+            // band narrower than one bin takes its nearest bin.
+            int binLo = juce::jmax (1, (int) std::ceil (lo / binHz));
+            int binHi = juce::jmin (spectrumFftSize / 2 - 1,
+                                    (int) std::floor (hi / binHz));
+            if (binHi < binLo)
+                binLo = binHi = juce::jlimit (1, spectrumFftSize / 2 - 1,
+                    (int) std::round (spectrumBandCentreHz (band) / binHz));
+            float peakMag = 0.0f;
+            for (int bin = binLo; bin <= binHi; ++bin)
+                peakMag = juce::jmax (peakMag,
+                                      spectrumFftData[(size_t) bin]);
+            // Bands narrower than one FFT bin (deep bass) take the
+            // magnitude interpolated at the band centre, so every
+            // bar is live and a tone peaks in its own band.
+            {
+                const float pos = spectrumBandCentreHz (band) / binHz;
+                const int b0 = juce::jlimit (1, spectrumFftSize / 2 - 2,
+                                             (int) std::floor (pos));
+                const float frac = juce::jlimit (0.0f, 1.0f, pos - (float) b0);
+                const float interp = spectrumFftData[(size_t) b0]
+                    + frac * (spectrumFftData[(size_t) b0 + 1]
+                              - spectrumFftData[(size_t) b0]);
+                peakMag = juce::jmax (peakMag, interp);
+            }
+            // Hann coherent gain is 0.5, so a sine of amplitude A
+            // peaks near A * N / 4 in the magnitude spectrum.
+            const float amp = peakMag * 4.0f / (float) spectrumFftSize;
+            targetDb[(size_t) band] = juce::jlimit (-72.0f, 3.0f,
+                20.0f * std::log10 (std::max (amp, 1.0e-6f)));
+        }
+    }
+
+    // Fast attack, slower release at the 20 Hz editor rate, with
+    // peak caps that hold briefly then fall. Silence decays every
+    // band to the -72 dB floor: no fake bars.
+    for (int band = 0; band < spectrumBands; ++band)
+    {
+        float& level = spectrumLevelsDb[(size_t) band];
+        const float target = targetDb[(size_t) band];
+        level += (target > level ? 0.65f : 0.18f) * (target - level);
+        float& peak = spectrumPeaksDb[(size_t) band];
+        int& hold = spectrumPeakHold[(size_t) band];
+        if (level >= peak)
+        {
+            peak = level;
+            hold = 10; // ~0.5 s hold at 20 Hz
+        }
+        else if (hold > 0)
+            --hold;
+        else
+            peak = juce::jmax (level, peak - 0.45f); // ~9 dB/s fall
+    }
 }
 
 void GlueMaidAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& name,
@@ -1073,6 +1187,48 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
         g.drawVerticalLine ((int) gx, plot.getY(), plot.getBottom());
     }
 
+    // Live spectrum equalizer behind the gain-reduction trace:
+    // 56 log-frequency bars of the real output audio in the
+    // original gold, clipped to the plot so the trace, labels
+    // and readouts stay fully legible above it. Level maps
+    // -72 dBFS at the plot foot to 0 dBFS at the plot top.
+    {
+        g.saveState();
+        juce::Path plotClip;
+        plotClip.addRoundedRectangle (r, 10.0f);
+        g.reduceClipRegion (plotClip);
+        const float slotW = plot.getWidth() / (float) spectrumBands;
+        const float barW = juce::jmax (2.0f, slotW * 0.62f);
+        auto yForDb = [&] (float db)
+        {
+            const float t = juce::jlimit (0.0f, 1.0f, (db + 72.0f) / 72.0f);
+            return plot.getBottom() - t * plot.getHeight();
+        };
+        for (int band = 0; band < spectrumBands; ++band)
+        {
+            const float cx = plot.getX() + slotW * ((float) band + 0.5f);
+            const float top = yForDb (spectrumLevelsDb[(size_t) band]);
+            if (top < plot.getBottom() - 1.0f)
+            {
+                juce::Rectangle<float> bar (cx - barW * 0.5f, top,
+                                            barW, plot.getBottom() - top);
+                g.setGradientFill (originalGold (plot.getY(),
+                                                 plot.getBottom(), 0.34f));
+                g.fillRoundedRectangle (bar, 1.5f * uiScale);
+                g.setColour (brassHi.withAlpha (0.38f));
+                g.fillRect (bar.withHeight (juce::jmin (2.0f, bar.getHeight())));
+            }
+            const float peakY = yForDb (spectrumPeaksDb[(size_t) band]);
+            if (peakY < plot.getBottom() - 1.0f)
+            {
+                g.setColour (amber.withAlpha (0.55f));
+                g.fillRect (juce::Rectangle<float> (cx - barW * 0.5f, peakY,
+                                                    barW, 1.6f * uiScale));
+            }
+        }
+        g.restoreState();
+    }
+
     if (grHistory.size() > 1)
     {
         juce::Path trace, fill;
@@ -1087,8 +1243,8 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
         }
         fill.lineTo (plot.getRight(), plot.getY());
         fill.closeSubPath();
-        juce::ColourGradient fillGrad (amber.withAlpha (0.42f), 0.0f, plot.getY(),
-                                       amber.withAlpha (0.05f), 0.0f, plot.getBottom(),
+        juce::ColourGradient fillGrad (amber.withAlpha (0.30f), 0.0f, plot.getY(),
+                                       amber.withAlpha (0.04f), 0.0f, plot.getBottom(),
                                        false);
         g.setGradientFill (fillGrad);
         g.fillPath (fill);
@@ -1533,7 +1689,10 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         outDb = toDb (frame.outRms);
         crestVal = frame.crest;
         grDisplayDb = frame.grDb;
+        if (frame.sampleRate > 0.0f)
+            spectrumSampleRate = frame.sampleRate;
     }
+    updateSpectrum();
 
     // Drain the SPSC block-rate GR stream and keep the peak since the
     // last tick, so short gain-reduction transients between UI frames
