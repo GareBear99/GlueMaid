@@ -431,9 +431,9 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
 {
     setLookAndFeel (&lookAndFeel);
     setResizable (true, true);
-    setResizeLimits (760, 471, 1380, 855);
-    getConstrainer()->setFixedAspectRatio (920.0 / 570.0);
-    setSize (920, 570);
+    setResizeLimits (800, 496, 1440, 893);
+    getConstrainer()->setFixedAspectRatio (960.0 / 595.0);
+    setSize (960, 595);
 
     setupKnob (glue,   "Glue",   " %",
                "Macro: threshold, ratio and knee move together. More Glue, more cohesion.");
@@ -810,7 +810,10 @@ void GlueMaidAudioProcessorEditor::resized()
     // readout strip integrated into its foot, compact control
     // field with knobs sized to their cells and small stacked
     // toggles at the right, like CARVE's DELTA / SC LISTEN.
-    auto r = getLocalBounds().reduced (24, 18);
+    // Generous margins keep every box clear of the corner screws
+    // (centred 20px from each edge, 10px across): no box edge comes
+    // within 11px of a screw horizontally or 6px vertically.
+    auto r = getLocalBounds().reduced (36, 30);
     r.removeFromBottom (22);                       // engraved footer
 
     headerBounds = r.removeFromTop (50);
