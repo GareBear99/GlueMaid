@@ -6,6 +6,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **Pattern meter near the bottom, clean.** The pattern analyzer
+  now sits anchored near the panel foot under the button boxed
+  area, same column and width as the buttons, clear of the corner
+  screw and footer. With Smart Glue off it greys out and reads
+  N/A instead of a live classification.
+
 ### Added
 - **Smart Glue replaces the bypass button.** Bypass is a host
   command only — no button wasting panel space. In its place,

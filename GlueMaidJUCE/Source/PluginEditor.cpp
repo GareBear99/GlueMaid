@@ -1311,18 +1311,19 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
         return;
     paintHolster (g, r, isVoidGold());
 
+    const bool smart = smartGlue.getToggleState();
+    const auto grey = juce::Colour (0xff8f8f8f);
     auto inner = r.reduced (6.0f * uiScale, 3.0f * uiScale);
     auto labelRow = inner.removeFromTop (9.0f * uiScale);
-    g.setColour (brassHi.withAlpha (0.9f));
+    g.setColour (smart ? brassHi.withAlpha (0.9f) : grey.withAlpha (0.75f));
     g.setFont (capsFont (7.5f * uiScale));
     g.drawText ("PATTERN", labelRow.toNearestInt(),
                 juce::Justification::centredLeft);
-    if (smartGlue.getToggleState())
-    {
-        g.setColour (amber);
-        g.drawText (patternClass, labelRow.toNearestInt(),
-                    juce::Justification::centredRight);
-    }
+    // Smart Glue off: the analyzer is not steering anything, so
+    // the meter greys out and reads N/A instead of a live class.
+    g.setColour (smart ? amber : grey.withAlpha (0.85f));
+    g.drawText (smart ? patternClass : "N/A", labelRow.toNearestInt(),
+                juce::Justification::centredRight);
 
     // 18 pattern bars: peak gain reduction per bin over the last
     // ~9 seconds, gold heating with depth. Smart Glue on adds a
@@ -1330,7 +1331,7 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
     // is); Smart Glue off is the plain pattern.
     const int bins = 18;
     const int span = juce::jmin ((int) grHistory.size(), 180);
-    const float barAreaH = inner.getHeight() - (smartGlue.getToggleState() ? 4.0f * uiScale : 0.0f);
+    const float barAreaH = inner.getHeight() - (smart ? 4.0f * uiScale : 0.0f);
     const float bw = inner.getWidth() / (float) bins;
     for (int b = 0; b < bins; ++b)
     {
@@ -1344,15 +1345,16 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
         const float h = juce::jlimit (0.12f, 1.0f, 0.15f + (peak - 2.4f) / 2.4f) * barAreaH;
         auto bar = juce::Rectangle<float> (inner.getX() + bw * (float) b + 1.0f,
                                            inner.getBottom()
-                                               - (smartGlue.getToggleState() ? 4.0f * uiScale : 0.0f)
+                                               - (smart ? 4.0f * uiScale : 0.0f)
                                                - h,
                                            bw - 2.0f, h);
         const float heat = juce::jlimit (0.0f, 1.0f, peak / 7.0f);
-        g.setColour (brassLo.interpolatedWith (amber, heat)
-                         .withAlpha (0.45f + 0.55f * heat));
+        g.setColour (smart ? brassLo.interpolatedWith (amber, heat)
+                                 .withAlpha (0.45f + 0.55f * heat)
+                           : grey.withAlpha (0.28f));
         g.fillRoundedRectangle (bar, 1.0f);
     }
-    if (smartGlue.getToggleState())
+    if (smart)
     {
         auto track = juce::Rectangle<float> (inner.getX(),
                                              inner.getBottom() - 2.5f * uiScale,
@@ -1477,16 +1479,15 @@ void GlueMaidAudioProcessorEditor::resized()
         b->setBounds (toggleCol.removeFromTop (S (25.0f)));
         toggleCol.removeFromTop (S (6.0f));
     }
-    // Pattern analyzer meter under the button boxed area: same
-    // column and width as the buttons above it (never widened
-    // left into the OUTPUT readout), and dropped lower with a
-    // clear gap under the box -- box foot is smartGlue bottom
-    // + 10, so +26 leaves 16 design units of air between the
-    // boxed area and the meter. Meter foot stays clear of the
-    // engraved footer at every size (all proportional).
+    // Pattern analyzer meter near the bottom, clean under the
+    // button boxed area: same column and width as the buttons
+    // above it (never widened left into the OUTPUT readout),
+    // anchored to the panel foot with a clear gap of air under
+    // the box and clear of the corner screw and engraved footer
+    // at every size (all proportional).
     patternBounds = { toggleColX,
-                      smartGlue.getBottom() + S (26.0f),
-                      S (128.0f), S (30.0f) };
+                      getHeight() - S (24.0f) - S (32.0f),
+                      S (128.0f), S (32.0f) };
 
     r.removeFromRight (S (14.0f));
     const int kw = r.getWidth() / 4;
