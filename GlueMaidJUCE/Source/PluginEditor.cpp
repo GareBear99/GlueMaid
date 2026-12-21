@@ -181,9 +181,11 @@ namespace
     {
         g.setColour (ink.withAlpha (0.22f));
         g.fillPath (chamferPath (r.translated (0.0f, 2.0f), 12.0f));
-        juce::ColourGradient frame (goldSpec, r.getX(), r.getY(),
-                                    brassLo, r.getRight(), r.getBottom(), false);
-        frame.addColour (0.35, brassHi);
+        // Vertical gradient like the balanced rim: a diagonal from
+        // goldSpec made the whole left edge read too bright.
+        juce::ColourGradient frame (brassHi, r.getX(), r.getY(),
+                                    brassLo, r.getX(), r.getBottom(), false);
+        frame.addColour (0.35, brass);
         frame.addColour (0.70, brass);
         g.setGradientFill (frame);
         g.fillPath (chamferPath (r, 12.0f));
