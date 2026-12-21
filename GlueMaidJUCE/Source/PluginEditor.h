@@ -46,6 +46,9 @@ public:
 
     void paint (juce::Graphics&) override;
     void resized() override;
+    void mouseMove (const juce::MouseEvent&) override;
+    void mouseExit (const juce::MouseEvent&) override;
+    void mouseDown (const juce::MouseEvent&) override;
 
 private:
     void timerCallback() override;
@@ -53,6 +56,8 @@ private:
     void paintDisplay (juce::Graphics&);
     void paintKnobLabels (juce::Graphics&);
     void paintStats (juce::Graphics&);
+    void paintBackdropDots (juce::Graphics&);
+    juce::Rectangle<float> backdropDotBounds (bool warm) const;
 
     GlueMaidAudioProcessor& audioProcessor;
     GlueMaidLookAndFeel lookAndFeel;
@@ -69,6 +74,15 @@ private:
     float inDb = -120.0f, outDb = -120.0f, crestVal = 0.0f;
     std::deque<float> grHistory;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
+
+    // Exact deep-GR visualizer glow (reference still) plus the two
+    // backdrop dots under the visualizer's left corner. Starts
+    // black/dark; the warm dot switches to the heated backdrop.
+    bool warmBackdrop = false;
+    int hoveredDot = -1;       // 0 dark, 1 warm, -1 none
+    bool displayHovered = false;
+    float glowHeat = 0.0f;     // smoothed gain-reduction depth 0..1
+    float glowPulse = 0.0f;    // 3.2 s breathing phase
 
     using Attach = juce::AudioProcessorValueTreeState::SliderAttachment;
     using BAttach = juce::AudioProcessorValueTreeState::ButtonAttachment;

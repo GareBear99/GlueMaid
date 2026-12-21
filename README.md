@@ -52,7 +52,11 @@ place, alongside the rest of the Maid Audio plugins.
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938.*
+*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The visualizer has two backdrop colours, switched by the two dots under its left corner: it starts black (first, dark dot), and the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass.*
+
+![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
+
+*Warm backdrop selected — second dot ringed in the original gold.*
 
 ### ⬇️ Download Now — Lite Free
 
