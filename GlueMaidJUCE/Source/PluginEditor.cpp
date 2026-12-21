@@ -459,9 +459,9 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
 {
     setLookAndFeel (&lookAndFeel);
     setResizable (true, true);
-    setResizeLimits (800, 496, 1440, 893);
-    getConstrainer()->setFixedAspectRatio (960.0 / 595.0);
-    setSize (960, 595);
+    setResizeLimits (800, 521, 1440, 938);
+    getConstrainer()->setFixedAspectRatio (960.0 / 625.0);
+    setSize (960, 625);
 
     setupKnob (glue,   "Glue",   " %",
                "Macro: threshold, ratio and knee move together. More Glue, more cohesion.");
@@ -643,9 +643,9 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     // holding GLUE in cream and MAID in amber over the series line.
     // Every Maid Audio plugin carries this same boxed wordmark,
     // only the first word changes: Glue, Mix, Bass, Chain, Multi.
-    auto box = juce::Rectangle<float> (348.0f, 48.0f)
+    auto box = juce::Rectangle<float> (362.0f, 56.0f)
                    .withPosition ((float) headerBounds.getX(),
-                                  (float) headerBounds.getCentreY() - 24.0f);
+                                  (float) headerBounds.getCentreY() - 28.0f);
     g.setColour (ink.withAlpha (0.22f));
     g.fillPath (chamferPath (box.translated (0.0f, 2.0f), 12.0f));
     juce::ColourGradient frame (goldSpec, box.getX(), box.getY(),
@@ -664,12 +664,12 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.setColour (brassHi.withAlpha (0.45f));
     g.strokePath (chamferPath (inset, 10.0f), juce::PathStrokeType (0.8f));
 
-    auto text = inset.reduced (16.0f, 5.0f);
-    auto f = capsFont (23.0f);
+    auto text = inset.reduced (16.0f, 6.0f);
+    auto f = capsFont (24.5f);
     f.setExtraKerningFactor (0.18f);
     g.setFont (f);
     const float glueW = textWidth (f, "GLUE");
-    auto titleRow = text.removeFromTop (26.0f);
+    auto titleRow = text.removeFromTop (30.0f);
     g.setColour (cream);
     g.drawText ("GLUE", titleRow.withWidth (glueW + 6.0f).toNearestInt(),
                 juce::Justification::centredLeft);
@@ -679,7 +679,7 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
                 juce::Justification::centredLeft);
 
     g.setColour (brassHi.withAlpha (0.9f));
-    g.setFont (capsFont (8.5f));
+    g.setFont (capsFont (9.0f));
     g.drawText ("MAID AUDIO SERIES  |  BUS GLUE COMPRESSOR",
                 text.toNearestInt(), juce::Justification::centredLeft);
 }
@@ -687,19 +687,57 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
 void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
 {
     auto r = displayBounds.toFloat();
-    g.setColour (ink.withAlpha (0.18f));
-    g.fillRoundedRectangle (r.translated (0.0f, 2.5f), 10.0f);
+
+    // Tapered gold gloss rim around the main visualization: a
+    // machined bezel that is thickest along the top edge (14px),
+    // narrows down the sides (6px) and finishes fine at the
+    // bottom (4px), so the eye is led into the display. One
+    // vertical gold gradient lights the whole rim, brightest
+    // where the taper is deepest, with a polished gloss pool
+    // along the top face and a soft shadow where it meets the
+    // white marble. Nothing else on the panel changes.
+    auto rim = juce::Rectangle<float> (r.getX() - 6.0f, r.getY() - 14.0f,
+                                       r.getWidth() + 12.0f,
+                                       r.getHeight() + 18.0f);
+    g.setColour (ink.withAlpha (0.16f));
+    g.fillRoundedRectangle (rim.translated (0.0f, 3.0f), 16.0f);
+    {
+        juce::ColourGradient goldRim (goldSpec, 0.0f, rim.getY(),
+                                      brassLo, 0.0f, rim.getBottom(), false);
+        goldRim.addColour (0.10, brassHi);
+        goldRim.addColour (0.32, brass);
+        goldRim.addColour (0.72, brassLo);
+        goldRim.addColour (1.0, juce::Colour (0xff9a7a45));
+        g.setGradientFill (goldRim);
+        g.fillRoundedRectangle (rim, 16.0f);
+    }
+    // Gloss pool on the deep top face of the taper, fading out
+    // before it reaches the glass.
+    {
+        juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.38f),
+                                    0.0f, rim.getY(),
+                                    juce::Colours::white.withAlpha (0.0f),
+                                    0.0f, r.getY(), false);
+        g.saveState();
+        juce::Path clip; clip.addRoundedRectangle (rim, 16.0f);
+        g.reduceClipRegion (clip);
+        g.setGradientFill (gloss);
+        g.fillRect (rim.withHeight (14.0f));
+        g.restoreState();
+    }
+    g.setColour (brassLo.withAlpha (0.55f));
+    g.drawRoundedRectangle (rim, 16.0f, 0.9f);
+    g.setColour (goldSpec.withAlpha (0.50f));
+    g.drawRoundedRectangle (rim.reduced (1.6f), 14.5f, 0.7f);
+
+    // Glass set into the rim, with a fine gold inner edge.
+    g.setColour (ink.withAlpha (0.35f));
+    g.fillRoundedRectangle (r.translated (0.0f, 1.0f), 10.0f);
     g.setColour (display);
     g.fillRoundedRectangle (r, 10.0f);
-    {
-        juce::ColourGradient goldBezel (goldSpec, 0.0f, r.getY(),
-                                        brassLo, 0.0f, r.getBottom(), false);
-        goldBezel.addColour (0.35, brassHi);
-        goldBezel.addColour (0.65, brass);
-        g.setGradientFill (goldBezel);
-        g.drawRoundedRectangle (r, 10.0f, 1.8f);
-    }
-    g.setColour (brassHi.withAlpha (0.35f));
+    g.setColour (brassHi.withAlpha (0.45f));
+    g.drawRoundedRectangle (r, 10.0f, 0.9f);
+    g.setColour (brassHi.withAlpha (0.22f));
     g.drawRoundedRectangle (r.reduced (2.5f), 8.5f, 0.7f);
     // Glass gloss: even top-light pooling, fading vertically.
     {
@@ -871,15 +909,17 @@ void GlueMaidAudioProcessorEditor::resized()
     auto r = getLocalBounds().reduced (36, 30);
     r.removeFromBottom (22);                       // engraved footer
 
-    headerBounds = r.removeFromTop (50);
+    // Header panel a bit higher, and room above the display for
+    // the deep top face of its tapered gold rim (14px + air).
+    headerBounds = r.removeFromTop (58);
     presetBox.setBounds (headerBounds.removeFromRight (156)
-                             .withSizeKeepingCentre (156, 28));
+                             .withSizeKeepingCentre (156, 30));
 
-    r.removeFromTop (8);
+    r.removeFromTop (18);
     displayBounds = r.removeFromTop (276);
     statsBounds = displayBounds.withTrimmedTop (displayBounds.getHeight() - 40);
 
-    r.removeFromTop (10);
+    r.removeFromTop (12);
     knobRowBounds = r;
 
     auto toggleCol = r.removeFromRight (128);

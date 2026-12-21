@@ -20,7 +20,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Clean white editor finish with gold gloss.** Cream marble panel,
   metallic gold trim and knob bezels, polished top-light sheen, boxed
   MAID wordmark, cyber-angle toggle box. No decorative overlays, no
-  diagonal cut, and no white dial circles on the white finish.
+  diagonal cut, and no white dial circles on the white finish. The
+  header panel is taller and the main visualization sits in a tapered
+  gold gloss rim, deepest along the top edge and narrowing down the
+  sides to a fine bottom edge.
 
 ## [0.2.0-beta.1] — 2026-12-20
 
