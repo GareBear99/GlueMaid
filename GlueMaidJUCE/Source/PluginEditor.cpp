@@ -95,6 +95,27 @@ namespace
         return f;
     }
 
+    // Measured text width, so readout holsters can be sized to the
+    // widest number they will ever hold (no jitter as values change).
+    float textWidth (const juce::Font& font, const juce::String& text)
+    {
+        juce::GlyphArrangement glyphs;
+        glyphs.addLineOfText (font, text, 0.0f, 0.0f);
+        return glyphs.getBoundingBox (0, -1, true).getWidth();
+    }
+
+    // A recessed black holster box with brass trim, sized by caller
+    // to fit its number with padding on every side.
+    void paintHolster (juce::Graphics& g, juce::Rectangle<float> r)
+    {
+        g.setColour (display);
+        g.fillRoundedRectangle (r, 6.0f);
+        g.setColour (brassLo);
+        g.drawRoundedRectangle (r, 6.0f, 1.2f);
+        g.setColour (brassHi.withAlpha (0.35f));
+        g.drawRoundedRectangle (r.reduced (2.0f), 4.5f, 0.7f);
+    }
+
     // The maid mark, reduced to a clean vector bow inside a ring.
     void paintBowMark (juce::Graphics& g, juce::Rectangle<float> r)
     {
@@ -266,6 +287,22 @@ void GlueMaidLookAndFeel::drawComboBox (juce::Graphics& g, int width, int height
     g.fillPath (p);
 }
 
+void GlueMaidLookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
+{
+    // Knob value holsters get the same rounded brass-trimmed box
+    // as the readout strip; other labels draw normally.
+    if (dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr)
+    {
+        paintHolster (g, label.getLocalBounds().toFloat().reduced (0.5f));
+        g.setColour (label.findColour (juce::Label::textColourId));
+        g.setFont (getLabelFont (label));
+        g.drawText (label.getText(), label.getLocalBounds(),
+                    label.getJustificationType());
+        return;
+    }
+    juce::LookAndFeel_V4::drawLabel (g, label);
+}
+
 juce::Font GlueMaidLookAndFeel::getComboBoxFont (juce::ComboBox&)
 {
     return juce::Font (juce::FontOptions (13.5f));
@@ -359,7 +396,10 @@ void GlueMaidAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::Strin
     s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     s.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f,
                            juce::MathConstants<float>::pi * 2.75f, true);
-    s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 110, 20);
+    // Holster box sized to the widest value this knob can show
+    // ("100 %", "250 Hz", "-24.0 dB") plus padding, never wider.
+    const int boxW = name == "Output" ? 92 : (name == "SC HP" ? 82 : 74);
+    s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, boxW, 24);
     s.setTextValueSuffix (suffix);
     const int decimals = (name == "Output" ? 1 : 0);
     s.textFromValueFunction = [decimals] (double v)
@@ -369,9 +409,9 @@ void GlueMaidAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::Strin
     s.setName (name);
     s.setTooltip (tooltip);
     s.setMouseDragSensitivity (180);
-    s.setColour (juce::Slider::textBoxTextColourId, ink);
-    s.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
-    s.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+    s.setColour (juce::Slider::textBoxTextColourId, cream);
+    s.setColour (juce::Slider::textBoxBackgroundColourId, display);
+    s.setColour (juce::Slider::textBoxOutlineColourId, brassLo);
     s.setColour (juce::Slider::textBoxHighlightColourId, brass.withAlpha (0.35f));
     addAndMakeVisible (s);
 }
@@ -523,28 +563,37 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
                     .toNearestInt(),
                 juce::Justification::centredLeft);
 
+    // GR number in its own holster, sized to the widest reading
+    // ("-12.0 dB") plus padding so it never clips or swims.
+    const auto grFont = juce::Font (juce::FontOptions (18.0f, juce::Font::bold));
+    const float grBoxW = textWidth (grFont, "-12.0 dB") + 26.0f;
+    auto grBox = juce::Rectangle<float> (grBoxW, 28.0f)
+                     .withRightX (r.getRight() - 12.0f)
+                     .withY (r.getY() + 8.0f);
+    paintHolster (g, grBox);
     g.setColour (grDisplayDb > 0.05f ? amber : juce::Colour (0xff8f8878));
-    g.setFont (juce::Font (juce::FontOptions (18.0f, juce::Font::bold)));
+    g.setFont (grFont);
     g.drawText ((grDisplayDb > 0.05f ? "-" : "") + juce::String (grDisplayDb, 1) + " dB",
-                juce::Rectangle<float> (r.getRight() - 118.0f, r.getY() + 5.0f,
-                                        102.0f, 24.0f).toNearestInt(),
-                juce::Justification::centredRight);
+                grBox.toNearestInt(), juce::Justification::centred);
 }
 
 void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
 {
-    struct Stat { const char* label; juce::String value; };
+    // widest = template of the longest value each stat can show;
+    // the holster box is sized to it plus padding, so numbers
+    // neither clip nor swim and the box never jitters.
+    struct Stat { const char* label; juce::String value; const char* widest; };
     auto dbText = [] (float db)
     {
         return db <= -99.0f ? juce::String ("-inf")
                             : juce::String (db, 1) + " dB";
     };
     const Stat stats[] = {
-        { "IN",     dbText (inDb) },
-        { "CREST",  juce::String (crestVal, 2) },
+        { "IN",     dbText (inDb), "-98.9 dB" },
+        { "CREST",  juce::String (crestVal, 2), "99.99" },
         { "GR AVG", (grDisplayDb > 0.005f ? "-" : "")
-                        + juce::String (grDisplayDb, 2) + " dB" },
-        { "OUT",    dbText (outDb) },
+                        + juce::String (grDisplayDb, 2) + " dB", "-24.00 dB" },
+        { "OUT",    dbText (outDb), "-98.9 dB" },
     };
 
     auto r = statsBounds.toFloat();
@@ -567,12 +616,17 @@ void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
         g.setColour (brassHi);
         g.setFont (capsFont (10.0f));
         g.drawText (stats[i].label,
-                    cell.withTrimmedTop (5.0f).withHeight (13.0f).toNearestInt(),
+                    cell.withTrimmedTop (4.0f).withHeight (12.0f).toNearestInt(),
                     juce::Justification::centred);
+        const auto valueFont = juce::Font (juce::FontOptions (15.5f, juce::Font::bold));
+        const float boxW = juce::jmin (cell.getWidth() - 16.0f,
+                                       textWidth (valueFont, stats[i].widest) + 30.0f);
+        auto box = juce::Rectangle<float> (boxW, 25.0f)
+                       .withCentre ({ cell.getCentreX(), r.getY() + 30.5f });
+        paintHolster (g, box);
         g.setColour (cream);
-        g.setFont (juce::Font (juce::FontOptions (15.5f, juce::Font::bold)));
-        g.drawText (stats[i].value,
-                    cell.withTrimmedTop (19.0f).withHeight (20.0f).toNearestInt(),
+        g.setFont (valueFont);
+        g.drawText (stats[i].value, box.toNearestInt(),
                     juce::Justification::centred);
     }
 }
