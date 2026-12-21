@@ -549,9 +549,8 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
                     : ink.withAlpha (highlighted ? 0.40f : 0.22f));
     g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
-    const bool compact = button.getName() == "Smart Glue";
     auto led = juce::Rectangle<float> (6.0f, 6.0f)
-                   .withCentre ({ r.getX() + 13.0f, r.getCentreY() });
+                   .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
     g.setColour (on ? amber : inkSoft);
     g.fillEllipse (led);
     if (on)
@@ -561,9 +560,9 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
     }
 
     g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
-    g.setFont (capsFont ((compact ? 10.0f : 11.0f) * scale));
+    g.setFont (capsFont (11.0f * scale));
     g.drawText (button.getButtonText().toUpperCase(),
-                r.withTrimmedLeft (22.0f).toNearestInt(),
+                r.withTrimmedLeft (26.0f).toNearestInt(),
                 juce::Justification::centredLeft);
 }
 
@@ -1316,8 +1315,7 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
     auto labelRow = inner.removeFromTop (9.0f * uiScale);
     g.setColour (brassHi.withAlpha (0.9f));
     g.setFont (capsFont (7.5f * uiScale));
-    g.drawText (smartGlue.getToggleState() ? "SMART PATTERN" : "PATTERN",
-                labelRow.toNearestInt(),
+    g.drawText ("PATTERN", labelRow.toNearestInt(),
                 juce::Justification::centredLeft);
     if (smartGlue.getToggleState())
     {
@@ -1479,12 +1477,16 @@ void GlueMaidAudioProcessorEditor::resized()
         b->setBounds (toggleCol.removeFromTop (S (25.0f)));
         toggleCol.removeFromTop (S (6.0f));
     }
-    // Pattern analyzer meter under the button panel, widened into
-    // the space the old Smart toggle held now that Smart Glue
-    // lives in the button panel itself.
-    patternBounds = { toggleColX - S (70.0f),
-                      smartGlue.getBottom() + S (16.0f),
-                      S (198.0f), S (30.0f) };
+    // Pattern analyzer meter under the button boxed area: same
+    // column and width as the buttons above it (never widened
+    // left into the OUTPUT readout), and dropped lower with a
+    // clear gap under the box -- box foot is smartGlue bottom
+    // + 10, so +26 leaves 16 design units of air between the
+    // boxed area and the meter. Meter foot stays clear of the
+    // engraved footer at every size (all proportional).
+    patternBounds = { toggleColX,
+                      smartGlue.getBottom() + S (26.0f),
+                      S (128.0f), S (30.0f) };
 
     r.removeFromRight (S (14.0f));
     const int kw = r.getWidth() / 4;

@@ -34,6 +34,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   returns to the white Lite panel. DSP and parameters unchanged.
 
 ### Changed
+- **Pattern meter placement.** The pattern analyzer meter sits
+  lower, under the button boxed area, in the same column and
+  width as the buttons above it with a clear gap under the box —
+  never widened left into the OUTPUT readout. Smart Glue stays
+  in the button panel in place of bypass, at the same button
+  text size as Punch/Soft/Clip.
 - **Zero latency.** The 4x-oversampled clip ceiling (and its reported
   filter latency) is replaced by a compensated first-order ADAA tanh
   ceiling at host rate. GlueMaid now reports 0 samples of latency and
