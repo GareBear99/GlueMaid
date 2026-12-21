@@ -6,6 +6,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Void Gold theme on the third dot.** The dots under the
+  visualizer's left corner are now three, in order: dark (black
+  glass on the white Lite panel, the opening look), warm (heated
+  backdrop with the glow in the back of the glass), and Void Gold
+  — black void panel with gold cracks going by through the
+  backdrop in four depth layers, a slow zap travelling along each
+  crack like frozen lightning, its brightness and the crack
+  travel fed slowly by the sound. Selection ring follows dot
+  order in the original gold; clicking the first or second dot
+  returns to the white Lite panel. DSP and parameters unchanged.
+
 ### Changed
 - **Zero latency.** The 4x-oversampled clip ceiling (and its reported
   filter latency) is replaced by a compensated first-order ADAA tanh

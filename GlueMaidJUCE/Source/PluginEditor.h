@@ -19,6 +19,11 @@ public:
     // on resize so type and trim scale with the panel.
     float scale = 1.0f;
 
+    // Third dot: Void Gold whole-panel theme. When true the
+    // look-and-feel paints ticks/labels/gloss for the black void
+    // panel instead of the cream Lite panel.
+    bool voidGold = false;
+
     void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height,
                            float sliderPosProportional, float rotaryStartAngle,
                            float rotaryEndAngle, juce::Slider&) override;
@@ -57,7 +62,8 @@ private:
     void paintKnobLabels (juce::Graphics&);
     void paintStats (juce::Graphics&);
     void paintBackdropDots (juce::Graphics&);
-    juce::Rectangle<float> backdropDotBounds (bool warm) const;
+    juce::Rectangle<float> backdropDotBounds (int dot) const;
+    bool isVoidGold() const { return selectedDot == 2; }
 
     GlueMaidAudioProcessor& audioProcessor;
     GlueMaidLookAndFeel lookAndFeel;
@@ -75,14 +81,20 @@ private:
     std::deque<float> grHistory;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
 
-    // Exact deep-GR visualizer glow (reference still) plus the two
-    // backdrop dots under the visualizer's left corner. Starts
-    // black/dark; the warm dot switches to the heated backdrop.
-    bool warmBackdrop = false;
-    int hoveredDot = -1;       // 0 dark, 1 warm, -1 none
+    // Exact deep-GR visualizer glow (reference still) plus the
+    // three dots under the visualizer's left corner, in order:
+    // 0 dark (black glass, cream Lite panel), 1 warm (heated
+    // backdrop, cream Lite panel), 2 Void Gold (finished theme:
+    // black void panel, gold cracks going by in depth with the
+    // slow zap). Starts on the first, dark dot.
+    int selectedDot = 0;
+    int hoveredDot = -1;       // 0 dark, 1 warm, 2 void gold, -1 none
     bool displayHovered = false;
     float glowHeat = 0.0f;     // smoothed gain-reduction depth 0..1
     float glowPulse = 0.0f;    // 3.2 s breathing phase
+    bool marbleCacheVoid = false;
+    float voidPhase = 0.0f;    // void-gold crack travel, seconds
+    float voidEnergy = 0.0f;   // slow sound feed for the zap
 
     using Attach = juce::AudioProcessorValueTreeState::SliderAttachment;
     using BAttach = juce::AudioProcessorValueTreeState::ButtonAttachment;

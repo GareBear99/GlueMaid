@@ -36,13 +36,17 @@ namespace
         return gold;
     }
 
-    // Procedural marble: cream base, soft mineral blotches, grey and
-    // brass veins. Deterministic seed so the display never changes.
-    juce::Image makeMarble (int w, int h)
+    // Procedural marble, deterministic seed so the panel never
+    // shifts. Cream Lite: cream base, mineral blotches, grey and
+    // brass veins. Void Gold: near-black void, warm mineral
+    // clouds, no baked veins (the cracks are live depth layers).
+    juce::Image makeMarble (int w, int h, bool voidGold)
     {
         juce::Image img (juce::Image::ARGB, juce::jmax (2, w), juce::jmax (2, h), true);
         juce::Graphics g (img);
-        juce::ColourGradient base (marble, 0.0f, 0.0f, marbleLo,
+        juce::ColourGradient base (voidGold ? juce::Colour (0xff171310) : marble,
+                                   0.0f, 0.0f,
+                                   voidGold ? juce::Colour (0xff050404) : marbleLo,
                                    (float) w * 0.4f, (float) h, false);
         g.setGradientFill (base);
         g.fillAll();
@@ -55,9 +59,13 @@ namespace
             const float cy = rng.nextFloat() * (float) h;
             const float rw = 60.0f + rng.nextFloat() * 260.0f;
             const float rh = rw * (0.25f + rng.nextFloat() * 0.4f);
-            auto c = (rng.nextBool() ? juce::Colour (0xffd8cdb2)
-                                     : juce::Colour (0xfff8f3e4))
-                         .withAlpha (0.06f + rng.nextFloat() * 0.08f);
+            auto c = voidGold
+                ? (rng.nextBool() ? juce::Colour (0xff3a2c1c)
+                                  : juce::Colour (0xff241d16))
+                      .withAlpha (0.10f + rng.nextFloat() * 0.14f)
+                : (rng.nextBool() ? juce::Colour (0xffd8cdb2)
+                                  : juce::Colour (0xfff8f3e4))
+                      .withAlpha (0.06f + rng.nextFloat() * 0.08f);
             juce::ColourGradient cloud (c, cx, cy, c.withAlpha (0.0f),
                                         cx + rw * 0.5f, cy, true);
             g.setGradientFill (cloud);
@@ -87,20 +95,26 @@ namespace
                                                           juce::PathStrokeType::rounded));
             }
         };
-        veins (14, juce::Colour (0xff8d8672), 0.08f, 0.9f);
-        veins (7, juce::Colour (0xff6f6a5c), 0.07f, 0.6f);
-        veins (5, brass, 0.16f, 0.8f);
+        if (! voidGold)
+        {
+            veins (14, juce::Colour (0xff8d8672), 0.08f, 0.9f);
+            veins (7, juce::Colour (0xff6f6a5c), 0.07f, 0.6f);
+            veins (5, brass, 0.16f, 0.8f);
+        }
 
         // Gold finish gloss: polished-stone sheen as even top-light
         // falling vertically, plus a soft warm radial glow centred
         // above the panel. No diagonal band and no hard edge
         // anywhere, so the white finish stays clean and continuous.
         {
-            juce::ColourGradient sheen (juce::Colours::white.withAlpha (0.22f),
+            const auto sheenTop = voidGold ? goldSpec.withAlpha (0.10f)
+                                           : juce::Colours::white.withAlpha (0.22f);
+            juce::ColourGradient sheen (sheenTop,
                                         0.0f, 0.0f,
                                         juce::Colours::white.withAlpha (0.0f),
                                         0.0f, (float) h * 0.55f, false);
-            sheen.addColour (0.45, juce::Colours::white.withAlpha (0.07f));
+            sheen.addColour (0.45, voidGold ? goldSpec.withAlpha (0.04f)
+                                            : juce::Colours::white.withAlpha (0.07f));
             g.setGradientFill (sheen);
             g.fillAll();
 
@@ -119,6 +133,156 @@ namespace
         }
 
         return img;
+    }
+
+    // VOID GOLD (third dot, finished theme Gary approved): the original
+    // four depth layers of gold cracks GOING BY through the black
+    // void at parallax speeds, wrapping around the panel. That
+    // travelling-crack motion is the design and is kept exactly:
+    // same layers, counts, speeds, directions and sway.
+    // The only change is the zap: each crack keeps its original shape,
+    // drawn with mitred frozen joints, and a slow electrical zap
+    // travels ALONG the crack as a thin cream filament
+    // over several seconds, its brightness fed slowly by the sound
+    // energy. No nerves, no stubs, no jitter, no flash, no reach
+    // gating -- the cracks never stop going by.
+    // Gold is the original palette only (brass/brassHi/goldSpec).
+    void paintVoidCracks (juce::Graphics& g, float w, float h,
+                          float phase, float scale, float energy)
+    {
+        struct Layer { float depth, speed, alpha, width; int count; juce::uint32 seed; };
+        const Layer layers[] = {
+            { 0.25f,  3.0f, 0.05f, 0.45f, 10, 1101 },
+            { 0.50f,  7.0f, 0.09f, 0.6f, 8, 2202 },
+            { 0.75f, 13.0f, 0.14f, 0.8f, 6, 3303 },
+            { 1.00f, 20.0f, 0.22f, 1.0f, 4, 4404 },
+        };
+        g.saveState();
+        g.reduceClipRegion (juce::Rectangle<float> (8.0f, 8.0f, w - 16.0f, h - 16.0f)
+                                .toNearestInt());
+        for (const auto& layer : layers)
+        {
+            juce::Random rng ((juce::int64) layer.seed);
+            // Parallax drift: near layers travel faster, down-right
+            // through the void, wrapping around the panel.
+            const float driftX = std::fmod (phase * layer.speed * scale, w);
+            const float driftY = std::fmod (phase * layer.speed * 0.45f * scale, h);
+            for (int i = 0; i < layer.count; ++i)
+            {
+                const float x0 = rng.nextFloat() * w;
+                const float y0 = rng.nextFloat() * h;
+                float dir = 0.5f + rng.nextFloat() * 1.1f;
+                const int steps = 14 + rng.nextInt (22);
+                const float seg = (7.0f + rng.nextFloat() * 13.0f)
+                                  * (0.6f + layer.depth * 0.7f) * scale;
+                const float breathe = 0.75f + 0.25f * std::sin (
+                    phase * (0.5f + layer.depth) + (float) i * 1.7f);
+                // Build once in crack-local space, then tile it at
+                // wrapped offsets so travel never pops at an edge.
+                juce::Path crack;
+                std::vector<juce::Point<float>> pts;
+                float px = 0.0f, py = 0.0f;
+                crack.startNewSubPath (px, py);
+                pts.push_back ({ px, py });
+                float d = dir;
+                juce::Random walk ((juce::int64) layer.seed * 31 + i);
+                for (int step = 0; step < steps; ++step)
+                {
+                    // Original crack course, unchanged.
+                    d += (walk.nextFloat() - 0.5f) * 0.85f;
+                    px += std::cos (d) * seg;
+                    py += std::sin (d) * seg;
+                    crack.lineTo (px, py);
+                    pts.push_back ({ px, py });
+                    if (walk.nextFloat() < 0.16f) // branch crack
+                    {
+                        float bx = px, by = py, bd = d + (walk.nextBool() ? 0.8f : -0.8f);
+                        crack.startNewSubPath (bx, by);
+                        for (int b = 0; b < 5; ++b)
+                        {
+                            bd += (walk.nextFloat() - 0.5f) * 0.5f;
+                            bx += std::cos (bd) * seg * 0.55f;
+                            by += std::sin (bd) * seg * 0.55f;
+                            crack.lineTo (bx, by);
+                        }
+                        crack.startNewSubPath (px, py);
+                    }
+                }
+                const float sway = std::sin (phase * 0.35f + (float) i * 2.3f)
+                                   * 6.0f * layer.depth * scale;
+                // Slow zap: one bright pulse travelling the length
+                // of this crack over ~6-8 seconds (near layers a
+                // little quicker), each crack offset so they never
+                // zap in unison. Sound energy only feeds its
+                // brightness, slowly -- it never jumps or flashes.
+                const float zapPeriod = 9.0f - layer.depth * 3.0f;
+                float zapPos = std::fmod (phase / zapPeriod
+                                          + (float) i * 0.37f
+                                          + (float) layer.seed * 0.001f, 1.0f);
+                if (zapPos < 0.0f) zapPos += 1.0f;
+                const float zapFeed = (0.30f + 0.70f * energy)
+                                      * (0.35f + 0.65f * layer.depth);
+                for (int tx = -1; tx <= 1; ++tx)
+                    for (int ty = -1; ty <= 1; ++ty)
+                    {
+                        const float ox = std::fmod (x0 + driftX + sway, w)
+                                         + (float) tx * w - w * 0.5f;
+                        const float oy = std::fmod (y0 + driftY, h)
+                                         + (float) ty * h - h * 0.5f;
+                        auto placed = crack;
+                        placed.applyTransform (juce::AffineTransform::translation (ox, oy));
+                        if (! placed.getBounds().intersects (
+                                juce::Rectangle<float> (0.0f, 0.0f, w, h)))
+                            continue;
+                        // Depth shadow, glow, then the gold core.
+                        g.setColour (juce::Colours::black.withAlpha (0.35f * layer.depth));
+                        g.strokePath (placed, juce::PathStrokeType (
+                            layer.width * scale * 1.6f, juce::PathStrokeType::curved,
+                            juce::PathStrokeType::rounded),
+                            juce::AffineTransform::translation (2.5f * layer.depth * scale,
+                                                                3.5f * layer.depth * scale));
+                        g.setColour (brass.withAlpha (layer.alpha * 0.18f * breathe));
+                        g.strokePath (placed, juce::PathStrokeType (
+                            layer.width * scale * 1.8f, juce::PathStrokeType::curved,
+                            juce::PathStrokeType::rounded));
+                        g.setColour ((layer.depth > 0.7f ? goldSpec : brassHi)
+                                         .withAlpha (layer.alpha * breathe
+                                                     * (0.9f + 0.35f * energy)));
+                        // Mitred joints: frozen, not melted.
+                        g.strokePath (placed, juce::PathStrokeType (
+                            layer.width * scale, juce::PathStrokeType::mitered,
+                            juce::PathStrokeType::butt));
+                        // The slow zap itself: a soft gold halo and
+                        // a thin cream filament, brightest where the
+                        // travelling pulse currently sits on the crack.
+                        if (pts.size() > 1)
+                        {
+                            for (size_t j = 0; j + 1 < pts.size(); ++j)
+                            {
+                                const float t = ((float) j + 0.5f)
+                                                / (float) (pts.size() - 1);
+                                float dist = std::abs (t - zapPos);
+                                dist = std::min (dist, 1.0f - dist);
+                                const float zap = std::exp (
+                                    -(dist * dist) / (0.09f * 0.09f)) * zapFeed;
+                                if (zap < 0.02f)
+                                    continue;
+                                const auto a = pts[j] + juce::Point<float> (ox, oy);
+                                const auto b = pts[j + 1] + juce::Point<float> (ox, oy);
+                                g.setColour (brassHi.withAlpha (
+                                    juce::jmin (0.65f, zap * 0.60f)));
+                                g.drawLine ({ a, b }, layer.width * scale * 3.2f);
+                                g.setColour (cream.withAlpha (
+                                    juce::jmin (0.92f, zap * 0.95f)));
+                                g.drawLine ({ a, b },
+                                            juce::jmax (0.4f * scale,
+                                                        layer.width * scale * 0.6f));
+                            }
+                        }
+                    }
+            }
+        }
+        g.restoreState();
     }
 
     void paintScrew (juce::Graphics& g, juce::Point<float> c, float angle)
@@ -174,7 +338,7 @@ namespace
 
     // A recessed black holster box with brass trim, sized by caller
     // to fit its number with padding on every side.
-    void paintHolster (juce::Graphics& g, juce::Rectangle<float> r)
+    void paintHolster (juce::Graphics& g, juce::Rectangle<float> r, bool voidGold = false)
     {
         // Soft recess: shadow lip above, faint brass edge, no hard outline.
         g.setColour (juce::Colours::black.withAlpha (0.35f));
@@ -185,7 +349,8 @@ namespace
         g.fillRoundedRectangle (r, 5.0f);
         // Glass top-light: bright hairline where light catches the
         // upper inner edge of the recess.
-        g.setColour (juce::Colours::white.withAlpha (0.16f));
+        g.setColour (voidGold ? brass.withAlpha (0.18f)
+                              : juce::Colours::white.withAlpha (0.16f));
         g.drawHorizontalLine ((int) (r.getY() + 1.0f), r.getX() + 5.0f, r.getRight() - 5.0f);
         g.setColour (brass.withAlpha (0.65f));
         g.drawRoundedRectangle (r, 5.0f, 1.0f);
@@ -196,13 +361,13 @@ namespace
     // Toggle box: the boxed plaque, repurposed. Brass-framed dark
     // box with cyber-chamfered corners holding the toggle stack.
     // No figure emblem; the header is wordmark only.
-    void paintToggleBox (juce::Graphics& g, juce::Rectangle<float> r)
+    void paintToggleBox (juce::Graphics& g, juce::Rectangle<float> r, bool voidGold = false)
     {
         g.setColour (ink.withAlpha (0.22f));
         g.fillPath (chamferPath (r.translated (0.0f, 2.0f), 12.0f));
         // Vertical gradient like the balanced rim: a diagonal from
         // goldSpec made the whole left edge read too bright.
-        juce::ColourGradient frame (brassHi, r.getX(), r.getY(),
+        juce::ColourGradient frame (voidGold ? brass : brassHi, r.getX(), r.getY(),
                                     brassLo, r.getX(), r.getBottom(), false);
         frame.addColour (0.35, brass);
         frame.addColour (0.70, brass);
@@ -256,7 +421,8 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
         const bool major = (i == 0 || i == 5 || i == 10);
         const float r1 = radius - (major ? 8.0f : 5.5f);
         const auto dir = juce::Point<float> (std::sin (a), -std::cos (a));
-        g.setColour (ink.withAlpha (active ? (major ? 0.50f : 0.30f) : 0.18f));
+        g.setColour ((voidGold ? cream : ink).withAlpha (
+            active ? (major ? (voidGold ? 0.55f : 0.50f) : (voidGold ? 0.32f : 0.30f)) : 0.18f));
         g.drawLine ({ centre + dir * r1, centre + dir * radius },
                     major ? 1.4f : 0.9f);
     }
@@ -268,7 +434,7 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
                          rotaryStartAngle, rotaryEndAngle, true);
     value.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f,
                          rotaryStartAngle, angle, true);
-    g.setColour (ink.withAlpha (0.12f));
+    g.setColour (voidGold ? cream.withAlpha (0.14f) : ink.withAlpha (0.12f));
     g.strokePath (track, juce::PathStrokeType (2.6f, juce::PathStrokeType::curved,
                                                juce::PathStrokeType::rounded));
     g.setColour (brass.withAlpha (active ? 1.0f : 0.35f));
@@ -282,9 +448,9 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
     // upper-left, deep shadow lower-right, faint bounce at the rim.
     // Vertical gradient: a diagonal from goldSpec made the upper-left
     // of every bezel read too bright against the balanced gold.
-    juce::ColourGradient brassGrad (brassHi, bezel.getX(), bezel.getY(),
+    juce::ColourGradient brassGrad (voidGold ? brass : brassHi, bezel.getX(), bezel.getY(),
                                     brassLo, bezel.getX(), bezel.getBottom(), false);
-    brassGrad.addColour (0.28, brassHi);
+    brassGrad.addColour (0.28, voidGold ? brass : brassHi);
     brassGrad.addColour (0.55, brass);
     brassGrad.addColour (0.85, brassLo);
     brassGrad.addColour (1.0, juce::Colour (0xff9a7a45));
@@ -369,7 +535,8 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
     g.fillPath (chamferPath (r, 7.0f));
     // Gloss: light pooling on the upper half of the button face.
     {
-        juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.13f),
+        juce::ColourGradient gloss (voidGold ? brass.withAlpha (0.08f)
+                                                     : juce::Colours::white.withAlpha (0.13f),
                                     r.getX(), r.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     r.getX(), r.getCentreY(), false);
@@ -423,7 +590,8 @@ void GlueMaidLookAndFeel::drawComboBox (juce::Graphics& g, int width, int height
     g.setGradientFill (grad);
     g.fillPath (chamferPath (r, 7.0f));
     {
-        juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.13f),
+        juce::ColourGradient gloss (voidGold ? brass.withAlpha (0.08f)
+                                                     : juce::Colours::white.withAlpha (0.13f),
                                     r.getX(), r.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     r.getX(), r.getCentreY(), false);
@@ -451,7 +619,7 @@ void GlueMaidLookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
     // as the readout strip; other labels draw normally.
     if (dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr)
     {
-        paintHolster (g, label.getLocalBounds().toFloat().reduced (0.5f));
+        paintHolster (g, label.getLocalBounds().toFloat().reduced (0.5f), voidGold);
         g.setColour (label.findColour (juce::Label::textColourId));
         g.setFont (getLabelFont (label));
         g.drawText (label.getText(), label.getLocalBounds(),
@@ -588,9 +756,16 @@ void GlueMaidAudioProcessorEditor::setupToggle (juce::ToggleButton& b,
 //==============================================================================
 void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    if (marbleCache.getWidth() != getWidth() || marbleCache.getHeight() != getHeight())
-        marbleCache = makeMarble (getWidth(), getHeight());
+    if (marbleCache.getWidth() != getWidth() || marbleCache.getHeight() != getHeight()
+        || marbleCacheVoid != isVoidGold())
+    {
+        marbleCache = makeMarble (getWidth(), getHeight(), isVoidGold());
+        marbleCacheVoid = isVoidGold();
+    }
     g.drawImageAt (marbleCache, 0, 0);
+    if (isVoidGold())
+        paintVoidCracks (g, (float) getWidth(), (float) getHeight(),
+                         voidPhase, uiScale, voidEnergy);
 
     // Brass trim frame, double rule, corner screws.
     // One soft bevelled edge, CARVE style, not a drawn triple outline.
@@ -599,7 +774,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     g.drawRoundedRectangle (frame.translated (0.0f, 1.0f), 12.0f, 1.6f);
     // Metallic gold trim: vertical multi-stop gradient rule.
     {
-        juce::ColourGradient goldRule (goldSpec, 0.0f, frame.getY(),
+        juce::ColourGradient goldRule (isVoidGold() ? brassHi : goldSpec, 0.0f, frame.getY(),
                                        brassLo, 0.0f, frame.getBottom(), false);
         goldRule.addColour (0.30, brassHi);
         goldRule.addColour (0.55, brass);
@@ -621,11 +796,12 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // hairline group grooves, integrated into the marble.
     {
         auto field = knobRowBounds.toFloat().expanded (10.0f, 4.0f);
-        g.setColour (juce::Colours::white.withAlpha (0.06f));
+        g.setColour (isVoidGold() ? juce::Colours::black.withAlpha (0.12f)
+                                  : juce::Colours::white.withAlpha (0.06f));
         g.fillRoundedRectangle (field, 12.0f);
-        g.setColour (ink.withAlpha (0.06f));
+        g.setColour (isVoidGold() ? brass.withAlpha (0.10f) : ink.withAlpha (0.06f));
         g.drawRoundedRectangle (field, 12.0f, 0.8f);
-        g.setColour (ink.withAlpha (0.12f));
+        g.setColour (isVoidGold() ? brass.withAlpha (0.22f) : ink.withAlpha (0.12f));
         // Separation line centred in the clear gap between the
         // OUTPUT dial's tick ring and the toggle box, so it can
         // never overlap the ticks at any size.
@@ -638,7 +814,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     {
         auto box = punch.getBounds().getUnion (bypass.getBounds())
                        .toFloat().expanded (10.0f, 10.0f);
-        paintToggleBox (g, box);
+        paintToggleBox (g, box, isVoidGold());
     }
 
     paintHeader (g);
@@ -648,7 +824,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     paintKnobLabels (g);
 
     // Engraved footer, CARVE style.
-    g.setColour (inkSoft);
+    g.setColour (isVoidGold() ? brassHi.withAlpha (0.85f) : inkSoft);
     g.setFont (capsFont (9.5f * uiScale));
     g.drawText ("TIZWILDIN  |  GLUEMAID  v0.2",
                 getLocalBounds().removeFromBottom ((int) (22.0f * uiScale)),
@@ -683,7 +859,7 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.fillPath (chamferPath (box.translated (0.0f, 2.0f), 12.0f));
     // Vertical gradient, same balanced treatment as the toggle box:
     // a diagonal from goldSpec made the left edge too bright.
-    juce::ColourGradient frame (brassHi, box.getX(), box.getY(),
+    juce::ColourGradient frame (isVoidGold() ? brass : brassHi, box.getX(), box.getY(),
                                 brassLo, box.getX(), box.getBottom(), false);
     frame.addColour (0.35, brassHi);
     frame.addColour (0.70, brass);
@@ -726,6 +902,8 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     // Exact deep-GR glow (reference still): gold backlight halo
     // spilling just past the rim, breathing on the 3.2 s pulse,
     // shining on hover, stronger as gain reduction deepens.
+    // Cream Lite dots only; Void Gold has its own backdrop.
+    if (! isVoidGold())
     {
         const float pulse = 0.52f + 0.36f * (0.5f + 0.5f * std::sin (glowPulse));
         const float strength = pulse * (0.55f + 0.75f * glowHeat
@@ -753,12 +931,24 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     g.setColour (ink.withAlpha (0.14f));
     g.fillRoundedRectangle (rim.translated (0.0f, 2.0f), 13.0f);
     {
-        g.setGradientFill (originalGold (rim.getY(), rim.getBottom()));
+        if (isVoidGold())
+        {
+            juce::ColourGradient goldRim (brass, 0.0f, rim.getY(),
+                                          brassLo, 0.0f, rim.getBottom(), false);
+            goldRim.addColour (0.08, brass);
+            goldRim.addColour (0.45, brass);
+            goldRim.addColour (0.85, brassLo);
+            goldRim.addColour (1.0, juce::Colour (0xff9a7a45));
+            g.setGradientFill (goldRim);
+        }
+        else
+            g.setGradientFill (originalGold (rim.getY(), rim.getBottom()));
         g.fillRoundedRectangle (rim, 13.0f);
     }
     // Faint gloss on the top face only, gone before the glass.
     {
-        juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.12f),
+        juce::ColourGradient gloss (isVoidGold() ? brass.withAlpha (0.07f)
+                                                 : juce::Colours::white.withAlpha (0.12f),
                                     0.0f, rim.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     0.0f, r.getY(), false);
@@ -784,7 +974,7 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     // dark glass tinted warm brown, strongest at the top, tan
     // fill/trace untouched (drawn after this), gold lit rim
     // around the glass. Dark dot: glass stays properly black.
-    if (warmBackdrop)
+    if (selectedDot == 1)
     {
         g.saveState();
         juce::Path glassClip; glassClip.addRoundedRectangle (r, 10.0f);
@@ -821,7 +1011,8 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     g.drawRoundedRectangle (r.reduced (2.5f), 8.5f, 0.7f);
     // Glass gloss: even top-light pooling, fading vertically.
     {
-        juce::ColourGradient glass (juce::Colours::white.withAlpha (0.10f),
+        juce::ColourGradient glass (isVoidGold() ? brass.withAlpha (0.05f)
+                                                 : juce::Colours::white.withAlpha (0.10f),
                                     0.0f, r.getY(),
                                     juce::Colours::white.withAlpha (0.0f),
                                     0.0f, r.getY() + r.getHeight() * 0.38f, false);
@@ -899,7 +1090,7 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     auto grBox = juce::Rectangle<float> (grBoxW, 24.0f * uiScale)
                      .withRightX (r.getRight() - 10.0f)
                      .withY (r.getY() + 7.0f);
-    paintHolster (g, grBox);
+    paintHolster (g, grBox, isVoidGold());
     g.setColour (grDisplayDb > 0.05f ? amber : juce::Colour (0xff8f8878));
     g.setFont (grFont);
     g.drawText ((grDisplayDb > 0.05f ? "-" : "") + juce::String (grDisplayDb, 1) + " dB",
@@ -907,37 +1098,57 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
 
 }
 
-juce::Rectangle<float> GlueMaidAudioProcessorEditor::backdropDotBounds (bool warm) const
+juce::Rectangle<float> GlueMaidAudioProcessorEditor::backdropDotBounds (int dot) const
 {
-    // Under the visualizer's left corner, in the existing gap:
-    // dark circle first, warm circle second. Nothing else moves.
+    // Under the visualizer's left corner, in the existing gap, in
+    // order: dark circle first, warm circle second, Void Gold
+    // third. Nothing else moves.
     const float d = 11.0f * uiScale;
-    const float cx = (float) displayBounds.getX() + (warm ? 28.0f : 8.0f) * uiScale;
+    const float cx = (float) displayBounds.getX()
+                     + (8.0f + 20.0f * (float) dot) * uiScale;
     const float cy = (float) displayBounds.getBottom() + 18.0f * uiScale;
     return { cx - d * 0.5f, cy - d * 0.5f, d, d };
 }
 
 void GlueMaidAudioProcessorEditor::paintBackdropDots (juce::Graphics& g)
 {
-    for (int i = 0; i < 2; ++i)
+    for (int i = 0; i < 3; ++i)
     {
-        const bool warm = i == 1;
-        const bool selected = warm == warmBackdrop;
-        auto dot = backdropDotBounds (warm);
-        // Selection follows dot order exactly: first (dark) dot
-        // ringed in gold on the black theme, second (warm) dot
-        // ringed in gold on the warm theme. Gold, never orange.
+        const bool selected = i == selectedDot;
+        auto dot = backdropDotBounds (i);
+        // Selection follows dot order exactly: the selected dot,
+        // whichever of the three it is, is ringed in the original
+        // gold. Gold, never orange.
         if (selected)
         {
             auto ring = dot.expanded (3.0f * uiScale);
             g.setGradientFill (originalGold (ring.getY(), ring.getBottom()));
             g.drawEllipse (ring, 2.0f * uiScale);
         }
-        if (warm)
+        if (i == 1)
             g.setGradientFill (originalGold (dot.getY(), dot.getBottom()));
         else
             g.setColour (juce::Colour (0xff0d0b09));
         g.fillEllipse (dot);
+        if (i == 2)
+        {
+            // Void Gold dot: a gold crack frozen across the black.
+            g.saveState();
+            juce::Path clip; clip.addEllipse (dot);
+            g.reduceClipRegion (clip);
+            g.setColour (brassHi.withAlpha (0.95f));
+            const auto c = dot.getCentre();
+            const float u = uiScale;
+            juce::Path crack;
+            crack.startNewSubPath (c.x - 4.5f * u, c.y + 3.5f * u);
+            crack.lineTo (c.x - 1.0f * u, c.y + 0.5f * u);
+            crack.lineTo (c.x + 1.5f * u, c.y + 2.0f * u);
+            crack.lineTo (c.x + 4.5f * u, c.y - 3.5f * u);
+            g.strokePath (crack, juce::PathStrokeType (1.1f * u,
+                                                       juce::PathStrokeType::mitered,
+                                                       juce::PathStrokeType::butt));
+            g.restoreState();
+        }
         g.setColour (selected ? brassLo
                               : brassLo.withAlpha (hoveredDot == i ? 1.0f : 0.55f));
         g.drawEllipse (dot, 1.0f * uiScale);
@@ -946,11 +1157,12 @@ void GlueMaidAudioProcessorEditor::paintBackdropDots (juce::Graphics& g)
 
 void GlueMaidAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 {
-    for (int i = 0; i < 2; ++i)
-        if (backdropDotBounds (i == 1).expanded (4.0f * uiScale).contains (e.position))
+    for (int i = 0; i < 3; ++i)
+        if (backdropDotBounds (i).expanded (4.0f * uiScale).contains (e.position))
         {
-            warmBackdrop = i == 1;
-            repaint (displayBounds.expanded (22));
+            selectedDot = i;
+            lookAndFeel.voidGold = isVoidGold();
+            repaint();
             return;
         }
 }
@@ -959,8 +1171,8 @@ void GlueMaidAudioProcessorEditor::mouseMove (const juce::MouseEvent& e)
 {
     const bool overDisplay = displayBounds.toFloat().contains (e.position);
     int dot = -1;
-    for (int i = 0; i < 2; ++i)
-        if (backdropDotBounds (i == 1).expanded (4.0f * uiScale).contains (e.position))
+    for (int i = 0; i < 3; ++i)
+        if (backdropDotBounds (i).expanded (4.0f * uiScale).contains (e.position))
             dot = i;
     if (overDisplay != displayHovered || dot != hoveredDot)
     {
@@ -1026,7 +1238,7 @@ void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
         auto box = juce::Rectangle<float> (boxW, 21.0f * uiScale)
                        .withCentre ({ cell.getCentreX(),
                                       r.getY() + 25.0f * uiScale });
-        paintHolster (g, box);
+        paintHolster (g, box, isVoidGold());
         g.setColour (cream);
         g.setFont (valueFont);
         g.drawText (stats[i].value, box.toNearestInt(),
@@ -1042,10 +1254,11 @@ void GlueMaidAudioProcessorEditor::paintKnobLabels (juce::Graphics& g)
         auto label = juce::Rectangle<int> (r.getX(), r.getY() - (int) (21.0f * uiScale),
                                            r.getWidth(), (int) (15.0f * uiScale));
         g.setFont (capsFont (11.0f * uiScale));
-        g.setColour (juce::Colours::white.withAlpha (0.35f));
+        g.setColour (isVoidGold() ? juce::Colours::black.withAlpha (0.65f)
+                                  : juce::Colours::white.withAlpha (0.35f));
         g.drawText (s->getName().toUpperCase(), label.translated (0, 1),
                     juce::Justification::centred);
-        g.setColour (ink.withAlpha (0.85f));
+        g.setColour (isVoidGold() ? cream.withAlpha (0.92f) : ink.withAlpha (0.85f));
         g.drawText (s->getName().toUpperCase(), label,
                     juce::Justification::centred);
     }
@@ -1149,6 +1362,25 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     if (glowPulse > juce::MathConstants<float>::twoPi)
         glowPulse -= juce::MathConstants<float>::twoPi;
 
-    repaint (displayBounds.expanded (22));
-    repaint (statsBounds);
+    // Void Gold slow sound feed: energy follows level + GR depth
+    // with a ~1-3 second time constant, so the zap brightness and
+    // the crack travel ease with the music instead of jumping on
+    // hits. Cracks always go by: travel eases 0.75x..1.25x.
+    {
+        const float level = juce::jlimit (0.0f, 1.0f, (inDb + 42.0f) / 36.0f);
+        const float grDepth = juce::jlimit (0.0f, 1.0f, grPeak / 8.0f);
+        const float target = juce::jlimit (0.0f, 1.0f,
+                                           level * 0.75f + grDepth * 0.45f);
+        voidEnergy += (target > voidEnergy ? 0.04f : 0.015f)
+                      * (target - voidEnergy);
+    }
+    voidPhase += 0.05f * (0.75f + 0.5f * voidEnergy);
+
+    if (isVoidGold())
+        repaint();
+    else
+    {
+        repaint (displayBounds.expanded (22));
+        repaint (statsBounds);
+    }
 }

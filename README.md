@@ -43,20 +43,25 @@ program's crest factor and sets attack and release from the material
 itself, so a mix bus, drum bus or instrument bus sits together tighter,
 smoother and more cohesive without a page of compressor controls.
 
-**GlueMaid Lite is free and standalone.** The current Lite theme — clean
-white marble, balanced gold gloss trim, boxed MAID wordmark — is the only
-theme that exists. The full version goes through the one Maid suite pickup
+**GlueMaid Lite is free and standalone.** It opens on the clean white
+marble Lite theme — balanced gold gloss trim, boxed MAID wordmark — with
+three dots under the visualizer's left corner: dark, warm, and Void Gold.
+The full version goes through the one Maid suite pickup
 place, alongside the rest of the Maid Audio plugins.
 
 <div align="center">
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The visualizer has two backdrop colours, switched by the two dots under its left corner: it starts black (first, dark dot), and the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass.*
+*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts black (first, dark dot), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass, and the third dot is Void Gold.*
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
 *Warm backdrop selected — second dot ringed in the original gold.*
+
+![GlueMaid Void Gold theme](assets/editor-void-gold.png)
+
+*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks going by through the backdrop in depth, a slow zap travelling along each crack like frozen lightning, fed slowly by the sound. Clicking the first or second dot returns to the white Lite panel.*
 
 ### ⬇️ Download Now — Lite Free
 
@@ -236,7 +241,7 @@ host verification in Live/Reaper/Logic, 192 kHz and 30-minute session
 stability, signing/notarization, and green CI for the macOS and Windows
 builds — are tracked in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
-- **Lite** — free, standalone, current white theme. The only theme.
+- **Lite** — free, standalone. Opens on the white Lite theme; dark, warm and Void Gold on the three dots.
 - **Full** — through the Maid suite pickup place; pricing to be decided.
 
 ## 🐛 Known Issues
