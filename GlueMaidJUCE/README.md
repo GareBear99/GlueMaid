@@ -10,7 +10,11 @@ Controls:
 - Output (−24…+24 dB): output trim
 - Clip: zero-latency first-order ADAA tanh ceiling at 0 dBFS (unity
   small-signal gain; the plugin reports and measures 0 samples of latency)
-- Bypass: true bypass (host bypass parameter)
+- Smart Glue: pattern-adaptive glue (crest/density pattern steers
+  threshold, ratio, knee, timing and makeup within bounded limits),
+  with the pattern analyzer meter under the button panel showing the
+  classification. There is no bypass button; bypass is the host's
+  own command (standard host bypass parameter, warm and bit-identical).
 
 Seven factory presets (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage) are exposed as host

@@ -48,6 +48,9 @@ public:
         static constexpr const char* mix    = "mix";
         static constexpr const char* output = "output";
         static constexpr const char* clip   = "clip";
+        static constexpr const char* smartGlue = "smartGlue";
+        // Host-command bypass only: no editor button. The DAW's own
+        // bypass command drives this standard parameter.
         static constexpr const char* bypass = "bypass";
     };
 
@@ -72,7 +75,7 @@ public:
     struct Preset
     {
         const char* name;
-        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip;
+        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue;
     };
     static const std::vector<Preset>& getPresets();
 
@@ -102,6 +105,7 @@ private:
     std::atomic<float>* mixParam = nullptr;
     std::atomic<float>* outputParam = nullptr;
     std::atomic<float>* clipParam = nullptr;
+    std::atomic<float>* smartGlueParam = nullptr;
     std::atomic<float>* bypassParam = nullptr;
 
     // Sidechain HP (detector only), one per channel (mono uses [0]).
@@ -146,6 +150,7 @@ private:
     float atkMs = 10.0f;
     float relMs = 120.0f;
     float grAvgDb = 0.0f;          // slow average GR, drives auto makeup
+    float smartAmt = 1.0f;         // smoothed Smart Glue amount 0..1
     bool targetsInitialised = false;
 
     // Time-based crest analysis (exponential windows, block-size invariant).

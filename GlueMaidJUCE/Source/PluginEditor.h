@@ -71,13 +71,13 @@ private:
     GlueMaidLookAndFeel lookAndFeel;
 
     juce::Slider glue, scHp, mix, output;
-    juce::ToggleButton punch, soft, clip, bypass;
-    // Smart analyzer toggle, beside the pattern meter under the
-    // button panel. Editor-side analysis only: it reads the real
-    // meter stream (level, crest, gain reduction) and classifies
-    // the pattern the glue is reacting to. It does not change
-    // the DSP or any parameter.
-    juce::ToggleButton smart;
+    // Smart Glue sits where the bypass button used to be: bypass
+    // is a host command only, never a button on the panel. Smart
+    // Glue is a real saved parameter -- the pattern analyzer
+    // acting on the DSP (steady/dense patterns glued firmer,
+    // punchy/sparse patterns left alive) and classifying the
+    // pattern on the meter under the button panel.
+    juce::ToggleButton punch, soft, clip, smartGlue;
     juce::ComboBox presetBox;
     juce::TooltipWindow tooltipWindow { this, 600 };
 
@@ -114,7 +114,7 @@ private:
     using BAttach = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     std::unique_ptr<Attach> aGlue, aSc, aMix, aOut;
-    std::unique_ptr<BAttach> aPunch, aSoft, aClip, aBypass;
+    std::unique_ptr<BAttach> aPunch, aSoft, aClip, aSmartGlue;
 
     void setupKnob (juce::Slider& s, const juce::String& name,
                     const juce::String& suffix, const juce::String& tooltip);

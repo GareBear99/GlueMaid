@@ -7,14 +7,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
-- **Pattern analyzer meter with Smart toggle.** Under the button
-  panel, a meter shows the real gain-reduction pattern of the
-  last ~9 seconds; the Smart toggle beside it classifies that
-  pattern (steady, punchy, dense, sparse, silent) from crest
-  factor, transient density and gain-reduction rhythm regularity,
-  with a regularity bar. Analysis only — DSP and parameters
-  unchanged. The first dot is now matte white with a soft 3D
-  dome, warm like the gold button colour.
+- **Smart Glue replaces the bypass button.** Bypass is a host
+  command only — no button wasting panel space. In its place,
+  Smart Glue is a real saved parameter (on by default, in the
+  factory presets): the pattern analyzer under the button panel
+  shows the real gain-reduction pattern of the last ~9 seconds
+  and classifies it (steady, punchy, dense, sparse, silent) from
+  crest factor, transient density and gain-reduction rhythm
+  regularity, and Smart Glue adapts the DSP to that same pattern
+  within bounded limits — steady, dense material gets a lower
+  threshold, firmer ratio, narrower knee, faster timing and up
+  to +1.6 dB more makeup; punchy, sparse material gets the
+  opposite so transients stay alive. The amount ramps over
+  ~120 ms so toggling never steps the sound. The first dot is
+  now matte white with a soft 3D dome, warm like the gold button
+  colour.
 - **Void Gold theme on the third dot.** The dots under the
   visualizer's left corner are now three, in order: matte white (black
   glass on the white Lite panel, the opening look), warm (heated

@@ -512,7 +512,6 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
 {
     auto housing = button.getLocalBounds().toFloat().reduced (0.5f);
     const bool on = button.getToggleState();
-    const bool danger = button.getName() == "Bypass";
 
     // Boxed housing: dark plate with cyber-clipped corners and a
     // brass edge, the button face recessed inside it. Same angle
@@ -546,26 +545,25 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
         g.fillRect (r.withHeight (r.getHeight() * 0.52f));
         g.restoreState();
     }
-    g.setColour (on ? (danger ? crimson.withAlpha (0.75f) : brass.withAlpha (0.65f))
+    g.setColour (on ? brass.withAlpha (0.65f)
                     : ink.withAlpha (highlighted ? 0.40f : 0.22f));
     g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
-    const bool compact = button.getName() == "Smart";
+    const bool compact = button.getName() == "Smart Glue";
     auto led = juce::Rectangle<float> (6.0f, 6.0f)
-                   .withCentre ({ r.getX() + (compact ? 11.0f : 15.0f),
-                                  r.getCentreY() });
-    g.setColour (on ? (danger ? crimson : amber) : inkSoft);
+                   .withCentre ({ r.getX() + 13.0f, r.getCentreY() });
+    g.setColour (on ? amber : inkSoft);
     g.fillEllipse (led);
     if (on)
     {
-        g.setColour ((danger ? crimson : amber).withAlpha (0.28f));
+        g.setColour (amber.withAlpha (0.28f));
         g.fillEllipse (led.expanded (3.0f));
     }
 
     g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
-    g.setFont (capsFont ((compact ? 9.5f : 11.0f) * scale));
+    g.setFont (capsFont ((compact ? 10.0f : 11.0f) * scale));
     g.drawText (button.getButtonText().toUpperCase(),
-                r.withTrimmedLeft (compact ? 19.0f : 26.0f).toNearestInt(),
+                r.withTrimmedLeft (22.0f).toNearestInt(),
                 juce::Justification::centredLeft);
 }
 
@@ -671,15 +669,16 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
                  "Wider knee, lower ratio, slower timing: gentler, vintage-leaning glue.");
     setupToggle (clip,   "Clip",
                  "Zero-latency ADAA tanh ceiling at 0 dBFS. Unity gain on quiet material.");
-    setupToggle (bypass, "Bypass",
-                 "True bypass. Audio passes untouched.");
-    bypass.onClick = [this] { repaint(); };
-    setupToggle (smart, "Smart",
-                 "Smart analyzer: classifies the pattern the glue is reacting to "
-                 "(crest, transient density, gain-reduction regularity). "
-                 "Analysis only; the sound does not change.");
-    smart.setToggleState (true, juce::dontSendNotification);
-    smart.onClick = [this] { repaint (patternBounds.expanded (4)); };
+    // Smart Glue replaces the old bypass button. Bypass itself is
+    // a host command only (the DAW's own bypass), never a button
+    // taking panel space from the sound.
+    setupToggle (smartGlue, "Smart Glue",
+                 "Smart Glue: reads the pattern the glue is reacting to "
+                 "(crest, density, gain-reduction rhythm) and adapts the "
+                 "glue to it -- steady, dense material glued firmer, "
+                 "punchy, sparse material left alive. The pattern meter "
+                 "below shows the classification.");
+    smartGlue.onClick = [this] { repaint (patternBounds.expanded (4)); };
 
     presetBox.setTooltip ("Factory presets");
     for (int i = 0; i < audioProcessor.getNumPrograms(); ++i)
@@ -705,7 +704,7 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     aPunch  = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::punch, punch);
     aSoft   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::soft, soft);
     aClip   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::clip, clip);
-    aBypass = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::bypass, bypass);
+    aSmartGlue = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::smartGlue, smartGlue);
 
     // SliderAttachment installs its own ink formatter; restore ours.
     for (auto* s : { &glue, &scHp, &mix })
@@ -817,13 +816,13 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         const float boxEdge = (float) punch.getX() - 10.0f * uiScale;
         const float gx = (tickEdge + boxEdge) * 0.5f;
         // Stop at the button panel's foot so the line never crosses
-        // the Smart toggle / pattern meter row under it.
+        // the pattern meter row under it.
         g.drawVerticalLine ((int) gx, field.getY() + 14.0f,
-                            (float) bypass.getBottom() + 4.0f * uiScale);
+                            (float) smartGlue.getBottom() + 4.0f * uiScale);
     }
 
     {
-        auto box = punch.getBounds().getUnion (bypass.getBounds())
+        auto box = punch.getBounds().getUnion (smartGlue.getBounds())
                        .toFloat().expanded (10.0f, 10.0f);
         paintToggleBox (g, box, isVoidGold());
     }
@@ -842,7 +841,10 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
                 getLocalBounds().removeFromBottom ((int) (22.0f * uiScale)),
                 juce::Justification::centred);
 
-    if (bypass.getToggleState())
+    // Host-command bypass has no button, but if the DAW bypasses
+    // the plugin the panel still says so honestly.
+    if (audioProcessor.apvts.getRawParameterValue (
+            GlueMaidAudioProcessor::IDs::bypass)->load() > 0.5f)
     {
         // Dim with black, never cream marble: a cream wash turns
         // the black display flat grey and reads as broken rendering.
@@ -850,7 +852,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         g.fillRect (getLocalBounds().withTrimmedTop (headerBounds.getBottom()));
         g.setColour (crimson);
         g.setFont (capsFont (13.0f * uiScale));
-        g.drawText ("BYPASSED",
+        g.drawText ("HOST BYPASS",
                     juce::Rectangle<int> (0, headerBounds.getBottom(),
                                           getWidth(), (int) (18.0f * uiScale)),
                     juce::Justification::centred);
@@ -1246,12 +1248,12 @@ void GlueMaidAudioProcessorEditor::mouseExit (const juce::MouseEvent&)
 
 // Pattern analyzer: why the glue reacts the way it does. Bars are
 // the real gain-reduction pattern of the last ~9 seconds (18 bins,
-// peak per bin). With Smart on, the meter also classifies that
-// pattern from crest factor, transient density and the regularity
-// (autocorrelation) of the gain-reduction rhythm, so a faint,
-// gentle reaction reads as what it is -- a steady/dense pattern
-// being glued smoothly -- next to a punchy, sparse one. Analysis
-// only: no DSP or parameter changes.
+// peak per bin). With Smart Glue on, the meter also classifies
+// that pattern from crest factor, transient density and the
+// regularity (autocorrelation) of the gain-reduction rhythm --
+// the same pattern Smart Glue adapts the DSP to in the
+// processor, so the meter shows why the glue is reacting as it
+// is. Smart Glue off is the plain pattern and the plain glue.
 void GlueMaidAudioProcessorEditor::updatePatternAnalysis()
 {
     const int n = (int) grHistory.size();
@@ -1314,9 +1316,10 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
     auto labelRow = inner.removeFromTop (9.0f * uiScale);
     g.setColour (brassHi.withAlpha (0.9f));
     g.setFont (capsFont (7.5f * uiScale));
-    g.drawText ("PATTERN", labelRow.toNearestInt(),
+    g.drawText (smartGlue.getToggleState() ? "SMART PATTERN" : "PATTERN",
+                labelRow.toNearestInt(),
                 juce::Justification::centredLeft);
-    if (smart.getToggleState())
+    if (smartGlue.getToggleState())
     {
         g.setColour (amber);
         g.drawText (patternClass, labelRow.toNearestInt(),
@@ -1324,12 +1327,12 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
     }
 
     // 18 pattern bars: peak gain reduction per bin over the last
-    // ~9 seconds, gold heating with depth. Smart on adds a
+    // ~9 seconds, gold heating with depth. Smart Glue on adds a
     // regularity tick under the bars (how metronomic the pattern
-    // is); Smart off is the plain pattern.
+    // is); Smart Glue off is the plain pattern.
     const int bins = 18;
     const int span = juce::jmin ((int) grHistory.size(), 180);
-    const float barAreaH = inner.getHeight() - (smart.getToggleState() ? 4.0f * uiScale : 0.0f);
+    const float barAreaH = inner.getHeight() - (smartGlue.getToggleState() ? 4.0f * uiScale : 0.0f);
     const float bw = inner.getWidth() / (float) bins;
     for (int b = 0; b < bins; ++b)
     {
@@ -1343,7 +1346,7 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
         const float h = juce::jlimit (0.12f, 1.0f, 0.15f + (peak - 2.4f) / 2.4f) * barAreaH;
         auto bar = juce::Rectangle<float> (inner.getX() + bw * (float) b + 1.0f,
                                            inner.getBottom()
-                                               - (smart.getToggleState() ? 4.0f * uiScale : 0.0f)
+                                               - (smartGlue.getToggleState() ? 4.0f * uiScale : 0.0f)
                                                - h,
                                            bw - 2.0f, h);
         const float heat = juce::jlimit (0.0f, 1.0f, peak / 7.0f);
@@ -1351,7 +1354,7 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
                          .withAlpha (0.45f + 0.55f * heat));
         g.fillRoundedRectangle (bar, 1.0f);
     }
-    if (smart.getToggleState())
+    if (smartGlue.getToggleState())
     {
         auto track = juce::Rectangle<float> (inner.getX(),
                                              inner.getBottom() - 2.5f * uiScale,
@@ -1471,17 +1474,17 @@ void GlueMaidAudioProcessorEditor::resized()
     // the pattern analyzer row under the button panel without
     // moving the display, knobs, or panel size.
     toggleCol.removeFromTop (S (16.0f));
-    for (auto* b : { &punch, &soft, &clip, &bypass })
+    for (auto* b : { &punch, &soft, &clip, &smartGlue })
     {
         b->setBounds (toggleCol.removeFromTop (S (25.0f)));
         toggleCol.removeFromTop (S (6.0f));
     }
-    // Pattern analyzer meter under the button panel, Smart toggle
-    // next to it on its left, same row and height.
-    patternBounds = { toggleColX, bypass.getBottom() + S (16.0f),
-                      S (128.0f), S (30.0f) };
-    smart.setBounds (patternBounds.getX() - S (70.0f), patternBounds.getY(),
-                     S (62.0f), S (30.0f));
+    // Pattern analyzer meter under the button panel, widened into
+    // the space the old Smart toggle held now that Smart Glue
+    // lives in the button panel itself.
+    patternBounds = { toggleColX - S (70.0f),
+                      smartGlue.getBottom() + S (16.0f),
+                      S (198.0f), S (30.0f) };
 
     r.removeFromRight (S (14.0f));
     const int kw = r.getWidth() / 4;

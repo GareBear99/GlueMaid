@@ -57,7 +57,7 @@ place, alongside the rest of the Maid Audio plugins.
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. Under the button panel, the pattern analyzer meter shows the gain-reduction pattern the glue is reacting to, with the Smart toggle beside it classifying that pattern (steady, punchy, dense, sparse) from crest, transient density and rhythm regularity. Analysis only — the sound does not change.*
+*Warm backdrop selected — second dot ringed in the original gold. Smart Glue sits in the button panel where a bypass button would waste space — bypass is a host command only. Under the panel, the pattern analyzer meter shows the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
@@ -124,7 +124,8 @@ crest analysis, at unconditional zero latency.
 - **Punch** and **Soft** character modes
 - Sidechain high-pass, 20–250 Hz, so bass weight does not pump the bus
 - Parallel **Mix** for New York style glue
-- Automatic makeup gain, output trim, true host bypass
+- **Smart Glue:** pattern-adaptive glue in place of a bypass button — steady, dense material glued firmer, punchy, sparse material left alive; bypass itself is a host command only
+- Automatic makeup gain and output trim
 - Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material
 - Mono-in/mono-out supported
 
@@ -168,10 +169,11 @@ AU on macOS. macOS 11.0 or later.
 | Mix | 0–100 % | 100 % | Parallel dry/wet blend |
 | Output | −24…+24 dB | 0 dB | Output trim |
 | Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS |
-| Bypass | on/off | off | True bypass (host bypass parameter) |
+| Smart Glue | on/off | on | Pattern-adaptive glue: crest/density pattern steers threshold, ratio, knee, timing and makeup within bounded limits; the pattern meter shows the classification. No bypass button — bypass is the host's own command |
 
 Automatic makeup gain adds up to +6 dB from Glue amount plus a quarter of
-the average gain reduction.
+the average gain reduction, plus up to +1.6 dB more from Smart Glue on
+steady, dense material.
 
 **Factory presets:** Init · Gentle Cohesion · Mix Bus Glue · Drum Bus
 Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.

@@ -4,15 +4,15 @@
 //==============================================================================
 const std::vector<GlueMaidAudioProcessor::Preset>& GlueMaidAudioProcessor::getPresets()
 {
-    //        name               glue  punch  soft   scHp   mix    out    clip
+    //        name               glue  punch  soft   scHp   mix    out    clip   smart
     static const std::vector<Preset> presets = {
-        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true  },
-        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true  },
-        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true  },
-        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true  },
-        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true  },
-        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true  },
-        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false },
+        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true  },
+        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true  },
+        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true  },
+        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true  },
+        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true  },
+        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true  },
+        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false },
     };
     return presets;
 }
@@ -30,15 +30,16 @@ GlueMaidAudioProcessor::GlueMaidAudioProcessor()
     mixParam    = apvts.getRawParameterValue (IDs::mix);
     outputParam = apvts.getRawParameterValue (IDs::output);
     clipParam   = apvts.getRawParameterValue (IDs::clip);
+    smartGlueParam = apvts.getRawParameterValue (IDs::smartGlue);
     bypassParam = apvts.getRawParameterValue (IDs::bypass);
 
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue })
         apvts.addParameterListener(id, this);
 }
 
 GlueMaidAudioProcessor::~GlueMaidAudioProcessor()
 {
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue })
         apvts.removeParameterListener (id, this);
 }
 
@@ -84,6 +85,7 @@ void GlueMaidAudioProcessor::applyPreset (int index)
     set (IDs::mix,    p.mix);
     set (IDs::output, p.output);
     set (IDs::clip,   p.clip  ? 1.0f : 0.0f);
+    set (IDs::smartGlue, p.smartGlue ? 1.0f : 0.0f);
     dirty.store (true, std::memory_order_release);
 }
 
@@ -111,9 +113,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlueMaidAudioProcessor::crea
 
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
-    // Parameter IDs and defaults are unchanged from the original release so
-    // existing sessions and automation restore identically. Units/labels are
-    // new; "bypass" is the standard host bypass parameter.
+    // Original parameter IDs and defaults are unchanged so existing
+    // sessions and automation restore identically. Smart Glue is the
+    // one new parameter. "bypass" remains the standard host bypass
+    // parameter, driven by the DAW command only -- there is no
+    // bypass button in the editor; Smart Glue sits in its place.
     layout.add(std::make_unique<P>(juce::ParameterID{IDs::glue, 1},   "Glue",
                  juce::NormalisableRange<float>(0.f, 100.f, 0.01f), 40.f,
                  Attr().withLabel ("%")));
@@ -129,6 +133,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlueMaidAudioProcessor::crea
                  juce::NormalisableRange<float>(-24.f, 24.f, 0.01f), 0.f,
                  Attr().withLabel ("dB")));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::clip, 1},   "Clip",   true));
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::smartGlue, 1}, "Smart Glue", true));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::bypass, 1}, "Bypass", false));
 
     return layout;
@@ -182,6 +187,7 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     peakEnv = 0.0f;
     meanSqEnv = 0.0f;
     crestSmooth = 2.0f;
+    smartAmt = smartGlueParam->load() > 0.5f ? 1.0f : 0.0f;
     targetsInitialised = false;
 
     dirty.store(true, std::memory_order_release);
@@ -203,18 +209,39 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
     const float t = clamp01(juce::jmap(crestSmooth, 1.2f, 8.0f, 0.0f, 1.0f));
     const float sustain = 1.0f - t;
 
-    const float thresh = -8.0f - 22.0f * glue01 - 4.0f * sustain;
+    // Smart Glue: the pattern analyzer, acting. The same crest /
+    // density pattern the editor meter classifies steers the glue
+    // itself, bounded so it can never run away: steady, dense
+    // material (the faint case next to an aggressive bus glue) gets
+    // a lower threshold, firmer ratio, narrower knee, faster timing
+    // and a touch more makeup; punchy, sparse material gets the
+    // opposite, so transients keep their life. The amount ramps
+    // over ~120 ms so toggling never steps the sound.
+    const float smartTarget = smartGlueParam->load() > 0.5f ? 1.0f : 0.0f;
+    const float smartCoeff = 1.0f - std::exp (-(float) numSamples / (0.120f * sr));
+    smartAmt += smartCoeff * (smartTarget - smartAmt);
+    const float density = clamp01 ((grAvgDb - 1.25f) / 3.75f);
+    const float steady = clamp01 (1.2f * sustain) * density;
+    const float sparsePunch = t * clamp01 (1.0f - grAvgDb / 6.0f);
+
+    const float thresh = -8.0f - 22.0f * glue01 - 4.0f * sustain
+                         - smartAmt * (2.4f * steady - 0.8f * sparsePunch);
     float ratio = 1.4f + 2.6f * glue01;
     if (soft) ratio *= 0.75f;
+    ratio *= 1.0f + smartAmt * (0.42f * steady - 0.18f * sparsePunch);
     ratio = juce::jlimit(1.2f, 6.0f, ratio);
-    const float knee = soft ? (10.0f + 6.0f * glue01) : (4.0f + 4.0f * glue01);
+    const float knee = (soft ? (10.0f + 6.0f * glue01) : (4.0f + 4.0f * glue01))
+                       * (1.0f - smartAmt * 0.28f * steady
+                          + smartAmt * 0.12f * sparsePunch);
 
     const float atkBase = soft ? 16.0f : 10.0f;
     const float relBase = soft ? 220.0f : 140.0f;
     const float atk = juce::jlimit(2.0f, 80.0f,
-        atkBase + 22.0f * sustain + (punch ? (14.0f + 10.0f * t) : (4.0f * sustain)));
+        (atkBase + 22.0f * sustain + (punch ? (14.0f + 10.0f * t) : (4.0f * sustain)))
+        * (1.0f - smartAmt * 0.30f * steady + smartAmt * 0.35f * sparsePunch));
     const float rel = juce::jlimit(40.0f, 900.0f,
-        relBase + 260.0f * sustain + 60.0f * glue01);
+        (relBase + 260.0f * sustain + 60.0f * glue01)
+        * (1.0f - smartAmt * 0.32f * steady + smartAmt * 0.18f * sparsePunch));
 
     if (! targetsInitialised)
     {
@@ -235,7 +262,8 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
 
     // Auto makeup: up to +6 dB from Glue amount plus a quarter of the
     // (slowly averaged) gain reduction. Smoothed per sample via makeupSm.
-    const float makeupDb = juce::jlimit(0.0f, 6.0f, 0.6f * glue01 * 6.0f + 0.25f * grAvgDb);
+    const float makeupDb = juce::jlimit(0.0f, 7.0f,
+        0.6f * glue01 * 6.0f + 0.25f * grAvgDb + smartAmt * 2.0f * steady);
     makeupSm.setTargetValue (dbToLin (makeupDb));
 
     if (dirty.exchange(false, std::memory_order_acq_rel))
