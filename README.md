@@ -57,7 +57,7 @@ place, alongside the rest of the Maid Audio plugins.
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. Smart Glue sits in the button panel where a bypass button would waste space — bypass is a host command only. Under the panel, the pattern analyzer meter shows the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip and Smart Glue; bypass is a host command only, never a button. Under the panel, the pattern analyzer meter shows the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
@@ -125,6 +125,7 @@ crest analysis, at unconditional zero latency.
 - Sidechain high-pass, 20–250 Hz, so bass weight does not pump the bus
 - Parallel **Mix** for New York style glue
 - **Smart Glue:** pattern-adaptive glue in place of a bypass button — steady, dense material glued firmer, punchy, sparse material left alive; bypass itself is a host command only
+- **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
 - Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material
 - Mono-in/mono-out supported
@@ -163,6 +164,7 @@ AU on macOS. macOS 11.0 or later.
 | Control | Range | Default | What it does |
 |---|---|---|---|
 | Glue | 0–100 % | 40 % | Macro: threshold −8 → −30 dB (plus up to −4 dB more on sustained material), ratio 1.4:1 → 4:1, knee 4 → 8 dB |
+| Crush | on/off | off | Parallel crushed path blended underneath the main glue (lower threshold, faster attack, firmer ratio, +9 dB controlled makeup, ~120 ms blend ramp, zero latency). Smart Glue adapts the blend 0.20–0.49; fixed 0.36 recipe with Smart Glue off. On in Dark / Heavy Bus and Parallel Smash presets |
 | Punch | on/off | on | Slower attack so transients pass, detector high-pass raised 30 Hz to protect low end |
 | Soft | on/off | off | Wider knee (10–16 dB), ratio × 0.75, slower timing — gentler, vintage-leaning |
 | SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |

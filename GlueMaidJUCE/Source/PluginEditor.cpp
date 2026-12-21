@@ -662,6 +662,13 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     setupKnob (output, "Output", " dB",
                "Output trim after makeup, mix and before the clip ceiling.");
 
+    // CRUSH first in the button stack, above Punch, Soft, Clip
+    // and Smart Glue.
+    setupToggle (crush,  "Crush",
+                 "Crush: a parallel crushed path (lower threshold, "
+                 "faster attack, firmer ratio) blended underneath the "
+                 "main glue for density, transients preserved. With "
+                 "Smart Glue on, the pattern adapts the blend.");
     setupToggle (punch,  "Punch",
                  "Slower attack and higher detector high-pass: transients and low end pass through.");
     setupToggle (soft,   "Soft",
@@ -700,6 +707,7 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     aMix  = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::mix, mix);
     aOut  = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::output, output);
 
+    aCrush  = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::crush, crush);
     aPunch  = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::punch, punch);
     aSoft   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::soft, soft);
     aClip   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::clip, clip);
@@ -821,7 +829,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     }
 
     {
-        auto box = punch.getBounds().getUnion (smartGlue.getBounds())
+        auto box = crush.getBounds().getUnion (smartGlue.getBounds())
                        .toFloat().expanded (10.0f, 10.0f);
         paintToggleBox (g, box, isVoidGold());
     }
@@ -1470,14 +1478,16 @@ void GlueMaidAudioProcessorEditor::resized()
 
     auto toggleCol = r.removeFromRight (S (128.0f));
     const int toggleColX = toggleCol.getX();
-    // Button stack tightened just enough (25 high, 6 gap) to fit
-    // the pattern analyzer row under the button panel without
+    // Five uniform buttons, CRUSH first above Punch, Soft, Clip
+    // and Smart Glue. The stack is tightened just enough (23
+    // high, 5 gap) to fit the fifth button while keeping a clean
+    // gap above the pattern meter in the footer section, without
     // moving the display, knobs, or panel size.
-    toggleCol.removeFromTop (S (16.0f));
-    for (auto* b : { &punch, &soft, &clip, &smartGlue })
+    toggleCol.removeFromTop (S (12.0f));
+    for (auto* b : { &crush, &punch, &soft, &clip, &smartGlue })
     {
-        b->setBounds (toggleCol.removeFromTop (S (25.0f)));
-        toggleCol.removeFromTop (S (6.0f));
+        b->setBounds (toggleCol.removeFromTop (S (23.0f)));
+        toggleCol.removeFromTop (S (5.0f));
     }
     // Pattern analyzer meter near the bottom in the footer
     // section, clean under the button boxed area: same column

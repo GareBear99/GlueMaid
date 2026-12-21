@@ -49,6 +49,7 @@ public:
         static constexpr const char* output = "output";
         static constexpr const char* clip   = "clip";
         static constexpr const char* smartGlue = "smartGlue";
+        static constexpr const char* crush = "crush";
         // Host-command bypass only: no editor button. The DAW's own
         // bypass command drives this standard parameter.
         static constexpr const char* bypass = "bypass";
@@ -75,7 +76,7 @@ public:
     struct Preset
     {
         const char* name;
-        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue;
+        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue; bool crush;
     };
     static const std::vector<Preset>& getPresets();
 
@@ -106,6 +107,7 @@ private:
     std::atomic<float>* outputParam = nullptr;
     std::atomic<float>* clipParam = nullptr;
     std::atomic<float>* smartGlueParam = nullptr;
+    std::atomic<float>* crushParam = nullptr;
     std::atomic<float>* bypassParam = nullptr;
 
     // Sidechain HP (detector only), one per channel (mono uses [0]).
@@ -137,11 +139,20 @@ private:
     // Detector state
     float env = 0.0f;
     float gainSmooth = 1.0f;
+    // Parallel CRUSH path state: its own faster envelope and gain
+    // smoothing, fed by the same stereo-linked detector signal as
+    // the main path, so the two paths are phase-coherent and the
+    // blend adds no latency. It runs warm even while CRUSH is off,
+    // so toggling never steps from frozen state.
+    float crushEnv = 0.0f;
+    float crushGainSmooth = 1.0f;
+    float crushBlendTarget = 0.36f; // bounded, Smart-adapted in updateTargets
 
     // Smoothed parameters — advanced per sample in processBlock.
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> mixSm;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> outSm;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> makeupSm;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> crushSm;
 
     // Derived compressor targets (smoothed over time, see updateTargets).
     float targetThreshDb = -18.0f;

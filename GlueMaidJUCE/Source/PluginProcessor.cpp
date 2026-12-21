@@ -4,15 +4,20 @@
 //==============================================================================
 const std::vector<GlueMaidAudioProcessor::Preset>& GlueMaidAudioProcessor::getPresets()
 {
-    //        name               glue  punch  soft   scHp   mix    out    clip   smart
+    //        name               glue  punch  soft   scHp   mix    out    clip   smart  crush
+    // CRUSH is off by default and in most presets: it is a density
+    // tool the user switches on, not a new always-on character.
+    // Only the two presets whose character calls for a crushed
+    // parallel path underneath -- Dark / Heavy Bus and Parallel
+    // Smash -- ship with it on.
     static const std::vector<Preset> presets = {
-        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true  },
-        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true  },
-        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true  },
-        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true  },
-        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true  },
-        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true  },
-        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false },
+        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true,  false },
+        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true,  false },
+        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true,  false },
+        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true,  false },
+        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true,  true  },
+        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true,  true  },
+        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false, false },
     };
     return presets;
 }
@@ -31,15 +36,16 @@ GlueMaidAudioProcessor::GlueMaidAudioProcessor()
     outputParam = apvts.getRawParameterValue (IDs::output);
     clipParam   = apvts.getRawParameterValue (IDs::clip);
     smartGlueParam = apvts.getRawParameterValue (IDs::smartGlue);
+    crushParam = apvts.getRawParameterValue (IDs::crush);
     bypassParam = apvts.getRawParameterValue (IDs::bypass);
 
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush })
         apvts.addParameterListener(id, this);
 }
 
 GlueMaidAudioProcessor::~GlueMaidAudioProcessor()
 {
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush })
         apvts.removeParameterListener (id, this);
 }
 
@@ -86,6 +92,7 @@ void GlueMaidAudioProcessor::applyPreset (int index)
     set (IDs::output, p.output);
     set (IDs::clip,   p.clip  ? 1.0f : 0.0f);
     set (IDs::smartGlue, p.smartGlue ? 1.0f : 0.0f);
+    set (IDs::crush,     p.crush     ? 1.0f : 0.0f);
     dirty.store (true, std::memory_order_release);
 }
 
@@ -134,6 +141,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlueMaidAudioProcessor::crea
                  Attr().withLabel ("dB")));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::clip, 1},   "Clip",   true));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::smartGlue, 1}, "Smart Glue", true));
+    // CRUSH: parallel crushed path blended underneath the main glue.
+    // Off by default, so existing sessions restore with the exact
+    // sound they had; only Dark / Heavy Bus and Parallel Smash
+    // enable it as part of their character.
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::crush, 1}, "Crush", false));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::bypass, 1}, "Bypass", false));
 
     return layout;
@@ -177,12 +189,16 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     mixSm.reset(sr, 0.02);
     outSm.reset(sr, 0.02);
     makeupSm.reset(sr, 0.05);
+    crushSm.reset(sr, 0.12); // ~120 ms blend ramp: no click or step on toggle
     mixSm.setCurrentAndTargetValue (clamp01 (mixParam->load() / 100.0f));
     outSm.setCurrentAndTargetValue (dbToLin (outputParam->load()));
     makeupSm.setCurrentAndTargetValue (1.0f);
+    crushSm.setCurrentAndTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
 
     env = 0.0f;
     gainSmooth = 1.0f;
+    crushEnv = 0.0f;
+    crushGainSmooth = 1.0f;
     grAvgDb = 0.0f;
     peakEnv = 0.0f;
     meanSqEnv = 0.0f;
@@ -223,6 +239,14 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
     const float density = clamp01 ((grAvgDb - 1.25f) / 3.75f);
     const float steady = clamp01 (1.2f * sustain) * density;
     const float sparsePunch = t * clamp01 (1.0f - grAvgDb / 6.0f);
+
+    // CRUSH blend: a fixed musical recipe (0.36 underneath the main
+    // path) when Smart Glue is off. With Smart Glue on, the same
+    // classified pattern adapts the blend within hard bounds --
+    // steady, dense material takes more crushed body underneath,
+    // punchy, sparse material takes less so transients stay clear.
+    crushBlendTarget = juce::jlimit (0.20f, 0.49f,
+        0.36f + smartAmt * (0.13f * steady - 0.10f * sparsePunch));
 
     const float thresh = -8.0f - 22.0f * glue01 - 4.0f * sustain
                          - smartAmt * (2.4f * steady - 0.8f * sparsePunch);
@@ -336,6 +360,10 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     updateTargets (n);
 
     mixSm.setTargetValue (clamp01 (mixParam->load() / 100.0f));
+    // CRUSH blend ramps over ~120 ms (crushSm) so toggling never
+    // clicks or steps; the target is the fixed recipe, or the
+    // Smart-adapted bounded blend when Smart Glue is on.
+    crushSm.setTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
     outSm.setTargetValue (dbToLin (outputParam->load()));
     const bool clipOn = clipParam->load() > 0.5f;
 
@@ -350,6 +378,21 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     const float gAtkC = std::exp(-4.0f / (0.001f * atkMs * sr));
     const float gRelC = std::exp(-4.0f / (0.001f * relMs * sr));
 
+    // CRUSH path recipe, derived from the main targets so it tracks
+    // the Glue macro: threshold 14 dB lower, ratio three times
+    // firmer (bounded 6:1..12:1), narrow 3 dB knee, fast 1.2 ms
+    // attack and 90 ms release, controlled +9 dB makeup. It is a
+    // genuine second compression path on the same detector signal,
+    // blended underneath the main path -- not a gain boost.
+    const float crushThreshDb = targetThreshDb - 14.0f;
+    const float crushRatio = juce::jlimit (6.0f, 12.0f, targetRatio * 3.0f);
+    const float crushKneeDb = 3.0f;
+    const float crushMakeup = dbToLin (9.0f);
+    const float cAtkC  = std::exp (-1.0f / (0.0012f * sr));
+    const float cRelC  = std::exp (-1.0f / (0.090f * sr));
+    const float cgAtkC = std::exp (-4.0f / (0.0012f * sr));
+    const float cgRelC = std::exp (-4.0f / (0.090f * sr));
+
     // Crest analysis windows: 300 ms peak/RMS decay, 150 ms crest smoothing.
     const float crestDecay = std::exp(-1.0f / (0.300f * sr));
     const float crestCoeff = std::exp(-1.0f / (0.150f * sr));
@@ -357,6 +400,8 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
 
     float envLocal = env;
     float gLocal = gainSmooth;
+    float crushEnvLocal = crushEnv;
+    float crushGLocal = crushGainSmooth;
     float grAcc = 0.0f;
     double inSq = 0.0;
 
@@ -413,20 +458,50 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         const float gcoeff = (g < gLocal) ? gAtkC : gRelC;
         gLocal = g + gcoeff * (gLocal - g);
 
+        // CRUSH envelope and static curve on the same detector
+        // signal d, so both paths react to the identical waveform
+        // at the identical sample: phase-coherent, zero latency.
+        const float cCoeff = (d > crushEnvLocal) ? cAtkC : cRelC;
+        crushEnvLocal = d + cCoeff * (crushEnvLocal - d);
+        const float cOverDb = linToDb (crushEnvLocal) - crushThreshDb;
+        float crushGrDb = 0.0f;
+        if (cOverDb >= crushKneeDb * 0.5f)
+        {
+            crushGrDb = cOverDb * (1.0f - 1.0f / crushRatio);
+        }
+        else if (cOverDb > -crushKneeDb * 0.5f)
+        {
+            const float y = cOverDb + crushKneeDb * 0.5f;
+            crushGrDb = (y * y) / (2.0f * crushKneeDb)
+                        * (1.0f - 1.0f / crushRatio);
+        }
+        const float cg = dbToLin (-crushGrDb);
+        const float cgCoeff = (cg < crushGLocal) ? cgAtkC : cgRelC;
+        crushGLocal = cg + cgCoeff * (crushGLocal - cg);
+
         // Per-sample smoothed makeup, parallel mix and output gain.
         const float makeup = makeupSm.getNextValue();
         const float mix = mixSm.getNextValue();
         const float out = outSm.getNextValue();
         const float wetGain = gLocal * makeup * mix * out;
         const float dryGain = (1.0f - mix) * out;
+        // Parallel crush underneath the main glued path: the main
+        // path keeps its transients, the crushed path fills the
+        // body between them. Scaled by Mix like the rest of the
+        // wet signal, ramped by crushSm, and still summed before
+        // the existing ceiling, so ceiling behaviour is unchanged.
+        const float crushAmt = crushSm.getNextValue();
+        const float crushGain = crushAmt * crushGLocal * crushMakeup * mix * out;
 
-        wet[0][i] = l * wetGain + l * dryGain;
+        wet[0][i] = l * (wetGain + dryGain + crushGain);
         if (numCh > 1)
-            wet[1][i] = r * wetGain + r * dryGain;
+            wet[1][i] = r * (wetGain + dryGain + crushGain);
     }
 
     env = envLocal;
     gainSmooth = gLocal;
+    crushEnv = crushEnvLocal;
+    crushGainSmooth = crushGLocal;
 
     const float grDbBlock = grAcc / (float) n;
     const float inRmsBlock = std::sqrt ((float) (inSq / (double) n));

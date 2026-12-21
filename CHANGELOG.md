@@ -16,6 +16,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   classification.
 
 ### Added
+- **CRUSH button, first in the button panel** (above Punch, Soft,
+  Clip and Smart Glue; all five uniform). A genuine parallel-crush
+  DSP path: the same stereo-linked detector feeds a second path
+  with threshold 14 dB lower, 1.2 ms attack, 90 ms release, ratio
+  three times firmer (bounded 6:1–12:1), 3 dB knee and controlled
+  +9 dB makeup, blended underneath the main glued path with a
+  ~120 ms ramp so toggling never clicks. Phase-coherent and zero
+  latency; summed before the existing ceiling. With Smart Glue on
+  the classified pattern adapts the blend within 0.20–0.49; with
+  Smart Glue off it is a fixed 0.36 recipe. Off by default and in
+  most presets; on in Dark / Heavy Bus and Parallel Smash.
+  Measured on the same 14 s Final Decree stretch (Mix Bus Glue):
+  RMS −15.69 → −14.83 dBFS (+0.86 dB), peak −4.14 → −3.57 dBFS
+  (+0.57 dB), crest 11.55 → 11.26 dB — denser, not merely louder,
+  and nowhere near clipping.
 - **Smart Glue replaces the bypass button.** Bypass is a host
   command only — no button wasting panel space. In its place,
   Smart Glue is a real saved parameter (on by default, in the
