@@ -6,6 +6,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **Zero latency.** The 4x-oversampled clip ceiling (and its reported
+  filter latency) is replaced by a first-order ADAA tanh ceiling at host
+  rate. GlueMaid now reports 0 samples of latency and an impulse emerges
+  at sample 0. Measured aliasing at 10 kHz / +6 dB drive is -29.3 dB
+  relative to fundamental (plain tanh -16.5 dB; the oversampled version
+  reached -99.4 dB but cost latency — zero latency is the ruling).
+- **Lock-free audio/UI, FreeEQ8 style.** Metering is a triple-buffered
+  atomic snapshot (coherent frame, never torn) plus an SPSC ring carrying
+  block-rate gain reduction to the editor history trace. Sidechain
+  coefficient updates no longer allocate on the audio thread.
+- **Void Relic editor finish.** Satin ivory temple stone, polished gold
+  trim and sine inlay with diamond crest, void-dark display socket with
+  amber-glow trace, square node-socket toggle LEDs.
+
 ## [0.2.0-beta.1] — 2026-12-20
 
 ### Fixed

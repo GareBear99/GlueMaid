@@ -1,5 +1,14 @@
 # GlueMaid: A Program-Dependent Macro Bus Compressor
 
+
+> **Revision note (2026-12-20):** §2.8 named ADAA as the candidate
+> refinement that would remove the oversampler latency. That refinement
+> is now the implementation: the ceiling is first-order ADAA tanh at
+> host rate and GlueMaid is zero-latency (0 samples reported and
+> measured). Where this paper says "4x-oversampled" or "latency is the
+> oversampler's group delay", read it as the design at time of writing;
+> current measured figures are in docs/MEASUREMENTS.md.
+
 **Gary Richard Doman — TizWildin Entertainment**
 Maid Audio suite · Version 0.2.0-beta.1 · December 2026
 

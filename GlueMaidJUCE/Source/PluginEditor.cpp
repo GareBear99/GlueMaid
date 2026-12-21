@@ -2,22 +2,31 @@
 
 namespace
 {
-    // CARVE language: cream marble display, brass trim, black central
-    // display, engraved ink labels, black hardware knobs.
-    const juce::Colour marble   { 0xfff0ead9 };
-    const juce::Colour marbleLo { 0xffe2d8c2 };
+    // Void Relic finish (Gary's Void Relic Gate Blender renders):
+    // satin ivory-cream temple stone (TempleWhite, roughness 0.28),
+    // polished metallic gold trim (TempleGold, metallic 0.95,
+    // roughness 0.22), near-black blue-grey void sockets (VoidDark)
+    // holding hot amber glow cores (AmberGlow), soft rounded bevels
+    // catching a highlight rim, warm key light upper-left with a
+    // cooler fill from the right. CARVE proportions, relic materials.
+    const juce::Colour marble   { 0xfff2ecdc };  // TempleWhite stone
+    const juce::Colour marbleLo { 0xffe4dcc6 };  // TempleWhitePanel
     const juce::Colour ink      { 0xff1c1a16 };
     const juce::Colour inkSoft  { 0xff57534a };
-    const juce::Colour brass    { 0xffb08d4f };
-    const juce::Colour brassHi  { 0xffd9bc7f };
-    const juce::Colour brassLo  { 0xff7d6234 };
-    const juce::Colour display  { 0xff0a0908 };
-    const juce::Colour cream    { 0xfff5efdd };
-    const juce::Colour amber    { 0xffe8a33d };
+    const juce::Colour brass    { 0xffd9a441 };  // TempleGold, polished
+    const juce::Colour brassHi  { 0xffffd977 };  // gold specular
+    const juce::Colour brassLo  { 0xff8a5f14 };  // gold in shade
+    const juce::Colour display  { 0xff0d1017 };  // VoidDark socket
+    const juce::Colour cream    { 0xfff7f1e0 };
+    const juce::Colour amber    { 0xffff9a1f };  // AmberGlow core
+    const juce::Colour amberHot { 0xffffd23e };  // glow hot centre
+    const juce::Colour portal   { 0xfff26d0d };  // PortalGlow field
     const juce::Colour crimson  { 0xffb3232e };
 
-    // Procedural marble: cream base, soft mineral blotches, grey and
-    // brass veins. Deterministic seed so the display never changes.
+    // Procedural satin temple stone: smooth ivory base with the soft
+    // sheen of polished stone, barely-there mineral clouds and only
+    // a whisper of veining — the relic renders are clean and glossy,
+    // not weathered marble. Deterministic seed, never changes.
     juce::Image makeMarble (int w, int h)
     {
         juce::Image img (juce::Image::ARGB, juce::jmax (2, w), juce::jmax (2, h), true);
@@ -67,9 +76,26 @@ namespace
                                                           juce::PathStrokeType::rounded));
             }
         };
-        veins (14, juce::Colour (0xff8d8672), 0.08f, 0.9f);
-        veins (7, juce::Colour (0xff6f6a5c), 0.07f, 0.6f);
-        veins (5, brass, 0.12f, 0.8f);
+        veins (6, juce::Colour (0xff9a917c), 0.045f, 0.8f);
+        veins (3, brass, 0.07f, 0.7f);
+
+        // Relic lighting baked into the stone: warm key from the
+        // upper left, cooler blue fill from the right, exactly the
+        // two-light setup of the Void Relic renders.
+        {
+            juce::ColourGradient key (juce::Colour (0xfffff3d9).withAlpha (0.20f),
+                                      0.0f, 0.0f,
+                                      juce::Colour (0xfffff3d9).withAlpha (0.0f),
+                                      (float) w * 0.75f, (float) h * 0.8f, false);
+            g.setGradientFill (key);
+            g.fillAll();
+            juce::ColourGradient fill (juce::Colour (0xffb9c8e8).withAlpha (0.10f),
+                                       (float) w, (float) h * 0.25f,
+                                       juce::Colour (0xffb9c8e8).withAlpha (0.0f),
+                                       (float) w * 0.45f, (float) h * 0.6f, false);
+            g.setGradientFill (fill);
+            g.fillAll();
+        }
 
         return img;
     }
@@ -332,14 +358,29 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
                     : ink.withAlpha (highlighted ? 0.40f : 0.22f));
     g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
-    auto led = juce::Rectangle<float> (6.0f, 6.0f)
-                   .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
-    g.setColour (on ? (danger ? crimson : amber) : inkSoft);
-    g.fillEllipse (led);
+    // Relic node: a square void-dark socket with a glowing amber
+    // core, the same node motif that runs down the gate pillars.
+    auto socket = juce::Rectangle<float> (11.0f, 11.0f)
+                      .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
+    g.setColour (display);
+    g.fillRoundedRectangle (socket, 2.0f);
+    g.setColour (brass.withAlpha (on ? 0.85f : 0.40f));
+    g.drawRoundedRectangle (socket, 2.0f, 0.9f);
+    auto core = socket.reduced (3.0f);
     if (on)
     {
-        g.setColour ((danger ? crimson : amber).withAlpha (0.28f));
-        g.fillEllipse (led.expanded (3.0f));
+        const auto glow = danger ? crimson : amber;
+        g.setColour (glow.withAlpha (0.30f));
+        g.fillEllipse (core.expanded (4.5f));
+        g.setColour (glow.withAlpha (0.45f));
+        g.fillEllipse (core.expanded (2.0f));
+        g.setColour (danger ? crimson : amberHot);
+        g.fillRoundedRectangle (core, 1.0f);
+    }
+    else
+    {
+        g.setColour (inkSoft.withAlpha (0.55f));
+        g.fillRoundedRectangle (core, 1.0f);
     }
 
     g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
@@ -449,7 +490,7 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     setupToggle (soft,   "Soft",
                  "Wider knee, lower ratio, slower timing: gentler, vintage-leaning glue.");
     setupToggle (clip,   "Clip",
-                 "Oversampled tanh ceiling at 0 dBFS. Unity gain on quiet material.");
+                 "Zero-latency ADAA tanh ceiling at 0 dBFS. Unity gain on quiet material.");
     setupToggle (bypass, "Bypass",
                  "True bypass. Audio passes untouched.");
     bypass.onClick = [this] { repaint(); };
@@ -646,6 +687,65 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.setFont (capsFont (8.5f));
     g.drawText ("MAID AUDIO SERIES  |  BUS GLUE COMPRESSOR",
                 text.toNearestInt(), juce::Justification::centredLeft);
+
+    // Void Relic signature in the header field: the gate lintel's
+    // polished-gold sine inlay running to a diamond crest with an
+    // amber glow core, warm-lit like the render.
+    {
+        const float yMid = (float) headerBounds.getCentreY();
+        const float x0 = box.getRight() + 26.0f;
+        const float x1 = (float) presetBox.getX() - 26.0f;
+        if (x1 - x0 > 120.0f)
+        {
+            const float crestX = (x0 + x1) * 0.5f;
+            for (int side = 0; side < 2; ++side)
+            {
+                const float sx = side == 0 ? x0 : crestX + 24.0f;
+                const float ex = side == 0 ? crestX - 24.0f : x1;
+                juce::Path inlay;
+                const int steps = 64;
+                for (int i = 0; i <= steps; ++i)
+                {
+                    const float t = (float) i / (float) steps;
+                    const float px = sx + (ex - sx) * t;
+                    const float py = yMid + std::sin (t * juce::MathConstants<float>::twoPi * 1.5f) * 7.0f;
+                    if (i == 0) inlay.startNewSubPath (px, py);
+                    else inlay.lineTo (px, py);
+                }
+                g.setColour (brassLo.withAlpha (0.35f));
+                g.strokePath (inlay, juce::PathStrokeType (2.6f, juce::PathStrokeType::curved,
+                                                           juce::PathStrokeType::rounded));
+                g.setColour (brass.withAlpha (0.90f));
+                g.strokePath (inlay, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved,
+                                                           juce::PathStrokeType::rounded));
+            }
+            // Diamond crest, gold frame, amber core, soft bloom.
+            const float d = 13.0f;
+            juce::Path diamond;
+            diamond.startNewSubPath (crestX, yMid - d);
+            diamond.lineTo (crestX + d, yMid);
+            diamond.lineTo (crestX, yMid + d);
+            diamond.lineTo (crestX - d, yMid);
+            diamond.closeSubPath();
+            g.setColour (amber.withAlpha (0.13f));
+            g.fillEllipse (juce::Rectangle<float> (38.0f, 38.0f)
+                               .withCentre ({ crestX, yMid }));
+            juce::ColourGradient goldGrad (brassHi, crestX - d, yMid - d,
+                                           brassLo, crestX + d, yMid + d, false);
+            goldGrad.addColour (0.45, brass);
+            g.setGradientFill (goldGrad);
+            g.fillPath (diamond);
+            juce::Path corePath;
+            const float cd = 6.5f;
+            corePath.startNewSubPath (crestX, yMid - cd);
+            corePath.lineTo (crestX + cd, yMid);
+            corePath.lineTo (crestX, yMid + cd);
+            corePath.lineTo (crestX - cd, yMid);
+            corePath.closeSubPath();
+            g.setColour (amberHot);
+            g.fillPath (corePath);
+        }
+    }
 }
 
 void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
@@ -702,13 +802,21 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
         }
         fill.lineTo (plot.getRight(), plot.getY());
         fill.closeSubPath();
-        juce::ColourGradient fillGrad (amber.withAlpha (0.42f), 0.0f, plot.getY(),
-                                       amber.withAlpha (0.05f), 0.0f, plot.getBottom(),
+        juce::ColourGradient fillGrad (portal.withAlpha (0.50f), 0.0f, plot.getY(),
+                                       portal.withAlpha (0.04f), 0.0f, plot.getBottom(),
                                        false);
         g.setGradientFill (fillGrad);
         g.fillPath (fill);
-        g.setColour (amber);
-        g.strokePath (trace, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved,
+        // AmberGlow bloom: wide soft halo under a hot core line,
+        // like the emissive sigil rings in the portal.
+        g.setColour (amber.withAlpha (0.16f));
+        g.strokePath (trace, juce::PathStrokeType (6.0f, juce::PathStrokeType::curved,
+                                                   juce::PathStrokeType::rounded));
+        g.setColour (amber.withAlpha (0.35f));
+        g.strokePath (trace, juce::PathStrokeType (3.2f, juce::PathStrokeType::curved,
+                                                   juce::PathStrokeType::rounded));
+        g.setColour (amberHot);
+        g.strokePath (trace, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved,
                                                    juce::PathStrokeType::rounded));
     }
 
@@ -852,13 +960,27 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         return 20.0f * std::log10 (std::max (rms, 1.0e-12f));
     };
 
-    inDb = toDb (audioProcessor.meters.inRms.load (std::memory_order_relaxed));
-    outDb = toDb (audioProcessor.meters.outRms.load (std::memory_order_relaxed));
-    crestVal = audioProcessor.meters.crest.load (std::memory_order_relaxed);
-    grDisplayDb = audioProcessor.meters.grDb.load (std::memory_order_relaxed);
+    // Triple-buffered coherent snapshot: all four readouts come from the
+    // same audio block, never a torn mix.
+    GlueMaidAudioProcessor::MeterFrame frame;
+    if (audioProcessor.meters.acquire (frame))
+    {
+        inDb = toDb (frame.inRms);
+        outDb = toDb (frame.outRms);
+        crestVal = frame.crest;
+        grDisplayDb = frame.grDb;
+    }
+
+    // Drain the SPSC block-rate GR stream and keep the peak since the
+    // last tick, so short gain-reduction transients between UI frames
+    // still register on the history trace.
+    float grPeak = grDisplayDb;
+    float grSample = 0.0f;
+    while (audioProcessor.grHistoryQueue.pop (grSample))
+        grPeak = std::max (grPeak, grSample);
 
     grHistory.pop_front();
-    grHistory.push_back (grDisplayDb);
+    grHistory.push_back (grPeak);
 
     repaint (displayBounds);
     repaint (statsBounds);

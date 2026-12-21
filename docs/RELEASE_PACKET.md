@@ -26,7 +26,7 @@ Glue moves threshold, ratio and knee together while the detector reads
 your program's crest factor and sets attack and release from the material
 itself. Stereo-linked gain reduction (the image never shifts), sidechain
 high-pass so bass weight doesn't pump the bus, parallel Mix for New York
-style blend, automatic makeup, and an oversampled tanh ceiling.
+style blend, automatic makeup, and an zero-latency ADAA tanh ceiling.
 
 Presets: Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage.
@@ -57,7 +57,7 @@ MixMaid, MultiMaid, MeterMaid and ChainMaid.
 - **Short description:** Stereo-linked, program-dependent bus glue
   compressor. One Glue macro drives threshold/ratio/knee; crest-factor
   analysis sets attack/release from the material; sidechain high-pass,
-  parallel mix, auto makeup, oversampled tanh ceiling, seven presets.
+  parallel mix, auto makeup, zero-latency ADAA tanh ceiling, seven presets.
 - **Links:** GitHub repo, itch.io page (once live), design paper
   (`docs/PAPER.md`)
 - **Before/after audio:** to be rendered from the final build at publish

@@ -30,7 +30,7 @@ Design, DSP mathematics, literature and measurements:
 | SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |
 | Mix | 0–100 % | 100 % | Parallel dry/wet blend (New York style glue when pulled back) |
 | Output | −24…+24 dB | 0 dB | Output trim |
-| Clip | on/off | on | 4x-oversampled tanh ceiling at 0 dBFS, unity gain on quiet material |
+| Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material. The plugin reports and measures 0 samples of latency |
 | Bypass | on/off | off | True bypass (host bypass parameter) |
 
 Automatic makeup gain adds up to +6 dB from Glue amount plus a quarter of

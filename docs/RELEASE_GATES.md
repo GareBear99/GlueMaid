@@ -22,7 +22,9 @@ A release is only green when every gate below has evidence attached.
 - [ ] 30-minute session without dropouts
 
 ## Gate 4 — UX trust
-- [x] Resize behaviour final (640x380 to 1280x760, editor screenshot in README)
+- [x] Resize behaviour final (960x595 default, 800x496 to 1440x893, editor screenshot in README)
+- [x] Zero latency: 0 samples reported, impulse first-nonzero at sample 0 (ADAA clip, no oversampling/lookahead)
+- [x] Lock-free audio/UI: triple-buffered meter snapshot + SPSC GR queue, threaded stress test in tests/lockfree_test.cpp
 - [x] Tooltips + readouts polished (unit readouts %, Hz, dB; GR bar meter)
 - [x] Preset management (7 factory presets, host programs, state restore)
 

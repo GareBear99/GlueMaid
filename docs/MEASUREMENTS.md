@@ -125,3 +125,25 @@ Standalone build launches and renders the editor (screenshot in README,
 meter, tooltips, resizable 640x380 to 1280x760. DAW verification
 (Ableton Live AU/VST3 on the Intel Mac mini, Reaper, Logic) is still
 outstanding — see RELEASE_GATES.md.
+
+## Zero-latency ADAA revision (2026-12-20, later)
+
+The oversampled ceiling above was replaced the same day under Gary's
+no-latency ruling. Re-measured through the rebuilt Linux VST3
+(pedalboard, 48 kHz):
+
+- Latency: 0 samples reported; impulse first-nonzero at sample 0.
+- Ceiling: Glue 0, Output +12 dB, -6 dBFS sine peaks at -0.51 dBFS
+  (1 kHz) and -1.08 dBFS (10 kHz), never above 0 dBFS. Clip off peaks
+  at +4.98 dBFS under the same drive.
+- Aliasing, 10 kHz sine at 0.9 amplitude: strongest alias bin -29.3 dB
+  relative to fundamental at +6 dB drive and -21.7 dB at +12 dB.
+  Plain tanh under identical conditions measures -16.5 / -11.7 dB, so
+  ADAA recovers about 13 / 10 dB. The retired 4x-oversampled ceiling
+  measured -99.4 dB but reported filter latency; that trade is now
+  explicitly rejected in favour of zero latency.
+- CPU: 35 s of stereo audio rendered in about 0.21 s through
+  pedalboard (roughly 160x realtime, host overhead included).
+- A/B listening renders (Final Decree and Iron Coronation, Mix Bus
+  Glue preset, level-matched) sit in the review workspace
+  `ab-listening/`; difference signal measures about -17 dB below dry.
