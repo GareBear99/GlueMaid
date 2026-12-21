@@ -95,9 +95,9 @@ private:
     // acting on the DSP (steady/dense patterns glued firmer,
     // punchy/sparse patterns left alive) and classifying the
     // pattern on the meter under the button panel.
-    // CRUSH is first in the stack, above Punch, Soft, Clip and
-    // Smart Glue (Gary's placement). All five buttons are uniform.
-    juce::ToggleButton crush, punch, soft, clip, smartGlue;
+    // CRUSH is first in the stack, above Punch, Soft, Clip,
+    // Feedback and Smart Glue (Gary's placement). All six uniform.
+    juce::ToggleButton crush, punch, soft, clip, feedback, smartGlue;
     juce::ComboBox presetBox;
     juce::TooltipWindow tooltipWindow { this, 600 };
 
@@ -159,7 +159,7 @@ private:
     using BAttach = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     std::unique_ptr<Attach> aGlue, aSc, aMix, aRange, aOut;
-    std::unique_ptr<BAttach> aCrush, aPunch, aSoft, aClip, aSmartGlue;
+    std::unique_ptr<BAttach> aCrush, aPunch, aSoft, aClip, aFeedback, aSmartGlue;
 
     void setupKnob (juce::Slider& s, const juce::String& name,
                     const juce::String& suffix, const juce::String& tooltip);

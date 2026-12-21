@@ -680,6 +680,11 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
                  "Wider knee, lower ratio, slower timing: gentler, vintage-leaning glue.");
     setupToggle (clip,   "Clip",
                  "Zero-latency ADAA tanh ceiling at 0 dBFS. Unity gain on quiet material.");
+    setupToggle (feedback, "Feedback",
+                 "Feedback: detector senses the post-gain-reduction "
+                 "signal (SSL/API OLD topology) -- softer effective "
+                 "ratio, program-dependent grab. Off is the approved "
+                 "feedforward detector.");
     // Smart Glue replaces the old bypass button. Bypass itself is
     // a host command only (the DAW's own bypass), never a button
     // taking panel space from the sound.
@@ -717,6 +722,7 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     aPunch  = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::punch, punch);
     aSoft   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::soft, soft);
     aClip   = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::clip, clip);
+    aFeedback = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::feedback, feedback);
     aSmartGlue = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::smartGlue, smartGlue);
 
     // SliderAttachment installs its own ink formatter; restore ours.
@@ -1730,16 +1736,16 @@ void GlueMaidAudioProcessorEditor::resized()
 
     auto toggleCol = r.removeFromRight (S (128.0f));
     const int toggleColX = toggleCol.getX();
-    // Five uniform buttons, CRUSH first above Punch, Soft, Clip
-    // and Smart Glue. The stack is tightened just enough (23
-    // high, 5 gap) to fit the fifth button while keeping a clean
-    // gap above the pattern meter in the footer section, without
-    // moving the display, knobs, or panel size.
-    toggleCol.removeFromTop (S (12.0f));
-    for (auto* b : { &crush, &punch, &soft, &clip, &smartGlue })
+    // Six uniform buttons, CRUSH first above Punch, Soft, Clip,
+    // Feedback and Smart Glue. Tightened to 20 high, 4 gap, 8 top
+    // so the stack occupies exactly the approved footprint
+    // (8 + 6*24 = 152 = 12 + 5*28) and the pattern meter, display,
+    // knobs and panel size do not move.
+    toggleCol.removeFromTop (S (8.0f));
+    for (auto* b : { &crush, &punch, &soft, &clip, &feedback, &smartGlue })
     {
-        b->setBounds (toggleCol.removeFromTop (S (23.0f)));
-        toggleCol.removeFromTop (S (5.0f));
+        b->setBounds (toggleCol.removeFromTop (S (20.0f)));
+        toggleCol.removeFromTop (S (4.0f));
     }
     // Pattern analyzer meter near the bottom in the footer
     // section, clean under the button boxed area: same column

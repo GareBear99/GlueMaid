@@ -10,17 +10,19 @@ const std::vector<GlueMaidAudioProcessor::Preset>& GlueMaidAudioProcessor::getPr
     // Range ships at -70 dB (full) in every factory preset, so
     // no preset changes sound: Range is a ceiling the user pulls
     // in, not a new always-on character.
+    // Feedback ships off in every preset: topology is a voicing
+    // the user switches on, not a silent change to approved presets.
     // Only the two presets whose character calls for a crushed
     // parallel path underneath -- Dark / Heavy Bus and Parallel
     // Smash -- ship with it on.
     static const std::vector<Preset> presets = {
-        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true,  false, -70.0f },
-        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true,  false, -70.0f },
-        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true,  false, -70.0f },
-        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true,  false, -70.0f },
-        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true,  true,  -70.0f },
-        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true,  true,  -70.0f },
-        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false, false, -70.0f },
+        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true,  false, -70.0f, false },
+        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true,  false, -70.0f, false },
+        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true,  false, -70.0f, false },
+        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true,  false, -70.0f, false },
+        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true,  true,  -70.0f, false },
+        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true,  true,  -70.0f, false },
+        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false, false, -70.0f, false },
     };
     return presets;
 }
@@ -41,15 +43,16 @@ GlueMaidAudioProcessor::GlueMaidAudioProcessor()
     smartGlueParam = apvts.getRawParameterValue (IDs::smartGlue);
     crushParam = apvts.getRawParameterValue (IDs::crush);
     rangeParam = apvts.getRawParameterValue (IDs::range);
+    feedbackParam = apvts.getRawParameterValue (IDs::feedback);
     bypassParam = apvts.getRawParameterValue (IDs::bypass);
 
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range, IDs::feedback })
         apvts.addParameterListener(id, this);
 }
 
 GlueMaidAudioProcessor::~GlueMaidAudioProcessor()
 {
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range, IDs::feedback })
         apvts.removeParameterListener (id, this);
 }
 
@@ -98,6 +101,7 @@ void GlueMaidAudioProcessor::applyPreset (int index)
     set (IDs::smartGlue, p.smartGlue ? 1.0f : 0.0f);
     set (IDs::crush,     p.crush     ? 1.0f : 0.0f);
     set (IDs::range,     p.range);
+    set (IDs::feedback,  p.feedback ? 1.0f : 0.0f);
     dirty.store (true, std::memory_order_release);
 }
 
@@ -161,6 +165,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlueMaidAudioProcessor::crea
     layout.add(std::make_unique<P>(juce::ParameterID{IDs::range, 1}, "Range",
                  juce::NormalisableRange<float>(-70.f, 0.f, 0.01f, 2.2f), -70.f,
                  Attr().withLabel ("dB")));
+    // Feedback topology: off = approved feedforward detector;
+    // on = detector senses the post-gain-reduction signal
+    // (SSL/API OLD character, PAPER 4.10). Default off and off
+    // in every factory preset, so sessions restore identically.
+    layout.add(std::make_unique<B>(juce::ParameterID{IDs::feedback, 1}, "Feedback", false));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::bypass, 1}, "Bypass", false));
 
     return layout;
@@ -206,11 +215,14 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     makeupSm.reset(sr, 0.05);
     crushSm.reset(sr, 0.12); // ~120 ms blend ramp: no click or step on toggle
     rangeSm.reset(sr, 0.02); // 20 ms cap ramp: automation cannot click
+    feedbackSm.reset(sr, 0.12); // topology ramp: no detector step
     mixSm.setCurrentAndTargetValue (clamp01 (mixParam->load() / 100.0f));
     outSm.setCurrentAndTargetValue (dbToLin (outputParam->load()));
     makeupSm.setCurrentAndTargetValue (1.0f);
     crushSm.setCurrentAndTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
     rangeSm.setCurrentAndTargetValue (juce::jlimit (0.0f, 70.0f, -rangeParam->load()));
+    feedbackAmt = feedbackParam->load() > 0.5f ? 1.0f : 0.0f;
+    feedbackSm.setCurrentAndTargetValue (feedbackAmt);
 
     env = 0.0f;
     grSmoothDb = 0.0f;
@@ -255,7 +267,19 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
     const float smartTarget = smartGlueParam->load() > 0.5f ? 1.0f : 0.0f;
     const float smartCoeff = 1.0f - std::exp (-(float) numSamples / (0.120f * sr));
     smartAmt += smartCoeff * (smartTarget - smartAmt);
-    const float density = clamp01 ((grAvgDb - 1.25f) / 3.75f);
+    // Smart density must read the program pattern, not the
+    // topology: feedback legitimately applies less gain
+    // reduction at the same settings (PAPER 4.10, effective
+    // ratio softens by 1/(1+k), k = 1-1/R), so raw averaged GR
+    // would collapse the steadiness term and hinder Smart Glue
+    // in feedback mode (measured: song mean GR 5.16 -> 1.01 dB,
+    // density term to zero). Scale by the inverse softening
+    // using the previous target ratio to estimate the equivalent
+    // feedforward GR for steering only; makeup, meters and the
+    // pattern analyzer still read applied GR actually heard.
+    const float smartGrAvgDb = grAvgDb * (1.0f + feedbackAmt
+        * (1.0f - 1.0f / juce::jmax (targetRatio, 1.2f)));
+    const float density = clamp01 ((smartGrAvgDb - 1.25f) / 3.75f);
     const float steady = clamp01 (1.2f * sustain) * density;
     // Audited 2026-12-21: with the raw crest map, real punchy
     // material (crest estimate ~2.4, t ~0.18) barely steered at
@@ -266,7 +290,7 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
     // steady material are barely affected because their averaged
     // gain reduction already suppresses this term.
     const float sparsePunch = clamp01 (2.2f * t)
-                              * clamp01 (1.0f - grAvgDb / 6.0f);
+                              * clamp01 (1.0f - smartGrAvgDb / 6.0f);
     lastSteady = steady;
     lastSparsePunch = sparsePunch;
 
@@ -395,6 +419,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     // Smart-adapted bounded blend when Smart Glue is on.
     crushSm.setTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
     rangeSm.setTargetValue (juce::jlimit (0.0f, 70.0f, -rangeParam->load()));
+    feedbackSm.setTargetValue (feedbackParam->load() > 0.5f ? 1.0f : 0.0f);
     outSm.setTargetValue (dbToLin (outputParam->load()));
     const bool clipOn = clipParam->load() > 0.5f;
 
@@ -549,8 +574,25 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // the end of the previous sample: q = clamp(m/2 dB).
         relChargeLocal = clamp01 (grMemoryLocal / 2.0f);
         const float envRelC = envRelTable[(int) (relChargeLocal * 511.0f)];
-        const float coeff = (d > envLocal) ? atkC : envRelC;
-        envLocal = d + coeff * (envLocal - d);
+        // Feedback topology (PAPER 4.10): with amount a in [0,1]
+        // the main detector senses d scaled by the previous
+        // sample's applied gain reduction, d_det = d *
+        // 10^(-a*y_prev/20), i.e. the post-gain-reduction signal
+        // (before makeup/mix/CRUSH/ceiling, which are presentation
+        // gains, not the gain element the detector wraps). a=0 is
+        // exactly the approved feedforward detector; a=1 is full
+        // feedback. One-sample loop delay, loop slope
+        // (1-1/R) <= 5/6 < 1, envelope/gain smoothers are convex
+        // combinations, Range still caps y after smoothing, so
+        // the loop is bounded and cannot run away (measured at
+        // extremes in PAPER 4.10). CRUSH keeps sensing raw d:
+        // parallel density stays feedforward-predictable, as with
+        // Range and dual release.
+        feedbackAmt = feedbackSm.getNextValue();
+        const float dDet = (feedbackAmt > 0.0f)
+            ? d * dbToLin (-feedbackAmt * grSmoothLocal) : d;
+        const float coeff = (dDet > envLocal) ? atkC : envRelC;
+        envLocal = dDet + coeff * (envLocal - dDet);
 
         // Soft-knee static curve (Giannoulis, Massberg & Reiss 2012, eq. 4):
         // knee width distributed equally either side of threshold.

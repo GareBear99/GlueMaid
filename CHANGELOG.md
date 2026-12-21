@@ -19,6 +19,18 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ### The Alpha, complete
 
+- **Feedback detector topology.** Switchable FEEDBACK button
+  (sixth uniform button, CRUSH still first), off by default and
+  in every preset so the approved feedforward sound is unchanged.
+  The detector senses the post-gain-reduction signal; static GR
+  slope softens exactly from k=1-1/R to k/(1+k) (measured 0.611
+  to 0.379, effective ratio 2.57 to 1.61 at Mix Bus Glue).
+  Smart Glue steering reads equivalent feedforward GR so its
+  density term does not collapse in feedback; CRUSH stays
+  feedforward; Range still caps applied GR exactly; stability
+  measured at Glue 100 extremes across sample rates and block
+  sizes, no oscillation, latency 0. Paper section 4.10.
+
 - **Range gain-reduction cap.** The Ableton/Cytomic Range control
   GlueMaid lacked, original implementation: -70 dB FULL (default
   and every preset, approved sound unchanged) to 0 dB (no

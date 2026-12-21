@@ -249,6 +249,33 @@ Bench compressor suite gained a range_cap mode for this
 measurement (cap adherence, engaged loudness, uncapped control).
 
 
+## Feedback detector topology, measured 2026-12-21
+
+FEEDBACK button (sixth uniform button, CRUSH still first, stack
+footprint unchanged), off by default and in every preset, so the
+approved feedforward sound is unchanged. Detector senses
+d * 10^(-a*y/20), post-gain-reduction, a ramped over ~120 ms;
+CRUSH stays feedforward, Range still caps applied GR exactly,
+dual release shared (PAPER section 4.10). Static slope -12 to
+0 dBFS input: feedforward 0.611 (ratio 2.57 = k), feedback
+0.379 (effective ratio 1.61 = k/(1+k), exact theory). Final
+Decree 60-80 s, Mix Bus Glue, Smart on, CRUSH on: feedforward
+RMS/peak/crest -15.05/-3.70/11.35, mean GR 5.16 dB, spread
+1.08 dB; feedback -13.74/-2.85/10.89, mean GR 2.20 dB, spread
+2.44 dB; level-matched feedback peak -4.16 dBFS, crest
+10.89 dB. Smart steering reads equivalent feedforward GR so
+density does not collapse in feedback (targets identical,
+Smart on beats off -13.74 vs -14.13 dBFS CRUSH on). Isolated
+burst recovery to 1 dB: 275 ms feedforward, 136 ms feedback.
+Stability extremes (Glue 100, Smart+CRUSH, Range -1.5/FULL,
+44.1-192 kHz, blocks 16/8192, full-scale sine/noise/square):
+all finite, max GR 17.59 dB settled without oscillation, cap
+tail exactly 1.50 dB, latency 0. Toggle steps 0.0125/0.0117
+vs 0.0099/0.0111 baselines, mono=stereo, blocks identical RMS,
+state exact, presets all feedback off. ARC Audio Bench gained
+a topology mode (slope softening, synthetic pass/fail controls).
+
+
 ## Presets, measured
 
 Same 14 s Final Decree stretch. CRUSH ships on only where the preset
@@ -317,7 +344,7 @@ character calls for it.
   are included in this first Alpha release as a bonus; following
   releases Void Gold comes only with the full Maid suite.
 - Editor eye-checked at 800x521, 960x625 and 1440x938: CRUSH first,
-  five uniform buttons, separation line clear of the OUTPUT ticks,
+  six uniform buttons (Feedback between Clip and Smart Glue), separation line clear of the OUTPUT ticks,
   pattern meter legible and off the rim at every size.
 
 ## Against the top glue compressors

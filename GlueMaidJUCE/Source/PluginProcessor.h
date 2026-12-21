@@ -55,6 +55,10 @@ public:
         // effectively unlimited; -6 = gain reduction never
         // exceeds 6 dB; 0 = no main-path compression).
         static constexpr const char* range = "range";
+        // Feedback detector topology (PAPER 4.10): detector senses
+        // post-gain-reduction signal. Off by default, every preset
+        // off, so approved feedforward sound is unchanged.
+        static constexpr const char* feedback = "feedback";
         // Host-command bypass only: no editor button. The DAW's own
         // bypass command drives this standard parameter.
         static constexpr const char* bypass = "bypass";
@@ -102,6 +106,7 @@ public:
         // gain reduction and memory in dB, release charge 0..1.
         float grAppliedDb, grMemoryDb, relCharge;
         float rangeCapDb; // current smoothed cap magnitude, dB
+        float feedbackAmt; // smoothed topology amount 0..1
     };
     SmartState getSmartState() const
     {
@@ -111,13 +116,13 @@ public:
                  crushBlendTarget, crestSmooth, grAvgDb,
                  lastSteady, lastSparsePunch,
                  grSmoothDb, grMemoryDb, relCharge,
-                 rangeSm.getCurrentValue() };
+                 rangeSm.getCurrentValue(), feedbackAmt };
     }
 
     struct Preset
     {
         const char* name;
-        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue; bool crush; float range;
+        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue; bool crush; float range; bool feedback;
     };
     static const std::vector<Preset>& getPresets();
 
@@ -150,6 +155,7 @@ private:
     std::atomic<float>* smartGlueParam = nullptr;
     std::atomic<float>* crushParam = nullptr;
     std::atomic<float>* rangeParam = nullptr;
+    std::atomic<float>* feedbackParam = nullptr;
     std::atomic<float>* bypassParam = nullptr;
 
     // Sidechain HP (detector only), one per channel (mono uses [0]).
@@ -208,6 +214,10 @@ private:
     // automating Range never clicks: the applied gain reduction
     // follows the ramped cap instead of stepping to it.
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> rangeSm;
+    // Feedback amount 0..1 ramped ~120 ms so switching topology
+    // never clicks or steps the detector level.
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> feedbackSm;
+    float feedbackAmt = 0.0f;
 
     // Derived compressor targets (smoothed over time, see updateTargets).
     float targetThreshDb = -18.0f;

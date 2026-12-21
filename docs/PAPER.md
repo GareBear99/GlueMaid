@@ -27,7 +27,8 @@ a fixed, measured trajectory, while a crest-factor analysis of the program
 material sets attack and release from the material itself — transient
 material gets a slower attack and faster recovery, sustained material gets
 a lower threshold, slower release and more gain reduction. The detector is
-feedforward, mean-absolute, stereo-linked, and high-pass filtered in the
+mean-absolute, stereo-linked, feedforward by default with a
+switchable feedback topology (Section 4.10), and high-pass filtered in the
 sidechain so bass weight does not pump the bus. Smart Glue classifies the
 pattern the glue is reacting to — crest factor, gain-reduction density and
 rhythm regularity — and steers threshold, ratio, knee, timing and makeup
@@ -71,8 +72,8 @@ blend [4].
 
 GlueMaid takes that lineage and collapses it into a macro. Instead of
 exposing threshold, ratio, knee, attack and release as five interacting
-controls, it exposes one amount control (Glue), five uniform buttons in
-panel order — CRUSH, Punch, Soft, Clip and Smart Glue — a sidechain
+controls, it exposes one amount control (Glue), six uniform buttons in
+panel order — CRUSH, Punch, Soft, Clip, Feedback and Smart Glue — a sidechain
 high-pass frequency, a parallel mix and an output trim. There is
 deliberately no bypass button wasting panel space: bypass is a standard
 host command only, warm and bit-identical (Section 5), and Smart Glue sits
@@ -111,10 +112,11 @@ exactly. GlueMaid is feedforward: the detector reads the dry input, so its
 static curve (Section 4) is a closed-form function of the input level, and
 the measurements in Section 7 verify the implementation against that
 function. The API 2500's NEW/OLD switch is the best-known commercial
-precedent for treating topology as a voicing choice [4]; GlueMaid fixes
-the choice at feedforward for predictability in a macro design, where the
-user cannot compensate for feedback's level-dependent ratio with separate
-threshold and ratio controls.
+precedent for treating topology as a voicing choice [4]; GlueMaid originally fixed
+the choice at feedforward for predictability in a macro design; it now
+offers feedback as a switchable topology (Section 4.10), off by default
+and in every preset, so the approved feedforward sound is the default
+and feedback's softer effective ratio is a voicing the user chooses.
 
 ### 2.2 The soft-knee gain computer
 
@@ -710,13 +712,144 @@ underneath is not bounded by Range, so total density with CRUSH
 on is not capped even though main-path gain reduction is.
 
 
+### 4.10 Feedback detector topology
+
+Until this revision the detector was feedforward only, and
+Section 2.1 recorded that as a deliberate macro-design choice.
+Gary ordered the feedback topology modelled on 2026-12-21. It
+is implemented as a switchable topology, not a replacement:
+the FEEDBACK button (sixth uniform button, between Clip and
+Smart Glue; CRUSH remains first, the stack occupies exactly
+its previous footprint) is a real saved, automatable parameter,
+off by default and off in every factory preset, so existing
+sessions, presets and the approved feedforward sound are
+unchanged until the user switches it on. The API 2500's
+NEW (feedforward) / OLD (feedback) switch is the commercial
+precedent for topology as a voicing choice [4], and
+Giannoulis, Massberg and Reiss analyse the two topologies'
+static and dynamic consequences [6]; McNally's formulation
+covers the log-domain gain computer both share [17]. No
+circuit is modelled and no SSL component behaviour is claimed:
+this is the topology, in the dB domain, original code.
+
+Mechanism. Let d be the stereo-linked sidechain-high-passed
+detector signal of Section 4.1, y the applied gain reduction
+in dB from the previous sample, and a in [0,1] the smoothed
+topology amount (about 120 ms ramp, so switching cannot step
+the detector level or click). The main detector senses
+
+  d_det = d * 10^(-a*y/20),
+
+the post-gain-reduction signal, before makeup, Mix, CRUSH and
+the ceiling, which are presentation gains outside the gain
+element the detector wraps. At a = 0 this is exactly the
+approved feedforward detector; at a = 1 the detector wraps
+the gain element, the SSL/API OLD arrangement. Everything
+else is shared: the same envelope, soft-knee curve, dual
+release memory (Section 4.8), Range cap (Section 4.9, still
+bounding applied y exactly after smoothing), makeup and
+ceiling. CRUSH deliberately keeps sensing the raw feedforward
+d, for the same reason it is uncapped and single-release:
+parallel density stays predictable while the main path takes
+the topology character.
+
+Static consequence, exact. Above the knee, feedforward depth
+is y = k(x - T) with k = 1 - 1/R. Feedback solves
+y = k(x - y - T), hence y = k/(1+k) (x - T): the effective
+ratio softens from R to 1/(1 - k/(1+k)) and gain reduction
+is shallower at identical settings, which is the documented
+feedback character, not a fault to compensate away. Measured
+static curve, Mix Bus Glue, Smart Glue off, Clip off, 1 kHz
+sine settled (threshold -21.77 dB, ratio 2.57, knee 5.80 dB):
+
+| Input peak | Feedforward GR | Feedback GR |
+|---|---|---|
+| -20 dBFS | 0.14 dB | 0.12 dB |
+| -12 dBFS | 5.32 dB | 3.30 dB |
+| -6 dBFS | 8.99 dB | 5.58 dB |
+| -3 dBFS | 10.82 dB | 6.72 dB |
+| 0 dBFS | 12.65 dB | 7.85 dB |
+
+Slope between -12 and 0 dBFS input: feedforward 0.611
+(effective ratio 2.57, exactly k), feedback 0.379
+(effective ratio 1.61, exactly k/(1+k) = 0.379). The
+implementation is the equation, measured.
+
+Smart Glue interaction, found and fixed. Smart density reads
+averaged gain reduction, which feedback legitimately reduces,
+so the first feedback build collapsed the steadiness term on
+the song (mean GR 5.16 to 1.01 dB, density term to zero,
+threshold/ratio steering lost). Smart steering now reads the
+equivalent feedforward GR, grAvg * (1 + a*(1 - 1/R)), the
+inverse of the static softening, for steering only; makeup,
+meters and the pattern analyzer still read applied GR
+actually heard. After the fix, Smart targets on the song are
+identical in both topologies (threshold -22.83 dB, ratio
+3.48) and Smart Glue on still beats off in feedback mode
+below.
+
+Measured on The Final Decree 60-80 s, 4 s pre-roll, Mix Bus
+Glue (GR from the meter stream):
+
+| Topology | Smart | CRUSH | RMS / peak / crest | Mean GR | GR spread |
+|---|---|---|---|---|---|
+| Feedforward | on | off | -15.92 / -4.29 / 11.63 | 5.16 dB | 1.08 dB |
+| Feedforward | on | on | -15.05 / -3.70 / 11.35 | 5.16 dB | 1.08 dB |
+| Feedback | on | off | -14.46 / -3.29 / 11.16 | 2.20 dB | 2.44 dB |
+| Feedback | on | on | -13.74 / -2.85 / 10.89 | 2.20 dB | 2.44 dB |
+| Feedback | off | on | -14.13 / -3.01 / 11.12 | 1.53 dB | 0.75 dB |
+
+Level-matched to the feedforward CRUSH-on render, feedback
+measures RMS -15.05 dBFS, peak -4.16 dBFS, crest 10.89 dB:
+at equal loudness it holds peaks 0.46 dB lower with 0.46 dB
+less crest, the softer-ratio density trade. Ballistics on
+synthetic bursts (Smart Glue on): isolated 80 ms burst peak
+GR 8.02 dB feedforward recovering to 1 dB in 275 ms, against
+5.78 dB and 136 ms feedback; repeated bursts every 250 ms
+hold 11.42 dB before each hit feedforward against 6.09 dB
+feedback. Feedback grabs less and lets go sooner at the same
+Glue; the user who wants the same depth turns Glue up, which
+is how the hardware behaves.
+
+Stability. The loop slope k = 1 - 1/R is at most 5/6 (ratio
+clamped to 6), the one-sample loop delay and both smoothers
+are convex combinations, applied GR is bounded by Range when
+engaged and by the static curve otherwise, and every rate is
+in seconds. Measured worst cases — Glue 100, Smart Glue and
+CRUSH on, Punch off, Range -1.5 dB and FULL, full-scale
+55 Hz sine, noise and square wave, sample rates
+44.1-192 kHz, block sizes 16 and 8192 — all finite, maximum
+GR 17.59 dB at FULL settling to a 17.44-17.59 dB band with
+no oscillation, exactly 1.50 dB tail GR under the -1.5 dB
+cap, latency 0 at every rate. Range in feedback on punchy
+material at Glue 85 binds exactly (mean/max 3.00/3.00 dB at
+-3 dB, max 1.50 dB at -1.5 dB). Toggling FEEDBACK mid-render
+on steady material: maximum sample steps 0.0125 and 0.0117
+against 0.0099/0.0111 baselines, no click measured. Mono and
+stereo sample-identical, block sizes 16-8192 identical RMS
+(-14.564 dBFS), sample rates settled within 0.002 dB, state
+recall exact, all seven presets carry feedback off.
+
+Honest flags. Feedback at identical settings is simply less
+compression: mean song GR falls from 5.16 to 2.20 dB and the
+GR spread (pumping index) rises from 1.08 to 2.44 dB because
+the shallower trace swings proportionally more; neither is
+hidden, and matching depth means more Glue. The detector
+wraps the gain element only, not makeup/Mix/ceiling, so this
+is topology character, not an SSL circuit model: VCA harmonic
+character remains unmodelled (Section 9). The ARC Audio Bench
+compressor suite gained a topology mode for this measurement
+(feedforward slope k versus feedback slope k/(1+k), synthetic
+true-feedback pass, feedforward-relabelled and unity fail).
+
+
 ## 5. Implementation notes
 
 GlueMaid is a JUCE plugin (VST3/AU/Standalone), C++20, JUCE 8.0.0 pinned,
 version 1.0.0 Alpha in the CMake project, the plugin version reported to
 hosts and the editor footer. Parameter IDs and defaults are stable across
 versions; state is stored as APVTS XML including the current factory
-program, and Smart Glue, CRUSH and Range are saved, automatable parameters like
+program, and Smart Glue, CRUSH, Range and Feedback are saved, automatable parameters like
 every other control. Seven factory presets are exposed as host programs
 (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight, Dark / Heavy Bus,
 Parallel Smash, Soft Vintage); CRUSH ships on only in Dark / Heavy Bus
@@ -992,7 +1125,7 @@ Section 5 and the stress evidence above.
 
 | | SSL G-series [1] | Fairchild 670 [2] | Neve 33609 [3] | API 2500 [4] | GlueMaid |
 |---|---|---|---|---|---|
-| Topology | VCA, detector from stereo sum | Variable-mu tube | Diode bridge | VCA, feedforward/feedback switchable | Feedforward, mean-absolute detector |
+| Topology | VCA, detector from stereo sum | Variable-mu tube | Diode bridge | VCA, feedforward/feedback switchable | Feedforward default, switchable feedback (§4.10), mean-absolute detector |
 | Ratio | 2/4/10:1 stepped | Level-dependent | Stepped + limiter section | Stepped | 1.4–4:1 from Glue macro |
 | Knee | Shifts with ratio | Soft, level-dependent | — | Soft/medium/hard | 4–8 dB (10–16 Soft), from macro |
 | Attack | 0.1–30 ms stepped | Fixed curves | Fast/slow | Stepped | 10–56 ms program-dependent |
@@ -1054,6 +1187,11 @@ compression, and Section 9 lists those limits plainly.
   numbers, and the deeper mean gain reduction on dense material
   costs about 0.2 dB of song RMS at unchanged crest, as measured in
   Section 4.8.
+- **Feedback is topology, not circuit modelling.** The detector
+  wraps the gain element only (Section 4.10); VCA harmonic
+  character is unmodelled, feedback is shallower at identical
+  settings by design, and matching feedforward depth means
+  turning Glue up.
 - **CRUSH recipe is a bench result.** Parallel compression is
   established studio practice with no single primary DSP paper; the
   CRUSH numbers are measured, the recipe is ours, and no literature
@@ -1088,7 +1226,7 @@ compression, and Section 9 lists those limits plainly.
 
 GlueMaid does one job: it makes a bus sit together with one knob, using
 program-dependent timing derived from crest factor, a soft-knee
-feedforward gain computer, detector high-pass filtering, linked gain,
+gain computer with switchable feedforward/feedback topology, detector high-pass filtering, linked gain,
 parallel blend and an honest ceiling. The 1.0.0 Alpha completes that
 design with Smart Glue pattern-adaptive steering in place of a bypass
 button, a pattern analyzer that shows why the glue is reacting as it
