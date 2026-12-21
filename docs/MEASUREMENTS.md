@@ -1,4 +1,4 @@
-# GlueMaid — Measurements (0.2.0-beta.1, 2026-12-20)
+# GlueMaid — Measurements (core DSP 2026-12-20; 1.0.0 Alpha audit in BENCHMARK.md)
 
 Method: Linux VST3 built from this repo (JUCE 8.0.5 local checkout for the
 measurement build; CMake pins JUCE 8.0.0 via FetchContent), rendered
@@ -10,7 +10,11 @@ preset/state and music figures below were measured on the build whose
 clip ceiling was still the 4x-oversampled tanh; the compressor behaviour
 they describe is unchanged, but every clip and latency figure from that
 pass is superseded by the zero-latency ADAA revision section at the end
-of this document, which is the current truth.
+of this document, which is the current truth for the ceiling. The
+complete 1.0.0 Alpha measurements (Smart Glue, CRUSH, pattern
+analyzer, presets, lock-free stress evidence) are in
+`docs/BENCHMARK.md` and Section 7 of `docs/PAPER.md`; this document
+remains the dated core-DSP measurement record it describes.
 
 ## The frozen-controls fault, measured on the original build
 

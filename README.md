@@ -175,9 +175,9 @@ AU on macOS. macOS 11.0 or later.
 | Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS |
 | Smart Glue | on/off | on | Pattern-adaptive glue: crest/density pattern steers threshold, ratio, knee, timing and makeup within bounded limits; the pattern meter shows the classification. No bypass button — bypass is the host's own command |
 
-Automatic makeup gain adds up to +6 dB from Glue amount plus a quarter of
-the average gain reduction, plus up to +1.6 dB more from Smart Glue on
-steady, dense material.
+Automatic makeup gain adds up to +3.6 dB from Glue amount plus a quarter of
+the average gain reduction, plus up to +2 dB more from Smart Glue on
+steady, dense material, capped at +7 dB total.
 
 **Factory presets:** Init · Gentle Cohesion · Mix Bus Glue · Drum Bus
 Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.

@@ -86,7 +86,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   regularity, and Smart Glue adapts the DSP to that same pattern
   within bounded limits — steady, dense material gets a lower
   threshold, firmer ratio, narrower knee, faster timing and up
-  to +1.6 dB more makeup; punchy, sparse material gets the
+  to +2 dB more makeup (capped at +7 dB total); punchy, sparse material gets the
   opposite so transients stay alive. The amount ramps over
   ~120 ms so toggling never steps the sound. The first dot is
   now matte white with a soft 3D dome, warm like the gold button

@@ -12,7 +12,7 @@ structure so readers can compare plugins apples-to-apples.
 - `docs/PAPER.md` — design paper; `docs/MEASUREMENTS.md` — measured results;
   `tools/measure_gluemaid.py` — pedalboard measurement harness
 
-## Current state (0.2.0-beta.1)
+## Current state (1.0.0 Alpha, 2026-12-21)
 - Editor: clean white marble panel, balanced gold gloss trim and knob
   bezels, boxed MAID wordmark, cyber-angle toggle box; 960x625 default,
   resizable 800x521 to 1440x938.
@@ -22,9 +22,16 @@ structure so readers can compare plugins apples-to-apples.
 - Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
   gain-reduction queue; no locks on the audio thread.
 - Seven factory presets, exposed as host programs and in the editor.
-- Packaged builds are unsigned and not notarized, pricing is an open
-  decision, and the latest code has not been pushed yet because GitHub
-  verification is still pending.
+- Smart Glue pattern-adaptive steering replaces the bypass button
+  (host-command bypass only, warm and bit-identical); CRUSH parallel
+  path is first in the button panel; pattern analyzer meter sits
+  clean near the bottom in the footer section, off the rim, greyed
+  N/A when Smart Glue is off; three dots (matte white, warm, Void
+  Gold) included in this first Alpha as a bonus.
+- Packaged builds are unsigned and not notarized; the Alpha is not
+  released and not Ableton-proven yet. Approved Maid pricing:
+  individual Plus $20 USD, suite $99 USD, holiday sale $50 USD;
+  GlueMaid Lite free and standalone.
 
 ## Build
 `.github/workflows/build.yml` runs on any `v*` tag (or manual dispatch).

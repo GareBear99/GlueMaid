@@ -1,11 +1,13 @@
 # GlueMaid — itch.io / KVR release packet (prepared, NOT published)
 
-Status: prepared 2026-12-20. Nothing here has been submitted or published.
-Pricing is an open decision (see README "Pricing"); do not publish with a
-price until that call is made. The current build is version
-0.2.0-beta.1, unsigned and not notarized, and the latest code has not
-been pushed yet because GitHub verification is still pending, so the
-macOS and Windows CI builds have no green run behind them yet.
+Status: prepared 2026-12-20, updated 2026-12-21 for 1.0.0 Alpha.
+Nothing here has been submitted or published. Approved Maid pricing:
+individual Plus plugins $20 USD, complete suite $99 USD, suite
+$50 USD on holiday sale; GlueMaid Lite is free and standalone. The
+current build is version 1.0.0 Alpha, unsigned and not notarized,
+not released and not Ableton-proven yet, so the macOS and Windows CI
+builds have no green run behind them yet and Ableton proof stands
+before release.
 
 ## itch.io listing draft
 
@@ -17,8 +19,8 @@ macOS and Windows CI builds have no green run behind them yet.
   wordmark, cyber-angle toggle box, 960x625 default size)
 - **Tags (10):** audio-plugin, vst3, compressor, mixing, mastering,
   drum-bus, mix-bus, music-production, juce, dynamics
-  (pricing is still open, so no price tag is claimed here; adjust the
-  tag set once that decision lands)
+  (GlueMaid Lite is free and standalone, so no price tag is claimed
+  for the Lite listing; Plus/suite pricing is in the status note)
 - **Theme:** background `#f7f3ea`, panels `#fffdf8`, text `#1a1712`,
   links `#9a7b2d`, accent `#c9a227` — matched to the clean white marble
   and balanced gold editor finish
@@ -92,4 +94,4 @@ gate closes first.)
       measurement pass (recorded in `docs/MEASUREMENTS.md`)
 - [ ] Final before/after audio re-rendered from the publish build,
       loudness matched, metadata stripped
-- [ ] Version tag cut (`v0.2.0-beta.1` or later) and CI artefacts verified
+- [ ] Version tag cut (`v1.0.0-alpha` or later) and CI artefacts verified
