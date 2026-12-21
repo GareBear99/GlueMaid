@@ -45,7 +45,7 @@ smoother and more cohesive without a page of compressor controls.
 
 **GlueMaid Lite is free and standalone.** It opens on the clean white
 marble Lite theme — balanced gold gloss trim, boxed MAID wordmark — with
-three dots under the visualizer's left corner: dark, warm, and Void Gold.
+three dots under the visualizer's left corner: matte white, warm, and Void Gold.
 The full version goes through the one Maid suite pickup
 place, alongside the rest of the Maid Audio plugins.
 
@@ -53,11 +53,11 @@ place, alongside the rest of the Maid Audio plugins.
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts black (first, dark dot), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass, and the third dot is Void Gold.*
+*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts on the first, matte white dot (black glass), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass, and the third dot is Void Gold.*
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold.*
+*Warm backdrop selected — second dot ringed in the original gold. Under the button panel, the pattern analyzer meter shows the gain-reduction pattern the glue is reacting to, with the Smart toggle beside it classifying that pattern (steady, punchy, dense, sparse) from crest, transient density and rhythm regularity. Analysis only — the sound does not change.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
@@ -241,7 +241,7 @@ host verification in Live/Reaper/Logic, 192 kHz and 30-minute session
 stability, signing/notarization, and green CI for the macOS and Windows
 builds — are tracked in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
-- **Lite** — free, standalone. Opens on the white Lite theme; dark, warm and Void Gold on the three dots.
+- **Lite** — free, standalone. Opens on the white Lite theme; matte white, warm and Void Gold on the three dots.
 - **Full** — through the Maid suite pickup place; pricing to be decided.
 
 ## 🐛 Known Issues

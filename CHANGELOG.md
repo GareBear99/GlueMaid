@@ -7,8 +7,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Pattern analyzer meter with Smart toggle.** Under the button
+  panel, a meter shows the real gain-reduction pattern of the
+  last ~9 seconds; the Smart toggle beside it classifies that
+  pattern (steady, punchy, dense, sparse, silent) from crest
+  factor, transient density and gain-reduction rhythm regularity,
+  with a regularity bar. Analysis only — DSP and parameters
+  unchanged. The first dot is now matte white with a soft 3D
+  dome, warm like the gold button colour.
 - **Void Gold theme on the third dot.** The dots under the
-  visualizer's left corner are now three, in order: dark (black
+  visualizer's left corner are now three, in order: matte white (black
   glass on the white Lite panel, the opening look), warm (heated
   backdrop with the glow in the back of the glass), and Void Gold
   — black void panel with gold cracks going by through the

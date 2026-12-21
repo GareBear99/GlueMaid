@@ -62,6 +62,8 @@ private:
     void paintKnobLabels (juce::Graphics&);
     void paintStats (juce::Graphics&);
     void paintBackdropDots (juce::Graphics&);
+    void paintPatternMeter (juce::Graphics&);
+    void updatePatternAnalysis();
     juce::Rectangle<float> backdropDotBounds (int dot) const;
     bool isVoidGold() const { return selectedDot == 2; }
 
@@ -70,10 +72,17 @@ private:
 
     juce::Slider glue, scHp, mix, output;
     juce::ToggleButton punch, soft, clip, bypass;
+    // Smart analyzer toggle, beside the pattern meter under the
+    // button panel. Editor-side analysis only: it reads the real
+    // meter stream (level, crest, gain reduction) and classifies
+    // the pattern the glue is reacting to. It does not change
+    // the DSP or any parameter.
+    juce::ToggleButton smart;
     juce::ComboBox presetBox;
     juce::TooltipWindow tooltipWindow { this, 600 };
 
     juce::Rectangle<int> headerBounds, displayBounds, statsBounds, knobRowBounds;
+    juce::Rectangle<int> patternBounds;
     float grDisplayDb = 0.0f;
     float grAvgDisplayDb = 0.0f;   // editor-side slow average for GR AVG
     float uiScale = 1.0f;
@@ -83,12 +92,17 @@ private:
 
     // Exact deep-GR visualizer glow (reference still) plus the
     // three dots under the visualizer's left corner, in order:
-    // 0 dark (black glass, cream Lite panel), 1 warm (heated
-    // backdrop, cream Lite panel), 2 Void Gold (finished theme:
-    // black void panel, gold cracks going by in depth with the
-    // slow zap). Starts on the first, dark dot.
+    // 0 matte white (black glass, cream Lite panel), 1 warm
+    // (heated backdrop, cream Lite panel), 2 Void Gold (finished
+    // theme: black void panel, gold cracks going by in depth
+    // with the slow zap). Starts on the first, matte white dot.
     int selectedDot = 0;
-    int hoveredDot = -1;       // 0 dark, 1 warm, 2 void gold, -1 none
+    int hoveredDot = -1;       // 0 matte white, 1 warm, 2 void gold, -1 none
+
+    // Pattern analyzer state, from the live meter stream.
+    juce::String patternClass = "STEADY";
+    float patternRegularity = 0.0f;   // 0..1 autocorrelation peak
+    float patternActivity = 0.0f;     // 0..1 transient density
     bool displayHovered = false;
     float glowHeat = 0.0f;     // smoothed gain-reduction depth 0..1
     float glowPulse = 0.0f;    // 3.2 s breathing phase

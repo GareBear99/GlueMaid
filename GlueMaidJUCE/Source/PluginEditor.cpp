@@ -550,8 +550,10 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
                     : ink.withAlpha (highlighted ? 0.40f : 0.22f));
     g.strokePath (chamferPath (r, 7.0f), juce::PathStrokeType (0.9f));
 
+    const bool compact = button.getName() == "Smart";
     auto led = juce::Rectangle<float> (6.0f, 6.0f)
-                   .withCentre ({ r.getX() + 15.0f, r.getCentreY() });
+                   .withCentre ({ r.getX() + (compact ? 11.0f : 15.0f),
+                                  r.getCentreY() });
     g.setColour (on ? (danger ? crimson : amber) : inkSoft);
     g.fillEllipse (led);
     if (on)
@@ -561,9 +563,9 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
     }
 
     g.setColour (on ? cream : juce::Colour (0xffb9b2a2));
-    g.setFont (capsFont (11.0f * scale));
+    g.setFont (capsFont ((compact ? 9.5f : 11.0f) * scale));
     g.drawText (button.getButtonText().toUpperCase(),
-                r.withTrimmedLeft (26.0f).toNearestInt(),
+                r.withTrimmedLeft (compact ? 19.0f : 26.0f).toNearestInt(),
                 juce::Justification::centredLeft);
 }
 
@@ -672,6 +674,12 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     setupToggle (bypass, "Bypass",
                  "True bypass. Audio passes untouched.");
     bypass.onClick = [this] { repaint(); };
+    setupToggle (smart, "Smart",
+                 "Smart analyzer: classifies the pattern the glue is reacting to "
+                 "(crest, transient density, gain-reduction regularity). "
+                 "Analysis only; the sound does not change.");
+    smart.setToggleState (true, juce::dontSendNotification);
+    smart.onClick = [this] { repaint (patternBounds.expanded (4)); };
 
     presetBox.setTooltip ("Factory presets");
     for (int i = 0; i < audioProcessor.getNumPrograms(); ++i)
@@ -808,7 +816,10 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         const float tickEdge = (float) output.getBounds().getCentreX() + 64.0f * uiScale;
         const float boxEdge = (float) punch.getX() - 10.0f * uiScale;
         const float gx = (tickEdge + boxEdge) * 0.5f;
-        g.drawVerticalLine ((int) gx, field.getY() + 14.0f, field.getBottom() - 14.0f);
+        // Stop at the button panel's foot so the line never crosses
+        // the Smart toggle / pattern meter row under it.
+        g.drawVerticalLine ((int) gx, field.getY() + 14.0f,
+                            (float) bypass.getBottom() + 4.0f * uiScale);
     }
 
     {
@@ -820,6 +831,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     paintHeader (g);
     paintDisplay (g);
     paintBackdropDots (g);
+    paintPatternMeter (g);
     paintStats (g);
     paintKnobLabels (g);
 
@@ -973,7 +985,7 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     // Exact deep-GR heating inside the glass, warm dot only:
     // dark glass tinted warm brown, strongest at the top, tan
     // fill/trace untouched (drawn after this), gold lit rim
-    // around the glass. Dark dot: glass stays properly black.
+    // around the glass. Matte white dot: glass stays properly black.
     if (selectedDot == 1)
     {
         g.saveState();
@@ -1101,7 +1113,7 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
 juce::Rectangle<float> GlueMaidAudioProcessorEditor::backdropDotBounds (int dot) const
 {
     // Under the visualizer's left corner, in the existing gap, in
-    // order: dark circle first, warm circle second, Void Gold
+    // order: matte white circle first, warm circle second, Void Gold
     // third. Nothing else moves.
     const float d = 11.0f * uiScale;
     const float cx = (float) displayBounds.getX()
@@ -1125,11 +1137,52 @@ void GlueMaidAudioProcessorEditor::paintBackdropDots (juce::Graphics& g)
             g.setGradientFill (originalGold (ring.getY(), ring.getBottom()));
             g.drawEllipse (ring, 2.0f * uiScale);
         }
-        if (i == 1)
+        if (i == 0)
+        {
+            // First dot: matte white with a soft 3D dome, warm
+            // like the gold button colour but white -- cream
+            // highlight upper-left, warm stone shadow lower-right,
+            // no gloss shine. It is the Lite face's own colour.
+            g.setColour (ink.withAlpha (0.28f));
+            g.fillEllipse (dot.translated (0.0f, 1.0f * uiScale));
+            juce::ColourGradient dome (juce::Colour (0xfffffbf2),
+                                       dot.getX(), dot.getY(),
+                                       juce::Colour (0xffc9ae7d),
+                                       dot.getRight(), dot.getBottom(), false);
+            dome.addColour (0.45, juce::Colour (0xfff5efdd));
+            dome.addColour (0.80, juce::Colour (0xffdec9a0));
+            g.setGradientFill (dome);
+            g.fillEllipse (dot);
+            // Soft top light pooling, matte: a faint warm-white
+            // cap, never a specular dot.
+            g.saveState();
+            juce::Path clip; clip.addEllipse (dot);
+            g.reduceClipRegion (clip);
+            juce::ColourGradient cap (juce::Colours::white.withAlpha (0.55f),
+                                      0.0f, dot.getY(),
+                                      juce::Colours::white.withAlpha (0.0f),
+                                      0.0f, dot.getCentreY(), false);
+            g.setGradientFill (cap);
+            g.fillRect (dot.withHeight (dot.getHeight() * 0.55f));
+            // Warm stone shadow gathering at the foot of the dome.
+            juce::ColourGradient foot (juce::Colour (0xff8a6d1f).withAlpha (0.0f),
+                                       0.0f, dot.getCentreY(),
+                                       juce::Colour (0xff8a6d1f).withAlpha (0.35f),
+                                       0.0f, dot.getBottom(), false);
+            g.setGradientFill (foot);
+            g.fillRect (dot.withTrimmedTop (dot.getHeight() * 0.5f));
+            g.restoreState();
+        }
+        else if (i == 1)
+        {
             g.setGradientFill (originalGold (dot.getY(), dot.getBottom()));
+            g.fillEllipse (dot);
+        }
         else
+        {
             g.setColour (juce::Colour (0xff0d0b09));
-        g.fillEllipse (dot);
+            g.fillEllipse (dot);
+        }
         if (i == 2)
         {
             // Void Gold dot: a gold crack frozen across the black.
@@ -1189,6 +1242,126 @@ void GlueMaidAudioProcessorEditor::mouseExit (const juce::MouseEvent&)
     displayHovered = false;
     hoveredDot = -1;
     repaint (displayBounds.expanded (22));
+}
+
+// Pattern analyzer: why the glue reacts the way it does. Bars are
+// the real gain-reduction pattern of the last ~9 seconds (18 bins,
+// peak per bin). With Smart on, the meter also classifies that
+// pattern from crest factor, transient density and the regularity
+// (autocorrelation) of the gain-reduction rhythm, so a faint,
+// gentle reaction reads as what it is -- a steady/dense pattern
+// being glued smoothly -- next to a punchy, sparse one. Analysis
+// only: no DSP or parameter changes.
+void GlueMaidAudioProcessorEditor::updatePatternAnalysis()
+{
+    const int n = (int) grHistory.size();
+    if (n < 40)
+        return;
+
+    // Transient density: sharp gain-reduction rises in the last
+    // 5 seconds (100 ticks at 20 Hz).
+    int rises = 0;
+    float mean = 0.0f;
+    for (int i = n - 100; i < n; ++i)
+    {
+        mean += grHistory[(size_t) i];
+        if (i > n - 100 && grHistory[(size_t) i] - grHistory[(size_t) i - 1] > 0.35f)
+            ++rises;
+    }
+    mean /= 100.0f;
+    patternActivity = juce::jlimit (0.0f, 1.0f, (float) rises / 10.0f);
+
+    // Regularity: strongest autocorrelation of the demeaned GR
+    // rhythm at musical lags (0.25-2 s), normalised 0..1.
+    float energy = 0.0f;
+    for (int i = n - 160; i < n; ++i)
+    {
+        const float d = grHistory[(size_t) i] - mean;
+        energy += d * d;
+    }
+    float best = 0.0f;
+    if (energy > 1.0e-4f)
+        for (int lag = 5; lag <= 40; ++lag)
+        {
+            float acc = 0.0f;
+            for (int i = n - 160 + lag; i < n; ++i)
+                acc += (grHistory[(size_t) i] - mean)
+                     * (grHistory[(size_t) i - lag] - mean);
+            best = std::max (best, acc / energy);
+        }
+    patternRegularity = juce::jlimit (0.0f, 1.0f, best);
+
+    if (inDb < -50.0f)
+        patternClass = "SILENT";
+    else if (crestVal > 4.0f && patternActivity > 0.35f)
+        patternClass = "PUNCHY";
+    else if (grAvgDisplayDb > 4.0f)
+        patternClass = "DENSE";
+    else if (patternActivity < 0.12f && crestVal < 3.0f)
+        patternClass = "SPARSE";
+    else
+        patternClass = "STEADY";
+}
+
+void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
+{
+    auto r = patternBounds.toFloat();
+    if (r.isEmpty())
+        return;
+    paintHolster (g, r, isVoidGold());
+
+    auto inner = r.reduced (6.0f * uiScale, 3.0f * uiScale);
+    auto labelRow = inner.removeFromTop (9.0f * uiScale);
+    g.setColour (brassHi.withAlpha (0.9f));
+    g.setFont (capsFont (7.5f * uiScale));
+    g.drawText ("PATTERN", labelRow.toNearestInt(),
+                juce::Justification::centredLeft);
+    if (smart.getToggleState())
+    {
+        g.setColour (amber);
+        g.drawText (patternClass, labelRow.toNearestInt(),
+                    juce::Justification::centredRight);
+    }
+
+    // 18 pattern bars: peak gain reduction per bin over the last
+    // ~9 seconds, gold heating with depth. Smart on adds a
+    // regularity tick under the bars (how metronomic the pattern
+    // is); Smart off is the plain pattern.
+    const int bins = 18;
+    const int span = juce::jmin ((int) grHistory.size(), 180);
+    const float barAreaH = inner.getHeight() - (smart.getToggleState() ? 4.0f * uiScale : 0.0f);
+    const float bw = inner.getWidth() / (float) bins;
+    for (int b = 0; b < bins; ++b)
+    {
+        const int start = (int) grHistory.size() - span
+                          + span * b / bins;
+        const int end = (int) grHistory.size() - span
+                        + span * (b + 1) / bins;
+        float peak = 0.0f;
+        for (int i = start; i < end; ++i)
+            peak = std::max (peak, grHistory[(size_t) i]);
+        const float h = juce::jlimit (0.12f, 1.0f, 0.15f + (peak - 2.4f) / 2.4f) * barAreaH;
+        auto bar = juce::Rectangle<float> (inner.getX() + bw * (float) b + 1.0f,
+                                           inner.getBottom()
+                                               - (smart.getToggleState() ? 4.0f * uiScale : 0.0f)
+                                               - h,
+                                           bw - 2.0f, h);
+        const float heat = juce::jlimit (0.0f, 1.0f, peak / 7.0f);
+        g.setColour (brassLo.interpolatedWith (amber, heat)
+                         .withAlpha (0.45f + 0.55f * heat));
+        g.fillRoundedRectangle (bar, 1.0f);
+    }
+    if (smart.getToggleState())
+    {
+        auto track = juce::Rectangle<float> (inner.getX(),
+                                             inner.getBottom() - 2.5f * uiScale,
+                                             inner.getWidth(), 2.0f * uiScale);
+        g.setColour (cream.withAlpha (0.14f));
+        g.fillRoundedRectangle (track, 1.0f);
+        g.setColour (brassHi.withAlpha (0.9f));
+        g.fillRoundedRectangle (track.withWidth (track.getWidth()
+                                                 * patternRegularity), 1.0f);
+    }
 }
 
 void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
@@ -1293,12 +1466,22 @@ void GlueMaidAudioProcessorEditor::resized()
     knobRowBounds = r;
 
     auto toggleCol = r.removeFromRight (S (128.0f));
-    toggleCol.removeFromTop (S (22.0f));
+    const int toggleColX = toggleCol.getX();
+    // Button stack tightened just enough (25 high, 6 gap) to fit
+    // the pattern analyzer row under the button panel without
+    // moving the display, knobs, or panel size.
+    toggleCol.removeFromTop (S (16.0f));
     for (auto* b : { &punch, &soft, &clip, &bypass })
     {
-        b->setBounds (toggleCol.removeFromTop (S (30.0f)));
-        toggleCol.removeFromTop (S (8.0f));
+        b->setBounds (toggleCol.removeFromTop (S (25.0f)));
+        toggleCol.removeFromTop (S (6.0f));
     }
+    // Pattern analyzer meter under the button panel, Smart toggle
+    // next to it on its left, same row and height.
+    patternBounds = { toggleColX, bypass.getBottom() + S (16.0f),
+                      S (128.0f), S (30.0f) };
+    smart.setBounds (patternBounds.getX() - S (70.0f), patternBounds.getY(),
+                     S (62.0f), S (30.0f));
 
     r.removeFromRight (S (14.0f));
     const int kw = r.getWidth() / 4;
@@ -1353,6 +1536,7 @@ void GlueMaidAudioProcessorEditor::timerCallback()
 
     grHistory.pop_front();
     grHistory.push_back (grPeak);
+    updatePatternAnalysis();
 
     // Glow heat follows smoothed gain-reduction depth; pulse is
     // the card backlight's 3.2 s breathing cycle at 20 Hz.
@@ -1382,5 +1566,6 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     {
         repaint (displayBounds.expanded (22));
         repaint (statsBounds);
+        repaint (patternBounds.expanded (4));
     }
 }
