@@ -71,30 +71,6 @@ namespace
         veins (7, juce::Colour (0xff6f6a5c), 0.07f, 0.6f);
         veins (5, brass, 0.12f, 0.8f);
 
-        // Premium gloss: polished-stone specular sweep. One broad,
-        // soft diagonal light band across the slab, brightest at
-        // the upper left where the light source sits, falling to
-        // nothing at the lower right. Baked into the cached marble
-        // so it costs nothing per repaint and never shifts.
-        {
-            juce::ColourGradient sheen (juce::Colours::white.withAlpha (0.20f),
-                                        0.0f, 0.0f,
-                                        juce::Colours::white.withAlpha (0.0f),
-                                        (float) w * 0.85f, (float) h * 0.9f, false);
-            sheen.addColour (0.35, juce::Colours::white.withAlpha (0.07f));
-            sheen.addColour (0.62, juce::Colours::white.withAlpha (0.0f));
-            g.setGradientFill (sheen);
-            g.fillAll();
-            // Narrower polished streak riding inside the broad band.
-            juce::ColourGradient streak (juce::Colours::white.withAlpha (0.0f),
-                                         (float) w * 0.08f, 0.0f,
-                                         juce::Colours::white.withAlpha (0.0f),
-                                         (float) w * 0.55f, (float) h, false);
-            streak.addColour (0.42, juce::Colours::white.withAlpha (0.10f));
-            streak.addColour (0.55, juce::Colours::white.withAlpha (0.03f));
-            g.setGradientFill (streak);
-            g.fillAll();
-        }
         return img;
     }
 
@@ -132,7 +108,7 @@ namespace
         return glyphs.getBoundingBox (0, -1, true).getWidth();
     }
 
-    // Cyber angle language, shared by the maid badge box and the
+    // Cyber angle language, shared by the toggle box and the
     // button housings: top-right and bottom-left corners clipped
     // at 45 degrees, the other two corners kept tight. One angle,
     // everywhere, so the series reads as one designed system.
@@ -170,130 +146,28 @@ namespace
         g.drawRoundedRectangle (r.reduced (1.5f), 4.0f, 0.6f);
     }
 
-    // The maid mark, reduced to a clean vector bow inside a ring.
-    void paintBowMark (juce::Graphics& g, juce::Rectangle<float> r)
+    // Toggle box: the boxed plaque, repurposed. Brass-framed dark
+    // box with cyber-chamfered corners holding the toggle stack.
+    // No figure emblem; the header is wordmark only.
+    void paintToggleBox (juce::Graphics& g, juce::Rectangle<float> r)
     {
-        g.setColour (brassLo.withAlpha (0.75f));
-        g.drawEllipse (r, 1.1f);
-
-        const auto c = r.getCentre();
-        const float w = r.getWidth() * 0.30f;
-        const float h = r.getHeight() * 0.20f;
-
-        juce::Path bow;
-        bow.addTriangle (c.x - w, c.y - h, c.x - w, c.y + h, c.x - 2.0f, c.y);
-        bow.addTriangle (c.x + w, c.y - h, c.x + w, c.y + h, c.x + 2.0f, c.y);
-        g.fillPath (bow);
-        g.fillEllipse (juce::Rectangle<float> (7.0f, 7.0f).withCentre (c));
-    }
-
-    // Maid Audio series emblem: a boxed badge, reusable across
-    // GlueMaid, MixMaid, BassMaid, ChainMaid and MultiMaid. A
-    // brass-framed dark plaque holding a clean vector maid:
-    // frilled headdress, hair, bow at the throat, apron dress.
-    // Drawn entirely in code so every plugin in the series
-    // carries the identical mark at any size.
-    void paintMaidBadge (juce::Graphics& g, juce::Rectangle<float> r)
-    {
-        // Drop shadow, then brass frame with metallic gradient.
         g.setColour (ink.withAlpha (0.22f));
-        g.fillPath (chamferPath (r.translated (0.0f, 2.0f), 9.0f));
+        g.fillPath (chamferPath (r.translated (0.0f, 2.0f), 12.0f));
         juce::ColourGradient frame (juce::Colour (0xfff2ddae), r.getX(), r.getY(),
                                     brassLo, r.getRight(), r.getBottom(), false);
         frame.addColour (0.35, brassHi);
         frame.addColour (0.70, brass);
         g.setGradientFill (frame);
-        g.fillPath (chamferPath (r, 9.0f));
+        g.fillPath (chamferPath (r, 12.0f));
 
-        // Dark inset plaque with glass top-light.
         auto inset = r.reduced (3.0f);
         juce::ColourGradient plaque (juce::Colour (0xff2c2822), inset.getX(), inset.getY(),
                                      juce::Colour (0xff100e0c), inset.getX(), inset.getBottom(),
                                      false);
         g.setGradientFill (plaque);
-        g.fillPath (chamferPath (inset, 7.0f));
+        g.fillPath (chamferPath (inset, 10.0f));
         g.setColour (brassHi.withAlpha (0.45f));
-        g.strokePath (chamferPath (inset, 7.0f), juce::PathStrokeType (0.8f));
-        {
-            juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.14f),
-                                        inset.getX(), inset.getY(),
-                                        juce::Colours::white.withAlpha (0.0f),
-                                        inset.getX(), inset.getCentreY(), false);
-            g.saveState();
-            auto clip = chamferPath (inset, 7.0f);
-            g.reduceClipRegion (clip);
-            g.setGradientFill (gloss);
-            g.fillRect (inset.withHeight (inset.getHeight() * 0.5f));
-            g.restoreState();
-        }
-
-        const auto c = inset.getCentre();
-        const float u = inset.getWidth() / 40.0f;   // unit, badge designed at 40px
-
-        // Hair: dark mass framing the face, falling to the shoulders.
-        g.setColour (juce::Colour (0xff3a332a));
-        g.fillEllipse (juce::Rectangle<float> (19.0f * u, 21.0f * u)
-                           .withCentre ({ c.x, c.y - 5.5f * u }));
-
-        // Face.
-        g.setColour (juce::Colour (0xfff3ddc4));
-        g.fillEllipse (juce::Rectangle<float> (13.5f * u, 14.5f * u)
-                           .withCentre ({ c.x, c.y - 4.5f * u }));
-
-        // Frilled headdress: scalloped white band over the hair.
-        g.setColour (cream);
-        for (int i = 0; i < 5; ++i)
-        {
-            const float a = juce::MathConstants<float>::pi
-                            * (0.12f + 0.19f * (float) i);
-            const auto p = juce::Point<float> (c.x - std::cos (a) * 8.6f * u,
-                                               c.y - 6.0f * u - std::sin (a) * 6.4f * u);
-            g.fillEllipse (juce::Rectangle<float> (6.4f * u, 6.4f * u).withCentre (p));
-        }
-        g.fillRoundedRectangle (juce::Rectangle<float> (17.0f * u, 4.6f * u)
-                                    .withCentre ({ c.x, c.y - 11.6f * u }), 2.3f * u);
-
-        // Eyes: two quiet ink dots, lashes implied by placement.
-        g.setColour (ink);
-        for (float dx : { -3.1f, 3.1f })
-            g.fillEllipse (juce::Rectangle<float> (1.7f * u, 2.3f * u)
-                               .withCentre ({ c.x + dx * u, c.y - 4.2f * u }));
-        // Mouth: small rose mark.
-        g.setColour (juce::Colour (0xffc46a72));
-        g.fillEllipse (juce::Rectangle<float> (2.6f * u, 1.5f * u)
-                           .withCentre ({ c.x, c.y - 0.6f * u }));
-
-        // Dress: dark trapezoid with white apron panel.
-        juce::Path dress;
-        dress.addQuadrilateral (c.x - 4.6f * u, c.y + 3.4f * u,
-                                c.x + 4.6f * u, c.y + 3.4f * u,
-                                c.x + 9.5f * u, c.y + 15.5f * u,
-                                c.x - 9.5f * u, c.y + 15.5f * u);
-        g.setColour (juce::Colour (0xff23201c));
-        g.fillPath (dress);
-        juce::Path apron;
-        apron.addQuadrilateral (c.x - 3.4f * u, c.y + 5.2f * u,
-                                c.x + 3.4f * u, c.y + 5.2f * u,
-                                c.x + 6.2f * u, c.y + 15.5f * u,
-                                c.x - 6.2f * u, c.y + 15.5f * u);
-        g.setColour (cream);
-        g.fillPath (apron);
-        // Apron frill hem.
-        for (int i = 0; i < 5; ++i)
-            g.fillEllipse (juce::Rectangle<float> (3.4f * u, 3.4f * u)
-                               .withCentre ({ c.x + (-5.0f + 2.5f * (float) i) * u,
-                                              c.y + 15.2f * u }));
-
-        // Bow at the throat, amber, the series accent.
-        juce::Path bow;
-        bow.addTriangle (c.x - 5.2f * u, c.y + 1.2f * u,
-                         c.x - 5.2f * u, c.y + 4.6f * u, c.x - 0.8f * u, c.y + 2.9f * u);
-        bow.addTriangle (c.x + 5.2f * u, c.y + 1.2f * u,
-                         c.x + 5.2f * u, c.y + 4.6f * u, c.x + 0.8f * u, c.y + 2.9f * u);
-        g.setColour (amber);
-        g.fillPath (bow);
-        g.fillEllipse (juce::Rectangle<float> (3.0f * u, 3.0f * u)
-                           .withCentre ({ c.x, c.y + 2.9f * u }));
+        g.strokePath (chamferPath (inset, 10.0f), juce::PathStrokeType (0.8f));
     }
 }
 
@@ -375,9 +249,9 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
 
     const float capR = bezelR - 4.0f;
     auto cap = juce::Rectangle<float> (capR * 2.0f, capR * 2.0f).withCentre (centre);
-    // Glossy cap: radial gradient with the light centre offset to
-    // the upper left, so the cap reads as a domed polished surface.
-    juce::ColourGradient capGrad (juce::Colour (0xff4a463f),
+    // Cap: subtle radial shading only, light centre offset to the
+    // upper left. No white specular bloom circle on the dial.
+    juce::ColourGradient capGrad (juce::Colour (0xff33302a),
                                   centre.x - capR * 0.38f, centre.y - capR * 0.42f,
                                   juce::Colour (0xff0c0b0a),
                                   centre.x + capR * 0.55f, centre.y + capR * 0.6f,
@@ -395,24 +269,8 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
         g.drawLine ({ centre + dir * (capR - 5.0f), centre + dir * (capR - 1.5f) },
                     1.4f);
     }
-    g.setColour (juce::Colours::white.withAlpha (0.07f));
-    g.drawEllipse (cap.reduced (2.0f), 1.0f);
-    // Specular highlight: soft white bloom upper-left of the dome,
-    // plus a faint rim-light arc along the lower edge.
+    // Faint brass rim-light arc along the lower edge only.
     {
-        auto spec = juce::Rectangle<float> (capR * 0.95f, capR * 0.62f)
-                        .withCentre ({ centre.x - capR * 0.34f,
-                                       centre.y - capR * 0.46f });
-        juce::ColourGradient bloom (juce::Colours::white.withAlpha (0.34f),
-                                    spec.getCentreX(), spec.getCentreY(),
-                                    juce::Colours::white.withAlpha (0.0f),
-                                    spec.getRight(), spec.getCentreY(), true);
-        g.saveState();
-        juce::Path capClip; capClip.addEllipse (cap);
-        g.reduceClipRegion (capClip);
-        g.setGradientFill (bloom);
-        g.fillEllipse (spec);
-        g.restoreState();
         juce::Path rim;
         rim.addCentredArc (centre.x, centre.y, capR - 1.2f, capR - 1.2f, 0.0f,
                            juce::MathConstants<float>::pi * 0.72f,
@@ -441,7 +299,7 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
 
     // Boxed housing: dark plate with cyber-clipped corners and a
     // brass edge, the button face recessed inside it. Same angle
-    // language as the maid badge box.
+    // language as the toggle box.
     g.setColour (ink.withAlpha (0.20f));
     g.fillPath (chamferPath (housing.translated (0.0f, 1.5f), 9.0f));
     juce::ColourGradient plate (juce::Colour (0xff4a4234), housing.getX(), housing.getY(),
@@ -683,27 +541,6 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         marbleCache = makeMarble (getWidth(), getHeight());
     g.drawImageAt (marbleCache, 0, 0);
 
-    // Premium gloss finish over the whole slab: a soft vignette
-    // darkening toward the corners so the centre glows, and a
-    // final top-light sheen. Painted under all controls, so type
-    // and readouts stay crisp.
-    {
-        auto b = getLocalBounds().toFloat();
-        juce::ColourGradient vig (juce::Colours::transparentBlack,
-                                  b.getCentreX(), b.getCentreY() * 0.92f,
-                                  ink.withAlpha (0.16f),
-                                  b.getRight(), b.getBottom(), true);
-        vig.addColour (0.62, ink.withAlpha (0.0f));
-        g.setGradientFill (vig);
-        g.fillRect (b);
-        juce::ColourGradient topLight (juce::Colours::white.withAlpha (0.10f),
-                                       0.0f, 0.0f,
-                                       juce::Colours::white.withAlpha (0.0f),
-                                       0.0f, b.getHeight() * 0.30f, false);
-        g.setGradientFill (topLight);
-        g.fillRect (b.withHeight (b.getHeight() * 0.30f));
-    }
-
     // Brass trim frame, double rule, corner screws.
     // One soft bevelled edge, CARVE style, not a drawn triple outline.
     auto frame = getLocalBounds().toFloat().reduced (6.0f);
@@ -730,6 +567,12 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
         g.setColour (ink.withAlpha (0.12f));
         const float gx = field.getX() + field.getWidth() * 0.795f;
         g.drawVerticalLine ((int) gx, field.getY() + 14.0f, field.getBottom() - 14.0f);
+    }
+
+    {
+        auto box = punch.getBounds().getUnion (bypass.getBounds())
+                       .toFloat().expanded (10.0f, 10.0f);
+        paintToggleBox (g, box);
     }
 
     paintHeader (g);
@@ -759,28 +602,50 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
 
 void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
 {
-    auto r = headerBounds;
-    paintMaidBadge (g, juce::Rectangle<float> (42.0f, 42.0f)
-                           .withCentre ({ (float) r.getX() + 21.0f,
-                                          (float) r.getCentreY() - 1.0f }));
+    // Series identity is the boxed MAID wordmark itself, no figure.
+    // Brass-framed dark plaque, cyber-chamfered like the toggle box,
+    // holding GLUE in cream and MAID in amber over the series line.
+    // Every Maid Audio plugin carries this same boxed wordmark,
+    // only the first word changes: Glue, Mix, Bass, Chain, Multi.
+    auto box = juce::Rectangle<float> (348.0f, 48.0f)
+                   .withPosition ((float) headerBounds.getX(),
+                                  (float) headerBounds.getCentreY() - 24.0f);
+    g.setColour (ink.withAlpha (0.22f));
+    g.fillPath (chamferPath (box.translated (0.0f, 2.0f), 12.0f));
+    juce::ColourGradient frame (juce::Colour (0xfff2ddae), box.getX(), box.getY(),
+                                brassLo, box.getRight(), box.getBottom(), false);
+    frame.addColour (0.35, brassHi);
+    frame.addColour (0.70, brass);
+    g.setGradientFill (frame);
+    g.fillPath (chamferPath (box, 12.0f));
 
-    auto title = r.withTrimmedLeft (54);
-    // Engraved: pale offset under dark type.
-    auto f = capsFont (24.0f);
-    f.setExtraKerningFactor (0.20f);
+    auto inset = box.reduced (3.0f);
+    juce::ColourGradient plaque (juce::Colour (0xff2c2822), inset.getX(), inset.getY(),
+                                 juce::Colour (0xff100e0c), inset.getX(), inset.getBottom(),
+                                 false);
+    g.setGradientFill (plaque);
+    g.fillPath (chamferPath (inset, 10.0f));
+    g.setColour (brassHi.withAlpha (0.45f));
+    g.strokePath (chamferPath (inset, 10.0f), juce::PathStrokeType (0.8f));
+
+    auto text = inset.reduced (16.0f, 5.0f);
+    auto f = capsFont (23.0f);
+    f.setExtraKerningFactor (0.18f);
     g.setFont (f);
-    g.setColour (juce::Colours::white.withAlpha (0.55f));
-    g.drawText ("GLUEMAID", title.withHeight (30).translated (0, 1),
-                juce::Justification::bottomLeft);
-    g.setColour (ink);
-    g.drawText ("GLUEMAID", title.withHeight (30),
-                juce::Justification::bottomLeft);
+    const float glueW = textWidth (f, "GLUE");
+    auto titleRow = text.removeFromTop (26.0f);
+    g.setColour (cream);
+    g.drawText ("GLUE", titleRow.withWidth (glueW + 6.0f).toNearestInt(),
+                juce::Justification::centredLeft);
+    g.setColour (amber);
+    g.drawText ("MAID",
+                titleRow.withTrimmedLeft ((int) glueW + 2).toNearestInt(),
+                juce::Justification::centredLeft);
 
-    g.setColour (brassLo.withAlpha (0.85f));
-    g.setFont (capsFont (9.5f));
+    g.setColour (brassHi.withAlpha (0.9f));
+    g.setFont (capsFont (8.5f));
     g.drawText ("MAID AUDIO SERIES  |  BUS GLUE COMPRESSOR",
-                title.withTrimmedTop (32).withHeight (14),
-                juce::Justification::topLeft);
+                text.toNearestInt(), juce::Justification::centredLeft);
 }
 
 void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
@@ -867,34 +732,6 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     g.drawText ((grDisplayDb > 0.05f ? "-" : "") + juce::String (grDisplayDb, 1) + " dB",
                 grBox.toNearestInt(), juce::Justification::centred);
 
-    // Glass reflection: a diagonal light sweep across the display
-    // face, clipped to the rounded bezel, strongest at the top
-    // edge and gone by mid-height, like light on polished glass.
-    {
-        g.saveState();
-        juce::Path clip; clip.addRoundedRectangle (r, 10.0f);
-        g.reduceClipRegion (clip);
-        juce::Path sweep;
-        sweep.addQuadrilateral (r.getX() - r.getWidth() * 0.10f, r.getY(),
-                                r.getX() + r.getWidth() * 0.52f, r.getY(),
-                                r.getX() + r.getWidth() * 0.18f, r.getBottom(),
-                                r.getX() - r.getWidth() * 0.44f, r.getBottom());
-        juce::ColourGradient glass (juce::Colours::white.withAlpha (0.075f),
-                                    r.getX(), r.getY(),
-                                    juce::Colours::white.withAlpha (0.0f),
-                                    r.getX() + r.getWidth() * 0.45f, r.getBottom(),
-                                    false);
-        g.setGradientFill (glass);
-        g.fillPath (sweep);
-        // Top edge catch-light.
-        juce::ColourGradient edge (juce::Colours::white.withAlpha (0.14f),
-                                   0.0f, r.getY(),
-                                   juce::Colours::white.withAlpha (0.0f),
-                                   0.0f, r.getY() + 26.0f, false);
-        g.setGradientFill (edge);
-        g.fillRect (r.withHeight (26.0f));
-        g.restoreState();
-    }
 }
 
 void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
