@@ -74,14 +74,16 @@ public:
     // not lost. A full ring drops display samples, never audio.
     gluemaid::SpscRing<float, 1024> grHistoryQueue;
 
-    // Live spectrum equalizer feed: mono mixdown of the actual output,
+    // Live spectrum equalizer feed (Void Gold only): mono mixdown
+    // of the actual output,
     // pushed sample-by-sample by the audio thread into a bounded
     // lock-free SPSC ring and drained by the editor, which runs the
     // FFT on its own timer thread. The audio thread never locks,
     // never allocates and never waits for graphics; a full ring drops
     // display samples, never audio, and no FFT work runs on the audio
     // thread, so latency stays exactly 0 samples. Pushing is skipped
-    // entirely while no editor is open.
+    // entirely while no editor is open and while the matte white or
+    // warm dot is selected; only Void Gold requests the feed.
     gluemaid::SpscRing<float, 32768> spectrumQueue;
     std::atomic<bool> spectrumDisplayWanted { false };
 

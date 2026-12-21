@@ -40,13 +40,16 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   Smart Glue, all five uniform: a parallel crushed path blended
   underneath the main glue, measured denser on The Final Decree
   (RMS +0.86 dB, peak +0.57 dB, crest −0.29 dB).
-- **Live spectrum equalizer in the meter glass.** Fifty-six
-  log-frequency bars (20 Hz–20 kHz) of the real output audio play
-  behind the gain-reduction trace in the original gold, with falling
-  peak caps, so the trace and readouts stay fully legible. The audio
-  thread only pushes a mono mixdown into a lock-free SPSC ring; the
-  4096-point Hann FFT runs on the editor timer thread, so latency
-  stays 0 samples. Verified with known tones: 100 Hz, 1 kHz and
+- **Live spectrum equalizer in Void Gold specifically.** In the
+  Void Gold third-dot theme, fifty-six log-frequency bars
+  (20 Hz–20 kHz) of the real output audio play behind the
+  gain-reduction trace in the original gold, with falling peak
+  caps, so the trace and readouts stay fully legible. Matte white
+  and warm show the clean gain-reduction trace with no equalizer
+  bars, and neither feeds nor analyses the spectrum. In Void Gold
+  the audio thread only pushes a mono mixdown into a lock-free
+  SPSC ring; the 4096-point Hann FFT runs on the editor timer
+  thread, so latency stays 0 samples. Verified with known tones: 100 Hz, 1 kHz and
   10 kHz each peak in their own band, and silence sits at the
   −72 dB floor with no fake bars.
 - **Three dots.** Matte white first (black glass on the white Lite
@@ -61,6 +64,20 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   not yet code-signed or notarized. Ableton proof is still pending.
 
 ### Changed
+- **Equalizer restricted to Void Gold, pattern meter a bit lower.**
+  The live spectrum equalizer now plays only in the Void Gold
+  third-dot theme; matte white and warm keep the clean
+  gain-reduction trace with no bars and do no spectrum feed or FFT
+  work. The pattern analyzer meter moved four design units lower
+  in the footer section, its base now 12 design units above the
+  panel foot, still completely clear of the rim, brass frame,
+  corner screw and engraved footer text with clean air below it,
+  and still greyed with N/A when Smart Glue is off. Its eighteen
+  bars now play like a proper equalizer, varied heights dancing
+  with the genuine gain-reduction history of the last ~4.5 seconds
+  (mean-plus-peak per bin on a fixed 2-8.5 dB display window, no
+  auto-normalisation), so dense
+  material no longer saturates every bar to full height.
 - **Pattern meter near the bottom, off the rim.** The pattern
   analyzer sits clean in the footer section under the button
   boxed area, same column and width as the buttons, with clean

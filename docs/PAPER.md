@@ -440,8 +440,14 @@ automation of Giannoulis, Massberg and Reiss [5]; the specific bounds
 are our own bench-tuned values with no literature basis claimed.
 
 The pattern analyzer meter shows why the glue is reacting as it is.
-Eighteen bars show the real gain-reduction pattern of the last
-~9 seconds (peak per bin, gold heating with depth), sitting clean near
+Eighteen bars play like a proper equalizer, showing the real
+gain-reduction pattern of the last ~4.5 seconds with varied heights
+dancing with the material: each bar blends its bin's mean depth
+with its peak (65/35) on a fixed 2-8.5 dB display window, gold
+heating with
+depth, with no auto-normalisation, so dense material no longer
+saturates every bar to full height and silence honestly stays low.
+The meter sits clean near
 the bottom in the footer section under the button boxed area, same
 column and width as the buttons, off the rim with clean air below it.
 With Smart Glue on it classifies the pattern from three measured
@@ -506,12 +512,18 @@ reduction for the history trace and pattern analyzer; a full ring drops
 the new display item instead of blocking. Section 7 reports the
 threaded stress evidence reproduced for this revision.
 
-The live spectrum equalizer inside the meter glass follows the same
-discipline. The audio thread pushes a mono mixdown of the actual
-output, sample by sample, into a second bounded lock-free SPSC ring
-(32,768 samples); pushing is skipped entirely while no editor is open,
-and a full ring drops display samples rather than delaying audio. All
-analysis runs on the editor timer thread: at 20 Hz the editor drains
+The live spectrum equalizer inside the meter glass is a Void Gold
+feature specifically, and it follows the same discipline. Matte
+white and warm show the clean gain-reduction trace with no
+equalizer bars, and neither theme feeds or analyses the spectrum.
+Only while Void Gold is selected does the audio thread push a mono
+mixdown of the actual output, sample by sample, into a second
+bounded lock-free SPSC ring (32,768 samples); pushing is skipped
+entirely while no editor is open and while either Lite dot is
+selected, stale display samples and bars are cleared on every dot
+switch, and a full ring drops display samples rather than delaying
+audio. All analysis runs on the editor timer thread: at 20 Hz the
+editor drains
 the ring and computes a 4096-point Hann-windowed FFT of the latest
 output audio, mapping magnitudes into 56 log-spaced bands from 20 Hz
 to 20 kHz with centre-frequency interpolation for bands narrower than
@@ -539,7 +551,10 @@ backdrop with the glow in the back of the glass), and Void Gold third
 (black void, gold cracks going by through the backdrop in four depth
 layers, a slow zap travelling along each crack like frozen lightning,
 its brightness and travel fed slowly by the sound, never stalling and
-never flashing). The selection ring follows dot order in the original
+never flashing, and the live spectrum equalizer playing behind the
+gain-reduction trace). The equalizer belongs to Void Gold
+specifically; the two Lite dots keep the clean trace with no bars.
+The selection ring follows dot order in the original
 gold. The dots change the look, not the DSP, and are labelled honestly
 as presentation states. All three are included in this first Alpha
 release as a bonus; in following releases Void Gold comes only with the

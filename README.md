@@ -55,15 +55,15 @@ following releases Void Gold comes only with the full Maid suite.
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts on the first, matte white dot (black glass), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass, and the third dot is Void Gold.*
+*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts on the first, matte white dot (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold, the only theme with the live equalizer.*
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip and Smart Glue; bypass is a host command only, never a button. The live spectrum equalizer plays behind the gain-reduction trace in the meter glass, analysed from the real output audio. Under the panel, the pattern analyzer meter shows the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip and Smart Glue; bypass is a host command only, never a button. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars dance like a proper equalizer with the genuine gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
-*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks going by through the backdrop in depth, a slow zap travelling along each crack like frozen lightning, fed slowly by the sound. Clicking the first or second dot returns to the white Lite panel.*
+*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks going by through the backdrop in depth, a slow zap travelling along each crack like frozen lightning, fed slowly by the sound, and the live spectrum equalizer playing behind the gain-reduction trace in the meter glass, analysed from the real output audio. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the white Lite panel and its clean trace with no equalizer bars.*
 
 ### ⬇️ Download Now — Lite Free
 

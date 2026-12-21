@@ -724,9 +724,12 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     spectrumLevelsDb.fill (-72.0f);
     spectrumPeaksDb.fill (-72.0f);
     spectrumPeakHold.fill (0);
-    // Ask the audio thread to feed the spectrum ring while this
-    // editor exists; it is skipped entirely with no editor open.
-    audioProcessor.spectrumDisplayWanted.store (true,
+    // The live equalizer is a Void Gold feature specifically.
+    // The editor opens on the matte white dot, so the audio
+    // thread is not asked to feed the spectrum ring until the
+    // Void Gold third dot is selected; matte white and warm
+    // show the clean gain-reduction trace with no bars.
+    audioProcessor.spectrumDisplayWanted.store (isVoidGold(),
                                                 std::memory_order_relaxed);
     startTimerHz (20);
 }
@@ -1187,11 +1190,14 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
         g.drawVerticalLine ((int) gx, plot.getY(), plot.getBottom());
     }
 
-    // Live spectrum equalizer behind the gain-reduction trace:
-    // 56 log-frequency bars of the real output audio in the
-    // original gold, clipped to the plot so the trace, labels
-    // and readouts stay fully legible above it. Level maps
-    // -72 dBFS at the plot foot to 0 dBFS at the plot top.
+    // Live spectrum equalizer behind the gain-reduction trace,
+    // Void Gold specifically: 56 log-frequency bars of the real
+    // output audio in the original gold, clipped to the plot so
+    // the trace, labels and readouts stay fully legible above
+    // it. Level maps -72 dBFS at the plot foot to 0 dBFS at the
+    // plot top. Matte white and warm never paint the bars; they
+    // keep the clean gain-reduction trace exactly as before.
+    if (isVoidGold())
     {
         g.saveState();
         juce::Path plotClip;
@@ -1380,6 +1386,22 @@ void GlueMaidAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
         {
             selectedDot = i;
             lookAndFeel.voidGold = isVoidGold();
+            // The live equalizer belongs to Void Gold only. Feed
+            // and analysis start when the third dot is selected
+            // and stop on matte white or warm; stale display
+            // samples and bars are cleared on every switch so a
+            // previous theme can never leak into the next one.
+            audioProcessor.spectrumDisplayWanted.store (isVoidGold(),
+                                                        std::memory_order_relaxed);
+            float staleSample = 0.0f;
+            while (audioProcessor.spectrumQueue.pop (staleSample))
+            {
+            }
+            spectrumRingWrite = 0;
+            spectrumRingCount = 0;
+            spectrumLevelsDb.fill (-72.0f);
+            spectrumPeaksDb.fill (-72.0f);
+            spectrumPeakHold.fill (0);
             repaint();
             return;
         }
@@ -1489,12 +1511,20 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
     g.drawText (smart ? patternClass : "N/A", labelRow.toNearestInt(),
                 juce::Justification::centredRight);
 
-    // 18 pattern bars: peak gain reduction per bin over the last
-    // ~9 seconds, gold heating with depth. Smart Glue on adds a
-    // regularity tick under the bars (how metronomic the pattern
-    // is); Smart Glue off is the plain pattern.
+    // 18 pattern bars playing like a proper equalizer: genuine
+    // gain-reduction history over the last ~4.5 seconds, gold
+    // heating with depth. Each bar blends its bin's mean depth
+    // with its peak (65/35) on a fixed 2-8.5 dB display window,
+    // so the heights dance visibly with the real pattern and
+    // dense material no longer saturates every bar to full
+    // height the way the old peak-only scaling did. No
+    // auto-normalisation: silence stays low and deeper glue
+    // honestly reads taller. Smart
+    // Glue on adds a regularity tick under the bars (how
+    // metronomic the pattern is); Smart Glue off greys the
+    // same genuine bars and reads N/A.
     const int bins = 18;
-    const int span = juce::jmin ((int) grHistory.size(), 180);
+    const int span = juce::jmin ((int) grHistory.size(), 90);
     const float barAreaH = inner.getHeight() - (smart ? 4.0f * uiScale : 0.0f);
     const float bw = inner.getWidth() / (float) bins;
     for (int b = 0; b < bins; ++b)
@@ -1504,9 +1534,20 @@ void GlueMaidAudioProcessorEditor::paintPatternMeter (juce::Graphics& g)
         const int end = (int) grHistory.size() - span
                         + span * (b + 1) / bins;
         float peak = 0.0f;
+        float sum = 0.0f;
         for (int i = start; i < end; ++i)
+        {
             peak = std::max (peak, grHistory[(size_t) i]);
-        const float h = juce::jlimit (0.12f, 1.0f, 0.15f + (peak - 2.4f) / 2.4f) * barAreaH;
+            sum += grHistory[(size_t) i];
+        }
+        const float mean = end > start ? sum / (float) (end - start) : 0.0f;
+        const float depthDb = 0.65f * mean + 0.35f * peak;
+        const float h = juce::jmax (0.08f,
+                                    std::pow (juce::jlimit (0.0f, 1.0f,
+                                                            (depthDb - 2.0f)
+                                                                / 6.5f),
+                                              0.85f))
+                        * barAreaH;
         auto bar = juce::Rectangle<float> (inner.getX() + bw * (float) b + 1.0f,
                                            inner.getBottom()
                                                - (smart ? 4.0f * uiScale : 0.0f)
@@ -1648,13 +1689,15 @@ void GlueMaidAudioProcessorEditor::resized()
     // Pattern analyzer meter near the bottom in the footer
     // section, clean under the button boxed area: same column
     // and width as the buttons above it (never widened left
-    // into the OUTPUT readout). Its base sits 16 design units
-    // above the panel foot, so there is clean air between the
-    // meter and the brass frame rim below it, and the column
-    // ends before the corner screw and clear of the centred
-    // engraved footer text at every size (all proportional).
+    // into the OUTPUT readout). Gary asked for it a bit lower:
+    // its base sits 12 design units above the panel foot, four
+    // units lower than before, still with clean air between
+    // the meter and the brass frame rim below it, and the
+    // column ends before the corner screw and clear of the
+    // centred engraved footer text at every size (all
+    // proportional). Never back onto the rim.
     patternBounds = { toggleColX,
-                      getHeight() - S (16.0f) - S (32.0f),
+                      getHeight() - S (12.0f) - S (32.0f),
                       S (128.0f), S (32.0f) };
 
     r.removeFromRight (S (14.0f));
@@ -1692,7 +1735,10 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         if (frame.sampleRate > 0.0f)
             spectrumSampleRate = frame.sampleRate;
     }
-    updateSpectrum();
+    // FFT analysis runs only while Void Gold is selected; the
+    // matte white and warm themes do no spectrum work at all.
+    if (isVoidGold())
+        updateSpectrum();
 
     // Drain the SPSC block-rate GR stream and keep the peak since the
     // last tick, so short gain-reduction transients between UI frames

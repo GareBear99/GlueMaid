@@ -52,6 +52,8 @@ public:
     // Live spectrum equalizer state, exposed for verification: 56
     // log-frequency bands from 20 Hz to 20 kHz, levels in dBFS,
     // analysed from the real output audio (see updateSpectrum).
+    // Void Gold specifically: matte white and warm neither feed,
+    // analyse nor paint the equalizer.
     static constexpr int spectrumBands = 56;
     static float spectrumBandCentreHz (int band);
     const std::array<float, spectrumBands>& getSpectrumLevelsDb() const
@@ -103,8 +105,9 @@ private:
     std::deque<float> grHistory;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
 
-    // Live spectrum equalizer, analysed on the editor timer thread
-    // from the lock-free SPSC sample feed: 4096-point Hann-windowed
+    // Live spectrum equalizer (Void Gold only), analysed on the
+    // editor timer thread from the lock-free SPSC sample feed:
+    // 4096-point Hann-windowed
     // FFT of the latest output audio, 56 log bands, fast attack /
     // slower release smoothing and falling peak caps. No analysis
     // runs on the audio thread, so latency stays 0 samples.

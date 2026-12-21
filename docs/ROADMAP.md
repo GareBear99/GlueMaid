@@ -12,12 +12,16 @@ GlueMaid Lite is a free, standalone, stereo-linked, program-dependent
 macro bus glue compressor at unconditional zero latency. The Alpha
 panel, in order, is: CRUSH first in the button panel, then Punch, Soft,
 Clip and Smart Glue; Glue, SC HP, Mix and Output knobs; a
-gain-reduction display with a live spectrum equalizer playing
-behind the trace and IN / CREST / GR AVG / OUT readouts; a
-pattern analyzer meter clean near the bottom in the footer section,
-off the rim, greyed with N/A when Smart Glue is off; and three dots
-under the visualizer's left corner — matte white first, warm second,
-Void Gold third. Bypass is a host command only; there is no bypass
+gain-reduction display with IN / CREST / GR AVG / OUT readouts,
+clean with no equalizer bars on the matte white and warm dots and
+with the live spectrum equalizer playing behind the trace in Void
+Gold specifically; a pattern analyzer meter whose eighteen bars
+dance like a proper equalizer with the genuine gain-reduction
+history, clean near the bottom
+in the footer section, a bit lower than the previous Alpha
+placement yet off the rim with clean air below it, greyed with N/A
+when Smart Glue is off; and three dots under the visualizer's left
+corner — matte white first, warm second, Void Gold third. Bypass is a host command only; there is no bypass
 button wasting panel space. Seven factory presets ship in the Alpha.
 Everything that led here is documented in order in
 [../CHANGELOG.md](../CHANGELOG.md), and every feature is benchmarked

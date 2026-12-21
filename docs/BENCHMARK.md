@@ -116,11 +116,16 @@ character calls for it.
   the lock-free meter stream (triple-buffered snapshot plus SPSC
   queue; the audio thread never locks). IN/CREST/OUT readouts are
   measured per block. Nothing displayed is invented.
-- Live spectrum equalizer: 56 log-frequency bars (20 Hz–20 kHz)
-  behind the gain-reduction trace, analysed from the real output.
-  The audio thread pushes a mono mixdown into a bounded lock-free
-  SPSC ring (32,768 samples, dropped when full, skipped with no
-  editor open); the editor drains it and runs a 4096-point
+- Live spectrum equalizer, Void Gold specifically: 56
+  log-frequency bars (20 Hz–20 kHz) behind the gain-reduction
+  trace, analysed from the real output, playing only in the Void
+  Gold third-dot theme. Matte white and warm show the clean
+  gain-reduction trace with no equalizer bars and do no spectrum
+  feed or FFT work. In Void Gold the audio thread pushes a mono
+  mixdown into a bounded lock-free SPSC ring (32,768 samples,
+  dropped when full, skipped with no editor open and on either
+  Lite dot, stale display data cleared on every dot switch); the
+  editor drains it and runs a 4096-point
   Hann-windowed FFT on its 20 Hz timer thread, so no analysis runs
   on the audio thread and latency remains 0 samples, impulse at
   sample 0. Measured with −6 dBFS tones through Mix Bus Glue:
@@ -133,17 +138,27 @@ character calls for it.
   claimed. Lock-free stress re-run after the change: 706,330
   coherent triple-buffer frames of 2,000,000 published, none torn;
   SPSC ring 5,000,000 items in order, none lost.
-- Pattern analyzer meter: eighteen bars of the real gain-reduction
-  pattern of the last ~9 seconds, classified STEADY / PUNCHY / DENSE /
+- Pattern analyzer meter: eighteen bars playing like a proper
+  equalizer, varied heights dancing with the real gain-reduction
+  pattern of the last ~4.5 seconds (each bar blends its bin's mean
+  depth with its peak, 65/35, on a fixed 2-8.5 dB display window
+  with no
+  auto-normalisation, so dense material does not saturate every
+  bar to full height), classified STEADY / PUNCHY / DENSE /
   SPARSE / SILENT from crest factor, transient density and rhythm
   regularity. It sits clean near the bottom in the footer section,
-  off the rim with clean air below it, same column and width as the
+  four design units lower than the previous Alpha placement with
+  its base 12 design units above the panel foot, off the rim with
+  clean air below it and clear of the brass frame, corner screw
+  and engraved footer text, same column and width as the
   buttons. Smart Glue off: greyed, N/A, because the analyzer is not
   steering anything then. Eye-checked at full resolution.
 - Three dots, in order: matte white (black glass, white Lite panel,
-  opening look), warm (heated backdrop, glow in the back of the
-  glass), Void Gold (black void, gold cracks going by in four depth
-  layers, slow zap fed slowly by the sound). Presentation states,
+  opening look, clean gain-reduction trace with no equalizer bars),
+  warm (heated backdrop, glow in the back of the glass, same clean
+  trace), Void Gold (black void, gold cracks going by in four depth
+  layers, slow zap fed slowly by the sound, and the live spectrum
+  equalizer behind the trace). Presentation states,
   honestly labelled: they change the look, not the DSP. All three
   are included in this first Alpha release as a bonus; following
   releases Void Gold comes only with the full Maid suite.
