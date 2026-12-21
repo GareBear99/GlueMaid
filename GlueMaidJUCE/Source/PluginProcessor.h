@@ -1,5 +1,6 @@
 #pragma once
 #include <JuceHeader.h>
+#include "LockFree.h"
 
 // GlueMaid — stereo-linked, program-dependent bus glue compressor.
 // See docs/PAPER.md for the design rationale and measurements.
@@ -50,13 +51,23 @@ public:
         static constexpr const char* bypass = "bypass";
     };
 
-    struct MeterState
+    // One coherent metering frame, published by the audio thread through a
+    // triple buffer so the editor never reads a torn mix of two blocks.
+    struct MeterFrame
     {
-        std::atomic<float> grDb { 0.0f };
-        std::atomic<float> inRms { 0.0f };
-        std::atomic<float> outRms { 0.0f };
-        std::atomic<float> crest { 0.0f };
-    } meters;
+        float grDb = 0.0f;
+        float inRms = 0.0f;
+        float outRms = 0.0f;
+        float crest = 0.0f;
+        std::uint64_t sequence = 0;
+    };
+    gluemaid::TripleBuffer<MeterFrame> meters;
+
+    // Block-rate gain-reduction stream for the editor's history trace.
+    // SPSC: audio thread pushes one value per block, editor drains at its
+    // timer rate and keeps the peak, so transients between UI ticks are
+    // not lost. A full ring drops display samples, never audio.
+    gluemaid::SpscRing<float, 1024> grHistoryQueue;
 
     struct Preset
     {
@@ -83,10 +94,25 @@ private:
     // Sidechain HP (detector only), one per channel (mono uses [0]).
     juce::dsp::IIR::Filter<float> scHP[2];
 
-    // Oversampled soft-clip ceiling (4x). Unity small-signal gain:
-    // y = tanh(x), so the ceiling is 0 dBFS and quiet material is untouched.
-    juce::dsp::Oversampling<float> clipOversampler { 2, 2,
-        juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
+    // Zero-latency soft-clip ceiling: first-order ADAA (antiderivative
+    // antialiasing) tanh at the host sample rate. Unity small-signal gain,
+    // 0 dBFS ceiling, and no oversampling filter, so the plugin reports
+    // and measures 0 samples of latency. Previous input sample per channel
+    // is the only state.
+    float clipPrev[2] = { 0.0f, 0.0f };
+    std::uint64_t meterSequence = 0;
+
+    void publishMeters (float grDb, float inRms, float outRms, float crest) noexcept
+    {
+        auto& frame = meters.writeSlot();
+        frame.grDb = grDb;
+        frame.inRms = inRms;
+        frame.outRms = outRms;
+        frame.crest = crest;
+        frame.sequence = ++meterSequence;
+        meters.publish();
+        grHistoryQueue.push (grDb);
+    }
 
     // Detector state
     float env = 0.0f;

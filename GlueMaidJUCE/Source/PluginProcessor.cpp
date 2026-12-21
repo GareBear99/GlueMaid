@@ -146,9 +146,10 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
         scHP[ch].prepare(spec);
     }
 
-    clipOversampler.initProcessing ((size_t) maxBlock);
-    clipOversampler.reset();
-    setLatencySamples ((int) std::round (clipOversampler.getLatencyInSamples()));
+    clipPrev[0] = clipPrev[1] = 0.0f;
+    // Zero latency by design: no oversampling, no lookahead, no linear
+    // phase filtering anywhere in the signal path.
+    setLatencySamples (0);
 
     dryCopy.setSize(2, maxBlock, false, false, true);
     wetBuf.setSize(2, maxBlock, false, false, true);
@@ -231,9 +232,12 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
         // Punch bias: protect low-end by raising detector HP a bit.
         if (punch) scHpHz = juce::jlimit(20.0f, 250.0f, scHpHz + 30.0f);
 
-        auto c = juce::dsp::IIR::Coefficients<float>::makeHighPass(sr, scHpHz, 0.707f);
+        // ArrayCoefficients returns a plain std::array: no allocation on
+        // the audio thread, unlike Coefficients::makeHighPass which
+        // heap-allocates a ref-counted object.
+        const auto c = juce::dsp::IIR::ArrayCoefficients<float>::makeHighPass(sr, scHpHz, 0.707f);
         for (int ch=0; ch<2; ++ch)
-            *scHP[ch].coefficients = *c;
+            *scHP[ch].coefficients = c;
     }
 }
 
@@ -251,7 +255,6 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     {
         dryCopy.setSize(2, n, false, false, true);
         wetBuf.setSize(2, n, false, false, true);
-        clipOversampler.initProcessing ((size_t) n);
     }
 
     for (int ch = 0; ch < numCh; ++ch)
@@ -268,9 +271,7 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
             for (int i = 0; i < n; ++i) sumSq += (double) x[i] * (double) x[i];
         }
         const float rms = std::sqrt ((float) (sumSq / (double) (n * numCh)));
-        meters.inRms.store (rms, std::memory_order_relaxed);
-        meters.outRms.store (rms, std::memory_order_relaxed);
-        meters.grDb.store (0.0f, std::memory_order_relaxed);
+        publishMeters (0.0f, rms, rms, crestSmooth);
         return;
     }
 
@@ -362,36 +363,54 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     env = envLocal;
     gainSmooth = gLocal;
 
-    meters.grDb.store (grAcc / (float) n, std::memory_order_relaxed);
-    meters.inRms.store (std::sqrt ((float) (inSq / (double) n)), std::memory_order_relaxed);
-    meters.crest.store (crestSmooth, std::memory_order_relaxed);
+    const float grDbBlock = grAcc / (float) n;
+    const float inRmsBlock = std::sqrt ((float) (inSq / (double) n));
 
-    // Soft-clip ceiling, 4x oversampled so tanh harmonics alias far less.
-    // y = tanh(x): unity small-signal gain, 0 dBFS ceiling. (The original
-    // tanh(1.35x)/tanh(1.35) added ~+3.8 dB of always-on lift; PAPER §5.)
+    // Zero-latency soft-clip ceiling: first-order ADAA tanh at host rate.
+    // y = tanh(x) has antiderivative F(x) = log(cosh(x)); ADAA evaluates
+    // (F(x) - F(xPrev)) / (x - xPrev), which antialiases the harmonics
+    // with no oversampling filter and therefore no latency. Unity
+    // small-signal gain, 0 dBFS ceiling. (The original tanh(1.35x)/
+    // tanh(1.35) added ~+3.8 dB of always-on lift; PAPER §5. The 4x
+    // oversampled version that replaced it reported filter latency;
+    // Gary's ruling is no latency, so ADAA replaces oversampling.)
     if (clipOn)
     {
-        juce::dsp::AudioBlock<float> blk (wetBuf.getArrayOfWritePointers(),
-                                          (size_t) numCh, (size_t) n);
-        auto up = clipOversampler.processSamplesUp (blk);
-        for (size_t ch = 0; ch < up.getNumChannels(); ++ch)
+        auto logCosh = [] (float x)
         {
-            float* y = up.getChannelPointer (ch);
-            for (size_t i = 0; i < up.getNumSamples(); ++i)
-                y[i] = std::tanh (y[i]);
-        }
-        clipOversampler.processSamplesDown (blk);
+            const float ax = std::abs (x);
+            // log(cosh(x)) = |x| + log1p(exp(-2|x|)) - log(2), overflow-safe.
+            return ax + std::log1p (std::exp (-2.0f * ax)) - 0.6931471805599453f;
+        };
 
-        // The downsampling filter can ring a fraction of a dB past the
-        // tanh asymptote on transients (measured +1.98 dBFS peak on a
-        // burst train before this clamp). A final clamp at 0 dBFS keeps
-        // the ceiling honest; it only ever touches those overshoot peaks.
         for (int ch = 0; ch < numCh; ++ch)
         {
             float* y = wetBuf.getWritePointer (ch);
+            float prev = clipPrev[ch];
+            float prevF = logCosh (prev);
             for (int i = 0; i < n; ++i)
-                y[i] = juce::jlimit (-0.999f, 0.999f, y[i]);
+            {
+                const float x = y[i];
+                const float f = logCosh (x);
+                const float dx = x - prev;
+                float out = (std::abs (dx) > 1.0e-5f)
+                                ? (f - prevF) / dx
+                                : std::tanh (0.5f * (x + prev));
+                // ADAA can overshoot the tanh asymptote by a hair on
+                // hard steps; the clamp keeps the ceiling honest.
+                y[i] = juce::jlimit (-0.999f, 0.999f, out);
+                prev = x;
+                prevF = f;
+            }
+            clipPrev[ch] = prev;
         }
+    }
+    else
+    {
+        // Keep ADAA state tracking the signal so re-enabling Clip does
+        // not produce a one-sample step from stale state.
+        for (int ch = 0; ch < numCh; ++ch)
+            clipPrev[ch] = wetBuf.getReadPointer (ch)[n - 1];
     }
 
     for (int ch = 0; ch < numCh; ++ch)
@@ -404,8 +423,9 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
         for (int i = 0; i < n; ++i)
             outSq += (double) y[i] * (double) y[i];
     }
-    meters.outRms.store (std::sqrt ((float) (outSq / (double) (n * numCh))),
-                         std::memory_order_relaxed);
+    publishMeters (grDbBlock, inRmsBlock,
+                   std::sqrt ((float) (outSq / (double) (n * numCh))),
+                   crestSmooth);
 }
 
 void GlueMaidAudioProcessor::getStateInformation (juce::MemoryBlock& destData)

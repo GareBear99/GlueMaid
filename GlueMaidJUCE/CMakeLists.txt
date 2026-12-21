@@ -46,6 +46,7 @@ target_sources(GlueMaid PRIVATE
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
+    Source/LockFree.h
 )
 
 target_compile_definitions(GlueMaid PRIVATE
