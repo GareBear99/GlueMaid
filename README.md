@@ -1,12 +1,40 @@
-> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 19 free audio plugins with a live update dashboard.
+> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 20+ free audio plugins, creator tools, lists, and release surfaces.
 >
-> [FreeEQ8](https://github.com/GareBear99/FreeEQ8) · [XyloCore](https://github.com/GareBear99/XyloCore) · [Instrudio](https://github.com/GareBear99/Instrudio) · [Therum](https://github.com/GareBear99/Therum_JUCE-Plugin) · [BassMaid](https://github.com/GareBear99/BassMaid) · [SpaceMaid](https://github.com/GareBear99/SpaceMaid) · [GlueMaid](https://github.com/GareBear99/GlueMaid) · [MixMaid](https://github.com/GareBear99/MixMaid) · [MultiMaid](https://github.com/GareBear99/MultiMaid) · [MeterMaid](https://github.com/GareBear99/MeterMaid) · [ChainMaid](https://github.com/GareBear99/ChainMaid) · [PaintMask](https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin) · [WURP](https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE) · [AETHER](https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer) · [WhisperGate](https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin) · [RiftWave](https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite) · [FreeSampler](https://github.com/GareBear99/FreeSampler_v0.3) · [VF-PlexLab](https://github.com/GareBear99/VF-PlexLab) · [PAP-Forge-Audio](https://github.com/GareBear99/PAP-Forge-Audio)
+> [FreeEQ8](https://github.com/GareBear99/FreeEQ8) · [FreeVox8](https://github.com/GareBear99/FreeVox8) · [XyloCore](https://github.com/GareBear99/XyloCore) · [Instrudio](https://github.com/GareBear99/Instrudio) · [Therum](https://github.com/GareBear99/Therum_JUCE-Plugin) · [BassMaid](https://github.com/GareBear99/BassMaid) · [SpaceMaid](https://github.com/GareBear99/SpaceMaid) · [GlueMaid](https://github.com/GareBear99/GlueMaid) · [MixMaid](https://github.com/GareBear99/MixMaid) · [MultiMaid](https://github.com/GareBear99/MultiMaid) · [MeterMaid](https://github.com/GareBear99/MeterMaid) · [ChainMaid](https://github.com/GareBear99/ChainMaid) · [PaintMask](https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin) · [WURP](https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE) · [AETHER](https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer) · [WhisperGate](https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin) · [RiftWave](https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite) · [FreeSampler](https://github.com/GareBear99/FreeSampler_v0.3) · [VF-PlexLab](https://github.com/GareBear99/VF-PlexLab) · [PAP-Forge-Audio](https://github.com/GareBear99/PAP-Forge-Audio)
+>
+> 🎧 **SoundCloud:** [TizWildin on SoundCloud](https://soundcloud.com/tizwildin) — original music and releases.
 >
 > 🎁 [Free Packs & Samples](#tizwildin-free-sample-packs) — jump to free packs & samples
 >
-> 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — (FREE) Awesome Audio Dev List
+> 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — My (FREE) Awesome Audio Dev List
+>
+> ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases
 
-# GlueMaid
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:0a0b12,50:3a2c14,100:d8a84e&text=GlueMaid&fontSize=52&fontColor=f3ead8&animation=fadeIn&fontAlignY=36&desc=Program-Dependent%20Macro%20Bus%20Glue%20Compressor&descSize=18&descColor=d8c9a8&descAlignY=58" width="100%">
+</div>
+
+<div align="center">
+  <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3800&pause=900&color=D8A84E&center=true&vCenter=true&width=900&lines=One+Glue+Control+%E2%80%A2+Crest-Adaptive+Timing;Zero+Latency+%E2%80%A2+Stereo-Linked+%E2%80%A2+Parallel+Mix;Lite+Free+%26+Standalone;Maid+Audio+Series+for+macOS+%2F+Windows+%2F+Linux" alt="Typing SVG" /></a>
+
+  <br><br>
+  <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/📥_Download_Lite_Free-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download Lite free" /></a>
+  <br><br>
+  <img src="https://img.shields.io/badge/License-MIT-3b82f6?style=flat" alt="MIT" />
+  <img src="https://img.shields.io/badge/Formats-VST3%20%7C%20AU%20%7C%20Standalone-d8a84e?style=flat" alt="Formats" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-94a3b8?style=flat" alt="Platform" />
+  <img src="https://img.shields.io/badge/JUCE-8.0.0-f59e0b?style=flat" alt="JUCE 8.0.0" />
+  <img src="https://img.shields.io/badge/Latency-0_samples-22c55e?style=flat" alt="Zero latency" />
+  <a href="https://github.com/GareBear99/GlueMaid"><img src="https://img.shields.io/github/stars/GareBear99/GlueMaid?style=flat&label=Stars&color=eab308" alt="GitHub stars" /></a>
+</div>
+
+<br>
+
+<div align="center">
+  <a href="https://github.com/sponsors/GareBear99"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=flat&logo=githubsponsors&logoColor=white" alt="Sponsor" /></a>
+  <a href="https://buymeacoffee.com/garebear99"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" /></a>
+  <a href="https://ko-fi.com/luciferai"><img src="https://img.shields.io/badge/Ko--fi-ff5e5b?style=flat&logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
+</div>
 
 GlueMaid is a stereo-linked, program-dependent bus glue compressor from
 TizWildin Entertainment's Maid Audio suite. One macro control — Glue —
@@ -15,18 +43,112 @@ program's crest factor and sets attack and release from the material
 itself, so a mix bus, drum bus or instrument bus sits together tighter,
 smoother and more cohesive without a page of compressor controls.
 
-![GlueMaid editor](assets/editor.png)
+**GlueMaid Lite is free and standalone.** The current Lite theme — clean
+white marble, balanced gold gloss trim, boxed MAID wordmark — is the only
+theme that exists. The full version goes through the one Maid suite pickup
+place, alongside the rest of the Maid Audio plugins.
 
-The editor is a clean white marble panel with balanced gold gloss trim
-and knob bezels, a boxed MAID wordmark and a cyber-angle toggle box. It
-opens at 960x625 and resizes from 800x521 to 1440x938. Metering reaches
-the editor through a triple-buffered atomic snapshot plus an SPSC
-gain-reduction queue, so the audio thread never locks or waits on the UI.
+<div align="center">
 
-Design, DSP mathematics, literature and measurements:
-[docs/PAPER.md](docs/PAPER.md) · [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)
+![GlueMaid Lite editor](assets/editor.png)
 
-## Controls
+*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938.*
+
+### ⬇️ Download Now — Lite Free
+
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Windows_(VST3)-d8a84e?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Linux_(VST3)-eab308?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux" /></a>
+
+**[All releases →](https://github.com/GareBear99/GlueMaid/releases)**
+
+</div>
+
+## 🌐 Website
+
+The GlueMaid website presents Lite the way it should be met: the light
+plugin floating on the dark centre wall of the studio room, a pulsing
+backlight that shines brighter on hover, a slow float that proceeds
+extremely slowly while hovered, and a gentle cursor face tilt. **Download
+Now** and its arrow flip down to open the plain description section below,
+with Lite free and standalone, Full through the Maid suite pickup, the
+full specs, and the complete paper readable inside its dropdown.
+
+## 📄 Publications
+
+- **[docs/PAPER.md](docs/PAPER.md)** — *GlueMaid: A Program-Dependent Macro
+  Bus Compressor.* Design, DSP mathematics, literature, comparison with
+  classic bus compressors, and measurements of the shipped implementation,
+  including the parameter-smoother fault found in the first beta and how
+  the fix was verified.
+- **[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)** — measured static curve,
+  timing, clip THD/aliasing, frequency response, and block-size invariance
+  from the render harness.
+- **[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)** — remaining release
+  gates, tracked honestly.
+
+## 🆚 How GlueMaid Compares
+
+|  | GlueMaid Lite | Cytomic The Glue | FabFilter Pro-C 2 | SSL Bus Compressor 2 |
+|---|---|---|---|---|
+| Price | **Free, standalone** | US$99 | ~US$179–199 | US$99 |
+| Latency | **Zero, unconditional** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Not published as zero |
+| Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | Manual SSL controls | Manual, eight styles | Manual SSL controls |
+| Sidechain HP | 20–250 Hz | Up to 2,000 Hz | Full sidechain EQ | Yes |
+| External sidechain | No | Yes | Yes | Yes |
+| Lookahead | No | No | Yes | No |
+| AAX | No | Yes | Yes | Yes |
+
+GlueMaid is original, not an SSL copy: a free standalone macro compressor
+that adapts the whole compression behaviour to the program material from
+crest analysis, at unconditional zero latency.
+
+## ✨ Features
+
+### Core compression
+- One macro **Glue** control: threshold, ratio and knee move together
+  along a fixed, measured trajectory
+- **Crest-factor program adaptation:** transient material gets slower
+  attack and faster recovery; sustained material gets lower threshold,
+  slower release and more gain reduction
+- Stereo-linked detector — one gain for both channels, the image cannot shift
+- **Punch** and **Soft** character modes
+- Sidechain high-pass, 20–250 Hz, so bass weight does not pump the bus
+- Parallel **Mix** for New York style glue
+- Automatic makeup gain, output trim, true host bypass
+- Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material
+- Mono-in/mono-out supported
+
+### Visualization & UI
+- Clean white marble Lite panel, balanced gold gloss, boxed MAID wordmark
+- Gain-reduction display with true slow-average readout
+- Every number in a recessed holster sized to its widest value — no
+  clipping, no jitter
+- Resizable editor, tooltips, seven factory presets, host program list
+
+### Real-time safety
+- Metering through a triple-buffered atomic snapshot plus an SPSC
+  gain-reduction queue — the audio thread never locks or waits on the UI
+- Allocation-free sidechain coefficient updates, cached parameter pointers
+- Oversized host blocks processed in prepared-size chunks; NaN/Inf samples
+  treated as silence; warm bypass bit-identical
+
+### DSP Specifications
+| Spec | Value |
+|---|---|
+| Type | Stereo-linked program-dependent macro bus compressor |
+| Latency | **0 samples**, reported and measured |
+| Frequency response | Flat, −0.02 dB at 1/5/10/15/20 kHz (44.1–192 kHz) |
+| Ceiling | ADAA tanh, never exceeds 0 dBFS under +12 dB drive |
+| Sidechain HP | 20–250 Hz, double precision |
+| Block sizes | 16–8192, settle within 0.023 dB |
+| CPU | ~160× realtime through render host (~0.6% of one core) |
+
+### Compatibility
+VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
+AU on macOS. macOS 11.0 or later.
+
+## 🎛️ Controls
 
 | Control | Range | Default | What it does |
 |---|---|---|---|
@@ -34,28 +156,18 @@ Design, DSP mathematics, literature and measurements:
 | Punch | on/off | on | Slower attack so transients pass, detector high-pass raised 30 Hz to protect low end |
 | Soft | on/off | off | Wider knee (10–16 dB), ratio × 0.75, slower timing — gentler, vintage-leaning |
 | SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |
-| Mix | 0–100 % | 100 % | Parallel dry/wet blend (New York style glue when pulled back) |
+| Mix | 0–100 % | 100 % | Parallel dry/wet blend |
 | Output | −24…+24 dB | 0 dB | Output trim |
-| Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material. The plugin reports and measures 0 samples of latency |
+| Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS |
 | Bypass | on/off | off | True bypass (host bypass parameter) |
 
 Automatic makeup gain adds up to +6 dB from Glue amount plus a quarter of
-the average gain reduction. Gain reduction is stereo-linked (one detector,
-one gain for both channels), so the stereo image cannot shift. Mono tracks
-are supported as mono-in/mono-out.
+the average gain reduction.
 
-## Factory presets
+**Factory presets:** Init · Gentle Cohesion · Mix Bus Glue · Drum Bus
+Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.
 
-Init · Gentle Cohesion · Mix Bus Glue · Drum Bus Tight · Dark / Heavy Bus ·
-Parallel Smash · Soft Vintage — selectable in the editor or from the host's
-program list.
-
-## Formats
-
-VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
-AU on macOS. macOS 11.0 or later.
-
-## Install
+## 🚀 Quick Start
 
 Download the zip for your platform from the
 [Releases](https://github.com/GareBear99/GlueMaid/releases) page, then:
@@ -68,7 +180,7 @@ Download the zip for your platform from the
 Rescan plugins in your DAW. Note: macOS builds are not yet code-signed or
 notarized, so Gatekeeper may require right-click → Open on first use.
 
-## Build from source
+## 📋 Build Instructions
 
 JUCE 8.0.0 is pinned and fetched automatically; a local JUCE checkout can
 be supplied instead with `-DJUCE_PATH=/path/to/JUCE`.
@@ -90,41 +202,74 @@ invariance):
 python3 tools/measure_gluemaid.py build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3
 ```
 
-## Position in the Maid Audio Lineup
+## 🎛️ Position in the Maid Audio Lineup
 
-GlueMaid is part of the Maid Audio suite, anchored by FreeEQ8:
+GlueMaid is part of the Maid Audio suite, anchored by FreeEQ8. **Lite is
+free and standalone; the full Maid plugins go through the same pickup
+place.**
 
 - **FreeEQ8** — flagship 8-band parametric EQ (anchors the suite) · [https://github.com/GareBear99/FreeEQ8](https://github.com/GareBear99/FreeEQ8)
 - **BassMaid** — low-end enhancement, sub reinforcement, tightening · [https://github.com/GareBear99/BassMaid](https://github.com/GareBear99/BassMaid)
 - **SpaceMaid** — depth, width, ambience, spatial design · [https://github.com/GareBear99/SpaceMaid](https://github.com/GareBear99/SpaceMaid)
 - **GlueMaid** — mix-bus glue and cohesion · [https://github.com/GareBear99/GlueMaid](https://github.com/GareBear99/GlueMaid) ← *you are here*
 - **MixMaid** — real-time spectral balance and mix correction · [https://github.com/GareBear99/MixMaid](https://github.com/GareBear99/MixMaid)
-- **MultiMaid** — focused multiband dynamics, non-overlapping with the rest · [https://github.com/GareBear99/MultiMaid](https://github.com/GareBear99/MultiMaid)
-- **MeterMaid** — ITU-R BS.1770-4 / EBU R128 mastering + metering suite with an octagonal target radar · [https://github.com/GareBear99/MeterMaid](https://github.com/GareBear99/MeterMaid)
+- **MultiMaid** — focused multiband dynamics · [https://github.com/GareBear99/MultiMaid](https://github.com/GareBear99/MultiMaid)
+- **MeterMaid** — ITU-R BS.1770-4 / EBU R128 mastering + metering suite · [https://github.com/GareBear99/MeterMaid](https://github.com/GareBear99/MeterMaid)
 - **ChainMaid** — sidechain ducking, pumping, and trigger routing · [https://github.com/GareBear99/ChainMaid](https://github.com/GareBear99/ChainMaid)
 
-Together, the Maid Audio suite is a complete, practical mixing + mastering toolkit:
-FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places sources in space, GlueMaid bonds the bus, MixMaid corrects spectral balance, MultiMaid tames multiband dynamics, MeterMaid verifies the result against broadcast and streaming targets, and ChainMaid routes the dynamic interaction between tracks.
+Together, the Maid Audio suite is a complete, practical mixing + mastering
+toolkit: FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places
+sources in space, GlueMaid bonds the bus, MixMaid corrects spectral
+balance, MultiMaid tames multiband dynamics, MeterMaid verifies the result
+against broadcast and streaming targets, and ChainMaid routes the dynamic
+interaction between tracks.
 
-## Status
+## 🛣️ Status & Roadmap
 
 0.2.0-beta.1. The render path, DSP behaviour and editor are measured and
-documented in [docs/PAPER.md](docs/PAPER.md); remaining release gates
-(host verification in Live/Reaper/Logic, signing/notarization, and the
-first green CI run for the macOS and Windows builds) are tracked in
-[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md). Packaged builds are not
-yet code-signed or notarized, and pricing is still an open decision.
+documented in [docs/PAPER.md](docs/PAPER.md). Remaining release gates —
+host verification in Live/Reaper/Logic, 192 kHz and 30-minute session
+stability, signing/notarization, and green CI for the macOS and Windows
+builds — are tracked in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
-## Pricing
+- **Lite** — free, standalone, current white theme. The only theme.
+- **Full** — through the Maid suite pickup place; pricing to be decided.
 
-To be decided. GlueMaid's source is MIT-licensed (below); whether packaged
-builds are free, paid, or part of a Maid Audio bundle is an open decision
-and is not settled by this README.
+## 🐛 Known Issues
 
-## License
+- Packaged builds are not yet code-signed or notarized.
+- Host verification in Ableton Live, Reaper and Logic is still owed;
+  current proof is the measured Linux VST3 render path.
+- No external sidechain, lookahead, or AAX.
+
+## 🤝 Contributing
+
+Issues and pull requests welcome. Keep the audio thread lock-free and
+allocation-free, and run the measurement harness before submitting DSP
+changes.
+
+## 📝 Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## 📄 License
 
 MIT — see [LICENSE](LICENSE). Copyright Gary Richard Doman /
 TizWildin Entertainment.
+
+## 💖 Support the Project
+
+If GlueMaid Lite earns a place on your bus, support development through
+[GitHub Sponsors](https://github.com/sponsors/GareBear99),
+[Buy Me a Coffee](https://buymeacoffee.com/garebear99), or
+[Ko-fi](https://ko-fi.com/luciferai).
+
+## 📧 Contact
+
+Gary Richard Doman — TizWildin Entertainment ·
+[GitHub](https://github.com/GareBear99) ·
+[SoundCloud](https://soundcloud.com/tizwildin) ·
+[YouTube](https://www.youtube.com/@gfgfvmhj)
 
 ## TizWildin FREE sample packs
 
