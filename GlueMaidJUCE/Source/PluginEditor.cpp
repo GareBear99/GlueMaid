@@ -597,6 +597,8 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     paintScrew (g, { 20.0f, (float) getHeight() - 20.0f }, 1.4f);
     paintScrew (g, { (float) getWidth() - 20.0f, (float) getHeight() - 20.0f }, 2.8f);
 
+    paintRedstoneCracks (g);
+
     // Sculpted control field: a whisper of inset shading and
     // hairline group grooves, integrated into the marble.
     {
@@ -638,6 +640,76 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
                     juce::Rectangle<int> (0, headerBounds.getBottom() + 6,
                                           getWidth(), 20),
                     juce::Justification::centred);
+    }
+}
+
+void GlueMaidAudioProcessorEditor::paintRedstoneCracks (juce::Graphics& g)
+{
+    // Redstone cracks, after Gary's Brick Wall animated-glowing volume:
+    // fine fractures in the temple stone with a molten red core. The
+    // glow breathes slowly at idle and brightens and quickens with
+    // gain-reduction activity, so the panel visibly works when the
+    // compressor does. Subtle and premium: thin lines, soft halo,
+    // kept to the stone margins so no control or label is crossed.
+    const float gr01 = juce::jlimit (0.0f, 1.0f, grDisplayDb / 8.0f);
+    const float breath = 0.5f + 0.5f * std::sin (pulsePhase);
+    const float intensity = juce::jlimit (0.0f, 1.0f,
+                                          0.18f + 0.30f * breath + 0.65f * gr01);
+    const auto redCore = juce::Colour (0xffff3b1f);
+    const auto redHot  = juce::Colour (0xffff7a2e);
+
+    const float W = (float) getWidth();
+    const float H = (float) getHeight();
+    // Crack seeds on the stone margins: corners, header field, the
+    // seam under the display, and the footer strip. Each crack walks
+    // inward with seeded jitter and one branch, deterministic so the
+    // fractures never crawl between frames.
+    struct Seed { float x, y, dir, len; };
+    const Seed seeds[] = {
+        { 0.015f, 0.10f,  0.5f, 0.16f }, { 0.985f, 0.08f,  2.6f, 0.15f },
+        { 0.020f, 0.92f, -0.4f, 0.17f }, { 0.980f, 0.94f,  3.5f, 0.16f },
+        { 0.42f,  0.015f, 1.35f, 0.07f }, { 0.68f,  0.985f, -1.4f, 0.07f },
+        { 0.012f, 0.55f,  0.15f, 0.10f }, { 0.988f, 0.52f,  3.0f, 0.10f },
+        { 0.30f,  0.975f, -1.2f, 0.08f }, { 0.55f,  0.012f, 1.7f, 0.06f },
+    };
+    juce::Random rng (20261221);
+    for (const auto& seed : seeds)
+    {
+        for (int branch = 0; branch < 2; ++branch)
+        {
+            float px = seed.x * W;
+            float py = seed.y * H;
+            float dir = seed.dir + (branch == 0 ? 0.0f
+                                                : (rng.nextFloat() - 0.5f) * 1.1f);
+            const float total = seed.len * W * 0.72f * (branch == 0 ? 1.0f : 0.5f);
+            const int steps = 9;
+            juce::Path crack;
+            crack.startNewSubPath (px, py);
+            for (int i = 0; i < steps; ++i)
+            {
+                dir += (rng.nextFloat() - 0.5f) * 0.6f;
+                px += std::cos (dir) * total / (float) steps;
+                py += std::sin (dir) * total / (float) steps * 0.62f;
+                crack.lineTo (px, py);
+                if (branch == 0 && i == steps / 2)
+                {
+                    // branch restarts from the midpoint next pass
+                }
+            }
+            // Dark fracture shadow, red halo, molten core.
+            g.setColour (ink.withAlpha (0.20f));
+            g.strokePath (crack, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved,
+                                                       juce::PathStrokeType::rounded));
+            g.setColour (redCore.withAlpha (0.16f * intensity));
+            g.strokePath (crack, juce::PathStrokeType (5.0f, juce::PathStrokeType::curved,
+                                                       juce::PathStrokeType::rounded));
+            g.setColour (redCore.withAlpha (0.38f * intensity));
+            g.strokePath (crack, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved,
+                                                       juce::PathStrokeType::rounded));
+            g.setColour (redHot.withAlpha (0.65f * intensity));
+            g.strokePath (crack, juce::PathStrokeType (1.0f, juce::PathStrokeType::curved,
+                                                       juce::PathStrokeType::rounded));
+        }
     }
 }
 
@@ -982,6 +1054,9 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     grHistory.pop_front();
     grHistory.push_back (grPeak);
 
-    repaint (displayBounds);
-    repaint (statsBounds);
+    // Redstone pulse: slow breathing at idle, faster under gain
+    // reduction. Full repaint at the 20 Hz timer rate; the stone is
+    // cached, so this stays cheap.
+    pulsePhase += 0.05f * (1.6f + 2.6f * juce::jlimit (0.0f, 1.0f, grPeak / 8.0f));
+    repaint();
 }
