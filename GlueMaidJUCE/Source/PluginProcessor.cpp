@@ -196,7 +196,9 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     crushSm.setCurrentAndTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
 
     env = 0.0f;
-    gainSmooth = 1.0f;
+    grSmoothDb = 0.0f;
+    grMemoryDb = 0.0f;
+    relCharge = 0.0f;
     crushEnv = 0.0f;
     crushGainSmooth = 1.0f;
     grAvgDb = 0.0f;
@@ -381,18 +383,96 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     for (int ch = 0; ch < numCh; ++ch)
         wetBuf.copyFrom (ch, 0, dryCopy, ch, 0, n);
 
-    // Detector envelope uses the nominal attack/release; the gain smoothing
-    // runs four times faster so the cascaded response stays close to the
-    // nominal times instead of roughly doubling them (measured, PAPER §5).
-    const float atkC  = std::exp(-1.0f / (0.001f * atkMs * sr));
-    const float relC  = std::exp(-1.0f / (0.001f * relMs * sr));
-    const float gAtkC = std::exp(-4.0f / (0.001f * atkMs * sr));
-    const float gRelC = std::exp(-4.0f / (0.001f * relMs * sr));
+    // Program-dependent dual release in the gain-reduction (dB)
+    // domain (PAPER section 4.8). Previously there was one macro
+    // release time constant on the detector envelope plus linear-
+    // domain gain smoothing, so an isolated loud hit hung for the
+    // full macro release exactly as sustained material did: the
+    // adaptation was macro-level (crest/Smart Glue over hundreds
+    // of milliseconds), not per-event. The precedents all adapt
+    // per event: the Fairchild 670 auto positions are fast for
+    // short peaks and slow for repeated or sustained level, the
+    // Neve 33609 auto recovery and the SSL G Auto Release do the
+    // same, and Ableton/Cytomic Glue runs two release times
+    // simultaneously. Giannoulis, Massberg and Reiss also put the
+    // gain smoothing in the log domain.
+    //
+    // GlueMaid now does it with a memory state. Let y be the
+    // applied gain reduction in dB and m a memory of sustained
+    // gain reduction, both updated per sample:
+    //
+    //   m rises toward 0.85*y with tauBuild = clamp(2.2*relMs,
+    //     500, 1200) ms, and falls toward 0.85*y with
+    //     tauSlow = clamp(1.25*relMs, 200, 750) ms, so m only
+    //     charges under sustained or repeated gain reduction.
+    //   charge q = clamp(m / 2 dB, 0, 1).
+    //   The release time constant, for both the detector
+    //     envelope and the dB gain smoother, interpolates
+    //     geometrically (time constants are log quantities;
+    //     interpolating the coefficient linearly measured far
+    //     too fast at mid charge) between a fast branch
+    //     tauFast = clamp(relMs/6, 25, 80) ms at q = 0 and the
+    //     slow branch tauSlow at q = 1:
+    //       tau(q) = tauFast * (tauSlow/tauFast)^q,
+    //       cEnv = exp(-1/(tau(q)*fs)),
+    //       cGain = exp(-4/(tau(q)*fs)),
+    //     so the gain smoother runs four times faster than the
+    //     envelope at every q, as before.
+    //   Attack is unchanged: envelope tau = atkMs, gain
+    //     smoother tau = atkMs/4, now in dB instead of linear.
+    //
+    // An isolated peak barely charges m, so q stays near 0 and
+    // the release is the fast branch; sustained material charges
+    // m, q approaches 1 and the same release becomes the slow
+    // branch, which is the anti-pumping behaviour. The detector
+    // envelope itself is the original one, so the static curve
+    // and settled levels are unchanged: under sustained level q
+    // is charged and the envelope release is slow, exactly the
+    // condition the static curve was measured under. (A first
+    // attempt instead sped the envelope release up permanently
+    // and moved the release into two dB branches; that shifted
+    // the settled envelope level, because a mean-absolute
+    // envelope's equilibrium depends on its release, and the
+    // static curve moved by over 1 dB. Measured, rejected, and
+    // recorded in PAPER section 4.8.) All time constants scale
+    // from the same crest/Smart-Glue-steered relMs as before, so
+    // Smart Glue steering is intact and every rate is bounded.
+    const float tauFastMs  = juce::jlimit (25.0f, 80.0f, relMs / 6.0f);
+    const float tauSlowMs  = juce::jlimit (200.0f, 750.0f, 1.25f * relMs);
+    const float tauBuildMs = juce::jlimit (500.0f, 1200.0f, 2.2f * relMs);
+    const float atkC       = std::exp (-1.0f / (0.001f * atkMs * sr));
+    const float gainAtkC   = std::exp (-4.0f / (0.001f * atkMs * sr));
+    // Release-coefficient table over q in [0,1]: the geometric
+    // tau(q) equation above, tabulated per chunk so the audio
+    // thread does a lookup instead of two exp() calls per sample.
+    // 512 entries keep the coefficient step inaudibly fine, and
+    // q itself moves only at memory speed, so no zipper arises.
+    float envRelTable[512];
+    {
+        const float logTauRatio = std::log (tauSlowMs / tauFastMs);
+        const float invTauFastSamples = 1.0f / (0.001f * tauFastMs * sr);
+        for (int i = 0; i < 512; ++i)
+        {
+            const float q = (float) i / 511.0f;
+            envRelTable[i] = std::exp (-invTauFastSamples
+                                       * std::exp (-q * logTauRatio));
+        }
+    }
+    const float buildC     = std::exp (-1.0f / (0.001f * tauBuildMs * sr));
+    const float memDecayC  = std::exp (-1.0f / (0.001f * tauSlowMs * sr));
 
     // CRUSH path recipe, derived from the main targets so it tracks
     // the Glue macro: threshold 14 dB lower, ratio three times
     // firmer (bounded 6:1..12:1), narrow 3 dB knee, fast 1.2 ms
-    // attack and 90 ms release, controlled +9 dB makeup. It is a
+    // attack and 90 ms release, controlled +9 dB makeup. CRUSH
+    // deliberately keeps its single fast release and does not get
+    // the dual-release memory branch: it is a parallel density
+    // path whose job is to fill between transients and clear
+    // quickly, and a slow memory floor underneath would hold the
+    // crushed body up through quiet passages, which is the
+    // opposite of its measured role. The dual release belongs to
+    // the main glue path, where pumping versus hang is decided.
+    // It is a
     // genuine second compression path on the same detector signal,
     // blended underneath the main path -- not a gain boost.
     const float crushThreshDb = targetThreshDb - 14.0f;
@@ -410,7 +490,9 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     const float grAvgCoeff = std::exp(-1.0f / (0.500f * sr));
 
     float envLocal = env;
-    float gLocal = gainSmooth;
+    float grSmoothLocal = grSmoothDb;
+    float grMemoryLocal = grMemoryDb;
+    float relChargeLocal = relCharge;
     float crushEnvLocal = crushEnv;
     float crushGLocal = crushGainSmooth;
     float grAcc = 0.0f;
@@ -445,7 +527,11 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         const float d = numCh > 1 ? 0.5f * (std::abs(dl) + std::abs((float) scHP[1].processSample ((double) r)))
                                   : std::abs(dl);
 
-        const float coeff = (d > envLocal) ? atkC : relC;
+        // Release charge from the memory state as it stood at
+        // the end of the previous sample: q = clamp(m/2 dB).
+        relChargeLocal = clamp01 (grMemoryLocal / 2.0f);
+        const float envRelC = envRelTable[(int) (relChargeLocal * 511.0f)];
+        const float coeff = (d > envLocal) ? atkC : envRelC;
         envLocal = d + coeff * (envLocal - d);
 
         // Soft-knee static curve (Giannoulis, Massberg & Reiss 2012, eq. 4):
@@ -462,12 +548,31 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             const float softOver = (y * y) / (2.0f * targetKneeDb);
             grDb = softOver * (1.0f - 1.0f / targetRatio);
         }
-        grAcc += grDb;
-        grAvgDb = grDb + grAvgCoeff * (grAvgDb - grDb);
+        // Gain smoothing in the dB (log) domain, attack
+        // unchanged at atkMs/4, release on the same fast/slow
+        // interpolation as the envelope, four times faster.
+        // Both states are continuous, so preset, toggle and
+        // state-recall changes cannot click: nothing steps.
+        // Gain release coefficient is envRelC^4 (tau/4), by
+        // multiplication rather than another exp().
+        const float envRelC2 = envRelC * envRelC;
+        const float gainRelC = envRelC2 * envRelC2;
+        const float gainCoeff = (grDb > grSmoothLocal) ? gainAtkC : gainRelC;
+        grSmoothLocal = grDb + gainCoeff * (grSmoothLocal - grDb);
+        const float gLocal = dbToLin (-grSmoothLocal);
 
-        const float g = dbToLin(-grDb);
-        const float gcoeff = (g < gLocal) ? gAtkC : gRelC;
-        gLocal = g + gcoeff * (gLocal - g);
+        // Memory: charges only under sustained or repeated gain
+        // reduction (slow build), discharges on the slow branch.
+        const float memTarget = 0.85f * grSmoothLocal;
+        const float memCoeff = (memTarget > grMemoryLocal) ? buildC : memDecayC;
+        grMemoryLocal = memTarget + memCoeff * (grMemoryLocal - memTarget);
+
+        // Meters, averaged GR (makeup and Smart Glue density) and
+        // the pattern analyzer now read the applied gain
+        // reduction, the quantity actually heard, rather than the
+        // pre-smoothing static-curve target.
+        grAcc += grSmoothLocal;
+        grAvgDb = grSmoothLocal + grAvgCoeff * (grAvgDb - grSmoothLocal);
 
         // CRUSH envelope and static curve on the same detector
         // signal d, so both paths react to the identical waveform
@@ -510,7 +615,9 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     }
 
     env = envLocal;
-    gainSmooth = gLocal;
+    grSmoothDb = grSmoothLocal;
+    grMemoryDb = grMemoryLocal;
+    relCharge = relChargeLocal;
     crushEnv = crushEnvLocal;
     crushGainSmooth = crushGLocal;
 

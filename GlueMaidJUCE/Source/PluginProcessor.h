@@ -93,6 +93,9 @@ public:
     {
         float amount, thresholdDb, ratio, kneeDb, attackMs, releaseMs;
         float makeupDb, crushBlend, crest, grAvgDb, steady, sparsePunch;
+        // Dual-release verification state (section 4.8): applied
+        // gain reduction and memory in dB, release charge 0..1.
+        float grAppliedDb, grMemoryDb, relCharge;
     };
     SmartState getSmartState() const
     {
@@ -100,7 +103,8 @@ public:
                  atkMs, relMs,
                  20.0f * std::log10 (std::max (makeupSm.getCurrentValue(), 1.0e-6f)),
                  crushBlendTarget, crestSmooth, grAvgDb,
-                 lastSteady, lastSparsePunch };
+                 lastSteady, lastSparsePunch,
+                 grSmoothDb, grMemoryDb, relCharge };
     }
 
     struct Preset
@@ -169,7 +173,15 @@ private:
 
     // Detector state
     float env = 0.0f;
-    float gainSmooth = 1.0f;
+    // Program-dependent dual release, in the gain-reduction (dB)
+    // domain (docs/PAPER.md section 4.8). A memory state charges
+    // only under sustained or repeated gain reduction; its charge
+    // interpolates the release coefficient between a fast branch
+    // (isolated peaks recover quickly) and a slow branch
+    // (sustained material releases slowly instead of pumping).
+    float grSmoothDb = 0.0f;  // applied gain reduction, dB
+    float grMemoryDb = 0.0f;  // sustained-GR memory, dB
+    float relCharge = 0.0f;   // clamp(memory/2 dB), 0..1
     // Parallel CRUSH path state: its own faster envelope and gain
     // smoothing, fed by the same stereo-linked detector signal as
     // the main path, so the two paths are phase-coherent and the

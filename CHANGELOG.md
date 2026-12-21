@@ -19,6 +19,21 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ### The Alpha, complete
 
+- **Program-dependent dual release.** The release was one macro
+  time constant with linear-domain gain smoothing, so an isolated
+  loud hit hung for the full macro release exactly as sustained
+  material did. It is now per-event, in the gain-reduction (dB)
+  domain: a memory state charges only under sustained or repeated
+  gain reduction and interpolates the release between a fast
+  branch (25-80 ms, isolated peaks) and a slow branch (to 750 ms,
+  sustained material), both derived from the same crest/Smart-Glue
+  macro release. Attack, static curve, panel, CRUSH and Smart Glue
+  are unchanged; latency stays 0 samples. Measured: isolated-hit
+  recovery to 1 dB 400 ms to 105 ms, repeated-hit pumping index
+  3.05 dB to 2.31 dB, song pumping index 1.24 dB to 1.08 dB, at a
+  flagged cost of about 0.2 dB song RMS from deeper mean gain
+  reduction at unchanged crest. Full equations and numbers in
+  docs/PAPER.md section 4.8 and docs/BENCHMARK.md.
 - **Core glue DSP.** Stereo-linked, program-dependent macro bus glue:
   one Glue control moves threshold, ratio and knee together while
   crest-factor analysis sets attack and release from the material

@@ -40,7 +40,9 @@ GlueMaid is a stereo-linked, program-dependent bus glue compressor from
 TizWildin Entertainment's Maid Audio suite. One macro control — Glue —
 moves threshold, ratio and knee together while the detector reads the
 program's crest factor and sets attack and release from the material
-itself, so a mix bus, drum bus or instrument bus sits together tighter,
+itself, and the release is program-dependent per event — fast after an
+isolated peak, slow under sustained gain reduction, so it recovers
+quickly without pumping — so a mix bus, drum bus or instrument bus sits together tighter,
 smoother and more cohesive without a page of compressor controls.
 
 **GlueMaid Lite is free and standalone.** It opens on the clean white

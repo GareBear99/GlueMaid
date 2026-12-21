@@ -142,11 +142,13 @@ miniature: rapid for transient peaks, slower for persistent high levels
 [3]. Giannoulis et al. later formalised parameter automation from
 sidechain features, leaving the user to set threshold while the algorithm
 derives the rest [5]. GlueMaid's version is deliberately simple and fully
-specified in Sections 4.3 and 4.7: a crest-factor estimate separates
+specified in Sections 4.3, 4.7 and 4.8: a crest-factor estimate separates
 transient from sustained program, attack/release/threshold are affine
-functions of that estimate, and Smart Glue adds a second, bounded steering
+functions of that estimate, Smart Glue adds a second, bounded steering
 layer driven by the classified pattern — steady, dense material is glued
-firmer, punchy, sparse material is left more of its life. The steering
+firmer, punchy, sparse material is left more of its life — and the
+release itself is program-dependent per event, fast after an isolated
+peak and slow under sustained gain reduction (Section 4.8). The steering
 bounds are hard limits in code, not suggestions, so the automation can
 never run away from the macro the user set.
 
@@ -291,7 +293,10 @@ envelope follower with branching time constants tracks it:
 
 env[n] = d[n] + c·(env[n−1] − d[n]),  c = exp(−1/(τ·fs))
 
-with τ = attack time when d > env, else release time. Mean-absolute
+with τ = attack time when d > env, else the program-dependent release
+time of Section 4.8, which interpolates between a fast branch and a
+slow branch according to how sustained the recent gain reduction has
+been. Mean-absolute
 detection reads a sine 3.92 dB below its peak (2/π), which is absorbed
 into the threshold mapping below; the mapping was tuned by ear and
 verified by measurement, not derived from first principles.
@@ -305,13 +310,15 @@ reduction GR (positive dB) is the standard soft-knee curve [6]:
 - x − T ≥ +W/2:  GR = (x − T)·(1 − 1/R)
 - otherwise:     GR = ((x − T + W/2)² / 2W)·(1 − 1/R)
 
-The applied gain is g = 10^(−GR/20), smoothed with branching time
-constants four times faster than the detector envelope (attack/4,
-release/4). Cascading two smoothers at the same time constant roughly
-doubles the effective attack/release; running the gain smoother faster
-keeps the measured response close to the nominal times while still
-suppressing zipper distortion on low-frequency material. Section 7
-measures the resulting step response.
+The applied gain is g = 10^(−y/20), where y is the gain reduction
+smoothed in the dB (log) domain, as Giannoulis, Massberg and Reiss
+prescribe [6], with branching time constants four times faster than
+the detector envelope (attack/4, release/4; Section 4.8). Cascading
+two smoothers at the same time constant roughly doubles the effective
+attack/release; running the gain smoother faster keeps the measured
+response close to the nominal times while still suppressing zipper
+distortion on low-frequency material. Section 7 measures the resulting
+step response.
 
 ### 4.3 The Glue macro and program-dependent targets
 
@@ -324,7 +331,9 @@ With Smart Glue off, the derived targets are:
 - Knee:       W = 4 + 4u dB;  Soft: W = 10 + 6u dB
 - Attack:     τa = clamp(10 + 22s + (Punch ? 14 + 10t : 4s), 2, 80) ms;
               Soft base 16 ms instead of 10 ms
-- Release:    τr = clamp(140 + 260s + 60u, 40, 900) ms;
+- Release:    τr = clamp(140 + 260s + 60u, 40, 900) ms, the macro
+              release from which the fast and slow per-event branches
+              of Section 4.8 are derived;
               Soft base 220 ms instead of 140 ms
 
 With Smart Glue on, two bounded pattern terms steer those targets
@@ -487,6 +496,129 @@ the analyzer is not steering anything then. The classification
 thresholds are bench-tuned values, labelled as such; the bars and
 readouts themselves are true measured quantities from the lock-free
 meter stream of Section 5, never invented display data.
+
+### 4.8 Program-dependent dual release
+
+Until this revision GlueMaid's release was a single macro time
+constant: the crest/Smart-Glue-steered τr of Section 4.3 (about
+140–460 ms in normal use) on the detector envelope, with gain
+smoothing in the linear domain. That is macro-level adaptation, not
+per-event adaptation, and it cannot do what every cited precedent
+does. The Fairchild 670's auto positions are fast for short peaks
+and much longer for repeated peaks or sustained level [2]; the Neve
+33609's auto recovery positions do the same in miniature [3]; the
+SSL G-series Auto Release and the two simultaneous release times in
+Ableton/Cytomic Glue are the same idea in other circuits. With one
+rate, an isolated loud hit hangs for the full macro release and
+dulls what follows, while the same rate on sustained material is
+the pumping compromise. Measured on the previous build, an isolated
+hit peaking at 5.54 dB of gain reduction took 400 ms to recover to
+1 dB remaining.
+
+The release is now program-dependent per event, in the
+gain-reduction (dB) domain. Let y be the applied gain reduction in
+dB, smoothed in the log domain as in [6], and let m be a memory of
+sustained gain reduction. Per sample:
+
+- Memory: m rises toward 0.85·y with build time constant
+  τbuild = clamp(2.2·τr, 500, 1200) ms, and falls toward 0.85·y
+  with the slow time constant below. Because the build is slow, m
+  only charges under sustained or repeated gain reduction; one
+  isolated hit barely moves it.
+- Charge: q = clamp(m / 2 dB, 0, 1).
+- Release time constant, for both the detector envelope and the
+  dB gain smoother, interpolates geometrically between a fast
+  branch and a slow branch:
+  τ(q) = τfast · (τslow/τfast)^q, with
+  τfast = clamp(τr/6, 25, 80) ms and
+  τslow = clamp(1.25·τr, 200, 750) ms.
+  The envelope coefficient is exp(−1/(τ(q)·fs)) and the gain
+  smoother runs four times faster, exp(−4/(τ(q)·fs)), as before.
+  Geometric interpolation is deliberate: time constants are log
+  quantities, and interpolating the coefficient linearly measured
+  far too fast at mid charge (an 88 ms effective release where the
+  midpoint of 48 ms and 522 ms branches should be about 160 ms).
+  The coefficient is tabulated over q per chunk, so the audio
+  thread does a lookup instead of exp() calls per sample.
+- Attack is unchanged: envelope τ = attack time, gain smoother
+  τ = attack/4, now in dB instead of linear. The static curve is
+  unchanged: the detector envelope is the original one, and under
+  sustained level q is charged and its release is slow, which is
+  the condition the static curve was measured under.
+
+So an isolated peak recovers on the fast branch because the memory
+has not charged, and sustained material charges the memory and
+releases on the slow branch instead of pumping. All four time
+constants scale from the same crest/Smart-Glue-steered τr as
+before, so Smart Glue steering is intact, every rate is bounded,
+and there is no panel change: the macro still sets the release
+character, the memory decides which branch an event gets. Both
+states are continuous, so preset, toggle and state-recall changes
+cannot click; the design is one linked gain, so mono and stereo
+are identical, and every constant is in seconds, so it is
+block-size and sample-rate invariant. Latency remains 0 samples.
+CRUSH deliberately keeps its single fast 90 ms release and does not
+get the memory branch: it is a parallel density path whose job is
+to fill between transients and clear quickly, and a slow memory
+floor underneath would hold the crushed body up through quiet
+passages, the opposite of its measured role. Meters, averaged gain
+reduction (makeup and Smart Glue density) and the pattern analyzer
+now read the applied gain reduction y, the quantity actually
+heard, rather than the pre-smoothing static-curve target.
+
+One design was measured and rejected on the way here, and it is
+recorded so it is not retried: speeding the detector envelope
+release up permanently and making the release shape in two dB
+branches (fast branch, slow memory floor, applied = maximum). That
+shifted the settled envelope level, because a mean-absolute
+envelope's equilibrium depends on its release time, and the static
+curve moved by over 1 dB while the song render jumped 1.49 dB in
+RMS. The shipped design keeps the original envelope and moves the
+release rate instead, which is why the static curve holds.
+
+Measured before against after, same conditions throughout (Mix Bus
+Glue, Smart Glue on; song renders are The Final Decree 60–80 s
+with 4 s of pre-roll, gain reduction from the meter stream, which
+read the static-curve target before and reads the applied gain
+reduction now):
+
+| Measurement | Before | After |
+|---|---|---|
+| Isolated hit, peak GR 5.54 → 5.25 dB, recovery to 1 dB | 400 ms | 105 ms |
+| Isolated hit, GR remaining 100 ms after peak | 4.67 dB | 1.01 dB |
+| Repeated hits every 250 ms, pumping index (p95−p5) | 3.05 dB | 2.31 dB |
+| Repeated hits, GR held just before each hit | 5.14 dB | 5.81 dB |
+| Release after the hit train, to 1 dB | 440 ms | 545 ms |
+| Sustained tone, release to 1 dB after drop | 415 ms | 535 ms |
+| Song, CRUSH off: RMS / peak / crest | −15.71 / −4.11 dBFS / 11.60 dB | −15.92 / −4.29 dBFS / 11.63 dB |
+| Song, CRUSH on: RMS / peak / crest | −14.87 / −3.54 dBFS / 11.32 dB | −15.05 / −3.70 dBFS / 11.35 dB |
+| Song mean GR / pumping index | 4.48 dB / 1.24 dB | 5.16 dB / 1.08 dB |
+
+The isolated-versus-sustained contrast is the point: recovery
+after one hit is about four times faster than before, while
+release after sustained material is slower than before, from the
+same settings. The honest flags are these. On the song the deeper
+mean gain reduction costs 0.21 dB of RMS with CRUSH off and
+0.18 dB with CRUSH on at essentially unchanged crest, because the
+memory holds the glue through the dense stretch instead of
+letting it breathe between peaks; that is more glue, not free
+loudness, and it is reported rather than hidden. The static curve
+at Glue 40, Smart Glue off, moves by at most 0.21 dB (at the
+−20 dBFS knee point, where gain reduction is shallow and the
+memory is only partly charged) and by 0.10 dB or less elsewhere.
+Release after sustained material is deliberately slower, so a
+dense section ending into a quiet passage carries its gain
+reduction about 100 ms longer than before; that is the
+anti-pumping side of the same mechanism, and the isolated-peak
+side is what pays for it. Regression measurements: latency
+0 samples with the impulse at sample 0, mono and stereo
+sample-identical, block sizes 16/64/512/8192 within 0.01 dB,
+sample rates 44.1–192 kHz settled within 0.001 dB, state
+save/recall re-render difference 0.000000, and Smart Glue, CRUSH
+and preset toggles mid-render produce maximum sample steps of
+0.0097/0.0109/0.0098 against a 0.0099 natural baseline, so no
+toggle click was measured.
+
 
 ## 5. Implementation notes
 
@@ -774,7 +906,7 @@ Section 5 and the stress evidence above.
 | Ratio | 2/4/10:1 stepped | Level-dependent | Stepped + limiter section | Stepped | 1.4–4:1 from Glue macro |
 | Knee | Shifts with ratio | Soft, level-dependent | — | Soft/medium/hard | 4–8 dB (10–16 Soft), from macro |
 | Attack | 0.1–30 ms stepped | Fixed curves | Fast/slow | Stepped | 10–56 ms program-dependent |
-| Release | 0.1–1.2 s + Auto | 6 curves, 2 auto (to 25 s) | Multiple + auto recovery | Stepped | 140–460 ms program-dependent |
+| Release | 0.1–1.2 s + Auto | 6 curves, 2 auto (to 25 s) | Multiple + auto recovery | Stepped | Dual program-dependent: fast branch 25–80 ms isolated, slow branch to 750 ms sustained, from a 140–460 ms macro release (§4.8) |
 | Sidechain filter | External key input | — | — | THRUST tilt | Built-in HP 20–250 Hz |
 | Stereo link | Loudest wins | Lat/vert mode | Linked | Variable 0–100 % | Fully linked, mean detector |
 | Parallel mix | — | — | — | 2500+ blend | Crossfade Mix + CRUSH parallel path |
@@ -823,6 +955,14 @@ compression, and Section 9 lists those limits plainly.
   the Ableton session and more program types to prove at the depth the
   core DSP is proven. Punch's settled effect is likewise small by
   design and rests on attack timing.
+- **Dual-release constants are bench values.** The fast/slow branch
+  bounds, the 0.85 memory target, the 2 dB charge scale and the build
+  time of Section 4.8 are our own measured bench values; the
+  program-dependent mechanism itself is the Fairchild/Neve/SSL
+  precedent, but no literature basis is claimed for the exact
+  numbers, and the deeper mean gain reduction on dense material
+  costs about 0.2 dB of song RMS at unchanged crest, as measured in
+  Section 4.8.
 - **CRUSH recipe is a bench result.** Parallel compression is
   established studio practice with no single primary DSP paper; the
   CRUSH numbers are measured, the recipe is ours, and no literature

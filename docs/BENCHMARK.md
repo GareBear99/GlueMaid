@@ -24,6 +24,11 @@ The design follows the primary compressor literature, verified
   in a Dynamic Range Compressor," *JAES*, 61(10), 716–726, 2013.
   Smart Glue's pattern-driven parameter steering is in this lineage:
   measured program features driving compressor parameters, bounded.
+- Fairchild 670, Neve 33609 and SSL G-series auto/program-dependent
+  release behaviour (manufacturer manuals, cited in docs/PAPER.md):
+  fast recovery after isolated peaks, slow recovery under sustained
+  level. GlueMaid's dual release (PAPER section 4.8) is in this
+  lineage; its exact branch constants are our own bench values.
 - G. W. McNally, "Dynamic Range Control of Digital Audio Signals,"
   *JAES*, 32(5), 316–327, 1984. The original digital dynamic-range
   control formulation: level detection, log-domain gain computation,
@@ -161,6 +166,57 @@ Smart on, mono/stereo were sample-identical, and CPU for 140 s of dense
 stereo audio was 1.505 s Smart off versus 1.496 s Smart on, no measured
 Smart Glue cost. No tested case had Smart Glue on measuring worse than
 off without the documented musical reason above.
+
+## Program-dependent dual release, measured 2026-12-21
+
+Before (commit d848395, single macro release, linear-domain gain
+smoothing) against after (memory-charged dual release in the dB
+domain, PAPER section 4.8), same conditions: Mix Bus Glue, Smart
+Glue on, song renders The Final Decree 60-80 s with 4 s pre-roll.
+Song gain reduction is from the meter stream, which read the
+static-curve target before and reads the applied gain reduction
+now; synthetic gain reduction is estimated from a quiet probe tone
+running under the hits, identically for both builds.
+
+| Measurement | Before | After |
+|---|---|---|
+| Isolated hit recovery to 1 dB (peak GR 5.54 / 5.25 dB) | 400 ms | 105 ms |
+| Isolated hit GR remaining 100 ms after peak | 4.67 dB | 1.01 dB |
+| Repeated hits (250 ms) pumping index p95-p5 | 3.05 dB | 2.31 dB |
+| Repeated hits GR held before each hit | 5.14 dB | 5.81 dB |
+| Release after hit train to 1 dB | 440 ms | 545 ms |
+| Sustained tone release to 1 dB | 415 ms | 535 ms |
+| Song CRUSH off RMS / peak / crest | -15.71 / -4.11 / 11.60 dB | -15.92 / -4.29 / 11.63 dB |
+| Song CRUSH on RMS / peak / crest | -14.87 / -3.54 / 11.32 dB | -15.05 / -3.70 / 11.35 dB |
+| Song mean GR / pumping index | 4.48 dB / 1.24 dB | 5.16 dB / 1.08 dB |
+
+Mechanism, exactly as implemented: a memory state m rises toward
+0.85 times the applied gain reduction y (dB) with build time
+clamp(2.2*rel, 500, 1200) ms and falls with the slow branch;
+charge q = clamp(m/2 dB); release time constant interpolates
+geometrically, tau(q) = tauFast*(tauSlow/tauFast)^q, between
+tauFast = clamp(rel/6, 25, 80) ms and tauSlow = clamp(1.25*rel,
+200, 750) ms, for both the detector envelope and the dB gain
+smoother (four times faster). Attack and static curve unchanged;
+CRUSH keeps its single fast 90 ms release by design. A first
+design that sped the envelope release permanently moved the
+static curve over 1 dB and was rejected, measured (PAPER 4.8).
+
+Regression: latency 0 samples, impulse at sample 0; static curve
+Glue 40 Smart off within 0.21 dB at the -20 dBFS knee point and
+0.10 dB elsewhere; mono/stereo sample-identical; block sizes
+16/64/512/8192 within 0.01 dB; sample rates 44.1-192 kHz settled
+within 0.001 dB; state save/recall re-render difference 0.000000;
+Smart/CRUSH/preset toggle steps 0.0097/0.0109/0.0098 against a
+0.0099 natural baseline, no click. Flagged honestly: song RMS
+falls 0.21 dB (CRUSH off) and 0.18 dB (CRUSH on) at unchanged
+crest because mean gain reduction is deeper on dense material,
+and release after sustained material is deliberately about
+100 ms slower. The ARC Audio Bench compressor suite gained a
+program_release mode for this measurement (isolated recovery,
+train hold/pumping, sustained release, ratio) with synthetic
+dual/single/fast-only controls.
+
 
 ## Presets, measured
 
