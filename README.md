@@ -129,6 +129,7 @@ crest analysis, at unconditional zero latency.
 - Sidechain high-pass, 20–250 Hz, so bass weight does not pump the bus
 - Parallel **Mix** for New York style glue
 - **Smart Glue:** pattern-adaptive glue in place of a bypass button — steady, dense material glued firmer, punchy, sparse material left alive; bypass itself is a host command only
+- **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
 - **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
 - Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material
@@ -173,6 +174,7 @@ AU on macOS. macOS 11.0 or later.
 | Soft | on/off | off | Wider knee (10–16 dB), ratio × 0.75, slower timing — gentler, vintage-leaning |
 | SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |
 | Mix | 0–100 % | 100 % | Parallel dry/wet blend |
+| Range | −70…0 dB | FULL (−70 dB) | Ceiling on main-path gain reduction: −6 dB caps reduction at 6 dB exactly, 0 dB is no main-path compression. Saved/automatable, 20 ms cap ramp, CRUSH underneath uncapped, every preset FULL |
 | Output | −24…+24 dB | 0 dB | Output trim |
 | Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS |
 | Smart Glue | on/off | on | Pattern-adaptive glue: continuous crest/density pattern terms steer threshold, ratio, knee, timing, makeup and the CRUSH blend within bounded limits; the pattern meter classifies the recent pattern for display. No bypass button — bypass is the host's own command |

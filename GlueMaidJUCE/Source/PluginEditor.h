@@ -88,7 +88,7 @@ private:
     GlueMaidAudioProcessor& audioProcessor;
     GlueMaidLookAndFeel lookAndFeel;
 
-    juce::Slider glue, scHp, mix, output;
+    juce::Slider glue, scHp, mix, range, output;
     // Smart Glue sits where the bypass button used to be: bypass
     // is a host command only, never a button on the panel. Smart
     // Glue is a real saved parameter -- the pattern analyzer
@@ -158,7 +158,7 @@ private:
     using Attach = juce::AudioProcessorValueTreeState::SliderAttachment;
     using BAttach = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
-    std::unique_ptr<Attach> aGlue, aSc, aMix, aOut;
+    std::unique_ptr<Attach> aGlue, aSc, aMix, aRange, aOut;
     std::unique_ptr<BAttach> aCrush, aPunch, aSoft, aClip, aSmartGlue;
 
     void setupKnob (juce::Slider& s, const juce::String& name,

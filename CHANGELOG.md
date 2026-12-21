@@ -19,6 +19,19 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ### The Alpha, complete
 
+- **Range gain-reduction cap.** The Ableton/Cytomic Range control
+  GlueMaid lacked, original implementation: -70 dB FULL (default
+  and every preset, approved sound unchanged) to 0 dB (no
+  main-path compression), fifth knob between Mix and Output,
+  saved and automatable with a 20 ms cap ramp so automation
+  cannot click. The cap bounds the main glue swing exactly —
+  applied gain reduction never exceeds it at a settled setting —
+  while CRUSH underneath is deliberately uncapped. Measured on
+  The Final Decree: -12/-6 dB identical to FULL (gain reduction
+  never exceeds 5.90 dB there), -4.5 dB mean GR 5.16 to 4.46 dB,
+  -3 dB mean/max GR exactly 3.00/3.00 dB, Smart Glue still
+  utilized with the cap engaged, latency 0. Equations and full
+  table in docs/PAPER.md section 4.9 and docs/BENCHMARK.md.
 - **Program-dependent dual release.** The release was one macro
   time constant with linear-domain gain smoothing, so an isolated
   loud hit hung for the full macro release exactly as sustained

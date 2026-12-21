@@ -50,6 +50,11 @@ public:
         static constexpr const char* clip   = "clip";
         static constexpr const char* smartGlue = "smartGlue";
         static constexpr const char* crush = "crush";
+        // Range: maximum main-path gain reduction, in dB, as a
+        // negative value like Ableton/Cytomic (-70 = full range,
+        // effectively unlimited; -6 = gain reduction never
+        // exceeds 6 dB; 0 = no main-path compression).
+        static constexpr const char* range = "range";
         // Host-command bypass only: no editor button. The DAW's own
         // bypass command drives this standard parameter.
         static constexpr const char* bypass = "bypass";
@@ -96,6 +101,7 @@ public:
         // Dual-release verification state (section 4.8): applied
         // gain reduction and memory in dB, release charge 0..1.
         float grAppliedDb, grMemoryDb, relCharge;
+        float rangeCapDb; // current smoothed cap magnitude, dB
     };
     SmartState getSmartState() const
     {
@@ -104,13 +110,14 @@ public:
                  20.0f * std::log10 (std::max (makeupSm.getCurrentValue(), 1.0e-6f)),
                  crushBlendTarget, crestSmooth, grAvgDb,
                  lastSteady, lastSparsePunch,
-                 grSmoothDb, grMemoryDb, relCharge };
+                 grSmoothDb, grMemoryDb, relCharge,
+                 rangeSm.getCurrentValue() };
     }
 
     struct Preset
     {
         const char* name;
-        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue; bool crush;
+        float glue; bool punch; bool soft; float scHp; float mix; float output; bool clip; bool smartGlue; bool crush; float range;
     };
     static const std::vector<Preset>& getPresets();
 
@@ -142,6 +149,7 @@ private:
     std::atomic<float>* clipParam = nullptr;
     std::atomic<float>* smartGlueParam = nullptr;
     std::atomic<float>* crushParam = nullptr;
+    std::atomic<float>* rangeParam = nullptr;
     std::atomic<float>* bypassParam = nullptr;
 
     // Sidechain HP (detector only), one per channel (mono uses [0]).
@@ -196,6 +204,10 @@ private:
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> outSm;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> makeupSm;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> crushSm;
+    // Range cap magnitude in dB (0..70), ramped per sample so
+    // automating Range never clicks: the applied gain reduction
+    // follows the ramped cap instead of stepping to it.
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> rangeSm;
 
     // Derived compressor targets (smoothed over time, see updateTargets).
     float targetThreshDb = -18.0f;

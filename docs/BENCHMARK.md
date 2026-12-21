@@ -218,6 +218,37 @@ train hold/pumping, sustained release, ratio) with synthetic
 dual/single/fast-only controls.
 
 
+## Range gain-reduction cap, measured 2026-12-21
+
+Range caps main-path gain reduction exactly (PAPER section 4.9):
+-70 dB FULL (default, every preset, approved sound unchanged),
+-6 dB never more than 6 dB of main-path reduction, 0 dB no
+main-path compression. CRUSH underneath is deliberately not
+capped. Final Decree 60-80 s, 4 s pre-roll, Mix Bus Glue, Smart
+Glue on:
+
+| Range | CRUSH off RMS/peak/crest | CRUSH on RMS/peak/crest | Mean GR | GR spread | Max applied GR |
+|---|---|---|---|---|---|
+| FULL | -15.92 / -4.29 / 11.63 | -15.05 / -3.70 / 11.35 | 5.16 dB | 1.08 dB | 5.90 dB |
+| -12 dB | identical to FULL | identical to FULL | 5.16 dB | 1.08 dB | 5.90 dB |
+| -6 dB | identical to FULL | identical to FULL | 5.16 dB | 1.08 dB | 5.90 dB |
+| -4.5 dB | -15.62 / -4.14 / 11.48 | -14.78 / -3.57 / 11.21 | 4.46 dB | 0.18 dB | 4.50 dB |
+| -3 dB | -15.20 / -3.83 / 11.36 | -14.41 / -3.31 / 11.10 | 3.00 dB | 0.00 dB | 3.00 dB |
+| 0 dB | -13.85 / -2.88 / 10.96 | -13.22 / -2.51 / 10.71 | 0.00 dB | 0.00 dB | 0.00 dB |
+
+-12/-6 dB do not engage on this stretch because gain reduction
+never exceeds 5.90 dB at these settings. Punchy synthetic at
+Glue 85 (uncapped max 14.55 dB): mean/max GR 12.06/14.55 dB
+FULL, 6.00/6.00 at -6 dB, 3.00/3.00 at -3 dB, 1.50/1.50 at
+-1.5 dB. Smart Glue on still beats off with cap at -3 dB and
+CRUSH on (-14.41 vs -15.05 dBFS RMS). Automation FULL<->-3 dB
+steps 0.0120/0.0104 vs 0.0099 baseline, no click. Latency 0,
+mono=stereo, blocks 16-8192 identical RMS, sample rates within
+0.001 dB, state recall exact, presets all FULL. The ARC Audio
+Bench compressor suite gained a range_cap mode for this
+measurement (cap adherence, engaged loudness, uncapped control).
+
+
 ## Presets, measured
 
 Same 14 s Final Decree stretch. CRUSH ships on only where the preset

@@ -4,20 +4,23 @@
 //==============================================================================
 const std::vector<GlueMaidAudioProcessor::Preset>& GlueMaidAudioProcessor::getPresets()
 {
-    //        name               glue  punch  soft   scHp   mix    out    clip   smart  crush
+    //        name               glue  punch  soft   scHp   mix    out    clip   smart  crush  range
     // CRUSH is off by default and in most presets: it is a density
     // tool the user switches on, not a new always-on character.
+    // Range ships at -70 dB (full) in every factory preset, so
+    // no preset changes sound: Range is a ceiling the user pulls
+    // in, not a new always-on character.
     // Only the two presets whose character calls for a crushed
     // parallel path underneath -- Dark / Heavy Bus and Parallel
     // Smash -- ship with it on.
     static const std::vector<Preset> presets = {
-        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true,  false },
-        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true,  false },
-        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true,  false },
-        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true,  false },
-        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true,  true  },
-        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true,  true  },
-        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false, false },
+        { "Init",               40.0f, true,  false,  90.0f, 100.0f, 0.0f, true,  true,  false, -70.0f },
+        { "Gentle Cohesion",    25.0f, false, true,   70.0f, 100.0f, 0.0f, true,  true,  false, -70.0f },
+        { "Mix Bus Glue",       45.0f, true,  false, 100.0f, 100.0f, 0.0f, true,  true,  false, -70.0f },
+        { "Drum Bus Tight",     60.0f, true,  false, 120.0f,  85.0f, 0.0f, true,  true,  false, -70.0f },
+        { "Dark / Heavy Bus",   55.0f, true,  false, 110.0f,  90.0f, 0.0f, true,  true,  true,  -70.0f },
+        { "Parallel Smash",     85.0f, true,  false,  90.0f,  35.0f, 0.0f, true,  true,  true,  -70.0f },
+        { "Soft Vintage",       50.0f, false, true,   60.0f, 100.0f, 0.0f, false, false, false, -70.0f },
     };
     return presets;
 }
@@ -37,15 +40,16 @@ GlueMaidAudioProcessor::GlueMaidAudioProcessor()
     clipParam   = apvts.getRawParameterValue (IDs::clip);
     smartGlueParam = apvts.getRawParameterValue (IDs::smartGlue);
     crushParam = apvts.getRawParameterValue (IDs::crush);
+    rangeParam = apvts.getRawParameterValue (IDs::range);
     bypassParam = apvts.getRawParameterValue (IDs::bypass);
 
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range })
         apvts.addParameterListener(id, this);
 }
 
 GlueMaidAudioProcessor::~GlueMaidAudioProcessor()
 {
-    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush })
+    for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range })
         apvts.removeParameterListener (id, this);
 }
 
@@ -93,6 +97,7 @@ void GlueMaidAudioProcessor::applyPreset (int index)
     set (IDs::clip,   p.clip  ? 1.0f : 0.0f);
     set (IDs::smartGlue, p.smartGlue ? 1.0f : 0.0f);
     set (IDs::crush,     p.crush     ? 1.0f : 0.0f);
+    set (IDs::range,     p.range);
     dirty.store (true, std::memory_order_release);
 }
 
@@ -146,6 +151,16 @@ juce::AudioProcessorValueTreeState::ParameterLayout GlueMaidAudioProcessor::crea
     // sound they had; only Dark / Heavy Bus and Parallel Smash
     // enable it as part of their character.
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::crush, 1}, "Crush", false));
+    // Range: gain-reduction cap, Ableton/Cytomic convention --
+    // the value is the most negative gain reduction allowed, so
+    // -70 dB is full range (the default, and every existing
+    // session and preset restores with its exact sound), -6 dB
+    // caps main-path gain reduction at 6 dB, and 0 dB allows no
+    // main-path compression at all. Skew gives the useful
+    // -18..0 dB region most of the knob travel.
+    layout.add(std::make_unique<P>(juce::ParameterID{IDs::range, 1}, "Range",
+                 juce::NormalisableRange<float>(-70.f, 0.f, 0.01f, 2.2f), -70.f,
+                 Attr().withLabel ("dB")));
     layout.add(std::make_unique<B>(juce::ParameterID{IDs::bypass, 1}, "Bypass", false));
 
     return layout;
@@ -190,10 +205,12 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     outSm.reset(sr, 0.02);
     makeupSm.reset(sr, 0.05);
     crushSm.reset(sr, 0.12); // ~120 ms blend ramp: no click or step on toggle
+    rangeSm.reset(sr, 0.02); // 20 ms cap ramp: automation cannot click
     mixSm.setCurrentAndTargetValue (clamp01 (mixParam->load() / 100.0f));
     outSm.setCurrentAndTargetValue (dbToLin (outputParam->load()));
     makeupSm.setCurrentAndTargetValue (1.0f);
     crushSm.setCurrentAndTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
+    rangeSm.setCurrentAndTargetValue (juce::jlimit (0.0f, 70.0f, -rangeParam->load()));
 
     env = 0.0f;
     grSmoothDb = 0.0f;
@@ -377,6 +394,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     // clicks or steps; the target is the fixed recipe, or the
     // Smart-adapted bounded blend when Smart Glue is on.
     crushSm.setTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
+    rangeSm.setTargetValue (juce::jlimit (0.0f, 70.0f, -rangeParam->load()));
     outSm.setTargetValue (dbToLin (outputParam->load()));
     const bool clipOn = clipParam->load() > 0.5f;
 
@@ -548,6 +566,26 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             const float softOver = (y * y) / (2.0f * targetKneeDb);
             grDb = softOver * (1.0f - 1.0f / targetRatio);
         }
+        // Range cap (PAPER section 4.9): the ceiling on main-path
+        // gain-reduction swing. The static-curve target is capped
+        // first, then the applied (smoothed) gain reduction is
+        // capped by the same ramped value, so at any settled
+        // Range setting the applied gain reduction can never
+        // exceed the cap -- not on attack overshoot, not on the
+        // dual-release slow branch. The cap magnitude itself
+        // ramps over 20 ms (rangeSm), so automating Range pulls
+        // the ceiling down smoothly instead of stepping the gain.
+        // Everything downstream reads the capped quantity:
+        // dual-release memory charges from capped gain reduction,
+        // averaged gain reduction (makeup, Smart Glue density)
+        // and the meters/pattern analyzer all see what is heard.
+        // CRUSH is deliberately not capped: Range bounds the main
+        // glue swing, while CRUSH is a parallel density path
+        // underneath whose deeper, faster gain reduction is its
+        // measured role; capping it by the main ceiling would
+        // defeat the one-button density the user switched on.
+        const float rangeCapDb = rangeSm.getNextValue();
+        grDb = juce::jmin (grDb, rangeCapDb);
         // Gain smoothing in the dB (log) domain, attack
         // unchanged at atkMs/4, release on the same fast/slow
         // interpolation as the envelope, four times faster.
@@ -559,6 +597,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         const float gainRelC = envRelC2 * envRelC2;
         const float gainCoeff = (grDb > grSmoothLocal) ? gainAtkC : gainRelC;
         grSmoothLocal = grDb + gainCoeff * (grSmoothLocal - grDb);
+        grSmoothLocal = juce::jmin (grSmoothLocal, rangeCapDb);
         const float gLocal = dbToLin (-grSmoothLocal);
 
         // Memory: charges only under sustained or repeated gain

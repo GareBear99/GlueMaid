@@ -620,13 +620,103 @@ and preset toggles mid-render produce maximum sample steps of
 toggle click was measured.
 
 
+### 4.9 Range: gain-reduction cap
+
+Range is the ceiling on main-path gain-reduction swing, the one
+Ableton/Cytomic Glue control GlueMaid previously lacked. The
+convention matches theirs: the parameter is the most negative
+gain reduction allowed, from -70 dB to 0 dB. At -70 dB, shown as
+FULL on the panel, the cap never engages in practice; at -6 dB
+the main path can never reduce more than 6 dB however hard it is
+driven; at 0 dB the main path does not compress at all. In
+Ableton's device, values around -60 to -70 dB emulate the
+original hardware behaviour, values around -40 to -15 dB act as
+an alternative to Dry/Wet, and 0 dB means no compression
+regardless of threshold and ratio. GlueMaid's implementation is
+original and simpler in mechanism: with R the Range value in dB
+and c = -R the cap magnitude, the static-curve target and then
+the applied (smoothed) gain reduction y are both bounded per
+sample,
+
+  y_target = min(y_target, c),   y = min(y, c),
+
+so at any settled setting the applied gain reduction cannot
+exceed the cap, not on attack overshoot and not on the
+dual-release slow branch. The cap magnitude ramps over 20 ms, so
+automating Range pulls the ceiling down smoothly instead of
+stepping the gain; during that ramp the applied gain reduction
+follows the ramped cap. Everything downstream reads the capped
+quantity: the dual-release memory of Section 4.8 charges from
+capped gain reduction, averaged gain reduction (makeup and Smart
+Glue density) and the meters and pattern analyzer all see what
+is heard, and Smart Glue steering therefore eases as the cap
+engages instead of fighting it. CRUSH is deliberately not
+capped. Range bounds the main glue swing; CRUSH is a parallel
+density path underneath whose deeper, faster gain reduction is
+its measured role, and capping it by the main ceiling would
+defeat the one-button density the user switched on. The total
+output is still summed before the same ceiling, so ceiling
+behaviour is unchanged. Range defaults to FULL (-70 dB) and
+every factory preset carries FULL, so existing sessions, presets
+and the approved sound are unchanged until the user pulls the
+ceiling in. It is a saved, automatable parameter like every
+other control, the fifth knob on the panel between Mix and
+Output, and latency remains 0 samples.
+
+Measured on The Final Decree 60-80 s with 4 s of pre-roll, Mix
+Bus Glue, Smart Glue on (gain reduction from the meter stream;
+maximum applied gain reduction sampled at block ends):
+
+| Range | CRUSH | RMS / peak / crest (dBFS, dB) | Mean GR | GR spread p95-p5 | Max applied GR |
+|---|---|---|---|---|---|
+| FULL (-70) | off | -15.92 / -4.29 / 11.63 | 5.16 dB | 1.08 dB | 5.90 dB |
+| -12 dB | off | -15.92 / -4.29 / 11.63 | 5.16 dB | 1.08 dB | 5.90 dB |
+| -6 dB | off | -15.92 / -4.29 / 11.63 | 5.16 dB | 1.08 dB | 5.90 dB |
+| -4.5 dB | off | -15.62 / -4.14 / 11.48 | 4.46 dB | 0.18 dB | 4.50 dB |
+| -3 dB | off | -15.20 / -3.83 / 11.36 | 3.00 dB | 0.00 dB | 3.00 dB |
+| 0 dB | off | -13.85 / -2.88 / 10.96 | 0.00 dB | 0.00 dB | 0.00 dB |
+| FULL (-70) | on | -15.05 / -3.70 / 11.35 | 5.16 dB | 1.08 dB | 5.90 dB |
+| -4.5 dB | on | -14.78 / -3.57 / 11.21 | 4.46 dB | 0.18 dB | 4.50 dB |
+| -3 dB | on | -14.41 / -3.31 / 11.10 | 3.00 dB | 0.00 dB | 3.00 dB |
+| 0 dB | on | -13.22 / -2.51 / 10.71 | 0.00 dB | 0.00 dB | 0.00 dB |
+
+The -12 and -6 dB rows are identical to FULL because this
+stretch never exceeds 5.90 dB of gain reduction at Mix Bus Glue
+settings: the cap only acts when the material would otherwise
+cross it, which is the correct behaviour for a ceiling. On
+punchy synthetic material driven at Glue 85, where uncapped gain
+reduction reaches 14.55 dB, the cap binds exactly: mean/maximum
+gain reduction 12.06/14.55 dB at FULL, 6.00/6.00 dB at -6 dB,
+3.00/3.00 dB at -3 dB and 1.50/1.50 dB at -1.5 dB, with RMS
+rising from -21.91 to -17.16, -16.07 and -15.74 dBFS as the
+ceiling is pulled in. With the cap engaged at -3 dB and CRUSH
+on, Smart Glue on still measures above Smart Glue off on the
+song (-14.41 against -15.05 dBFS RMS), so the cap does not
+hinder Smart Glue utilization. Automating Range FULL to -3 dB
+and back mid-render on steady material produced maximum sample
+steps of 0.0120 and 0.0104 against a 0.0099 natural baseline, so
+no automation click was measured. Regression with the cap
+engaged: latency 0 samples, mono and stereo sample-identical,
+block sizes 16/64/512/8192 at identical RMS (-15.197 dBFS),
+sample rates 44.1-192 kHz settled within 0.001 dB, state
+save/recall of Range -4.5 dB re-render difference 0.000000, and
+all seven presets carry FULL. The honest flags are that a tight
+cap flattens the gain-reduction trace at the ceiling by design
+(the pattern meter then classifies the capped pattern, which is
+what is heard), that makeup falls as the cap engages because it
+is derived from capped averaged gain reduction, so pulling
+Range in is not a loudness-matched comparison, and that CRUSH
+underneath is not bounded by Range, so total density with CRUSH
+on is not capped even though main-path gain reduction is.
+
+
 ## 5. Implementation notes
 
 GlueMaid is a JUCE plugin (VST3/AU/Standalone), C++20, JUCE 8.0.0 pinned,
 version 1.0.0 Alpha in the CMake project, the plugin version reported to
 hosts and the editor footer. Parameter IDs and defaults are stable across
 versions; state is stored as APVTS XML including the current factory
-program, and Smart Glue and CRUSH are saved, automatable parameters like
+program, and Smart Glue, CRUSH and Range are saved, automatable parameters like
 every other control. Seven factory presets are exposed as host programs
 (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight, Dark / Heavy Bus,
 Parallel Smash, Soft Vintage); CRUSH ships on only in Dark / Heavy Bus
@@ -910,6 +1000,7 @@ Section 5 and the stress evidence above.
 | Sidechain filter | External key input | — | — | THRUST tilt | Built-in HP 20–250 Hz |
 | Stereo link | Loudest wins | Lat/vert mode | Linked | Variable 0–100 % | Fully linked, mean detector |
 | Parallel mix | — | — | — | 2500+ blend | Crossfade Mix + CRUSH parallel path |
+| Gain-reduction cap | Range in Ableton/Cytomic Glue (-70 full, 0 none) | — | — | — | Range -70 (FULL) to 0 dB, main path capped exactly, CRUSH underneath uncapped (§4.9) |
 | Makeup | Manual ± | Manual | Manual | Manual | Automatic, ≤ +7 dB |
 | Ceiling | — | — | Limiter section | — | Zero-latency ADAA tanh, switchable |
 | Pattern adaptation | Auto release | Auto timing curves | Auto recovery | — | Smart Glue bounded steering + pattern analyzer |

@@ -659,6 +659,11 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
                "Sidechain high-pass: keeps bass weight from pumping the detector.");
     setupKnob (mix,    "Mix",    " %",
                "Parallel blend. Pull back for New York style glue under the dry signal.");
+    setupKnob (range,  "Range",  "",
+               "Range: ceiling on main-path gain reduction. FULL is "
+               "unlimited; pull it in to -6 dB and the glue can never "
+               "reduce more than 6 dB, however hard it is driven. "
+               "CRUSH underneath is not capped.");
     setupKnob (output, "Output", " dB",
                "Output trim after makeup, mix and before the clip ceiling.");
 
@@ -705,6 +710,7 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     aGlue = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::glue, glue);
     aSc   = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::scHp, scHp);
     aMix  = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::mix, mix);
+    aRange = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::range, range);
     aOut  = std::make_unique<Attach> (apvts, GlueMaidAudioProcessor::IDs::output, output);
 
     aCrush  = std::make_unique<BAttach> (apvts, GlueMaidAudioProcessor::IDs::crush, crush);
@@ -717,7 +723,12 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     for (auto* s : { &glue, &scHp, &mix })
         s->textFromValueFunction = [] (double v) { return juce::String (v, 0); };
     output.textFromValueFunction = [] (double v) { return juce::String (v, 1); };
-    for (auto* s : { &glue, &scHp, &mix, &output })
+    range.textFromValueFunction = [] (double v)
+    {
+        return v <= -69.95 ? juce::String ("FULL")
+                           : juce::String (v, 1) + " dB";
+    };
+    for (auto* s : { &glue, &scHp, &mix, &range, &output })
         s->updateText();
 
     grHistory.assign (240, 0.0f);
@@ -855,10 +866,10 @@ void GlueMaidAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::Strin
                            juce::MathConstants<float>::pi * 2.75f, true);
     // Holster box sized to the widest value this knob can show
     // ("100 %", "250 Hz", "-24.0 dB") plus padding, never wider.
-    const int boxW = name == "Output" ? 82 : (name == "SC HP" ? 74 : 66);
+    const int boxW = (name == "Output" || name == "Range") ? 82 : (name == "SC HP" ? 74 : 66);
     s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, boxW, 22);
     s.setTextValueSuffix (suffix);
-    const int decimals = (name == "Output" ? 1 : 0);
+    const int decimals = (name == "Output" || name == "Range") ? 1 : 0;
     s.textFromValueFunction = [decimals] (double v)
     {
         return juce::String (v, decimals);
@@ -1285,10 +1296,12 @@ juce::Rectangle<float> GlueMaidAudioProcessorEditor::backdropDotBounds (int dot)
 {
     // Under the visualizer's left corner, in the existing gap, in
     // order: matte white circle first, warm circle second, Void Gold
-    // third. Nothing else moves.
+    // third. Shifted 6 units left when Range became the fifth
+    // knob, so the third dot's selection ring clears the GLUE
+    // label; order, size and height are unchanged.
     const float d = 11.0f * uiScale;
     const float cx = (float) displayBounds.getX()
-                     + (8.0f + 20.0f * (float) dot) * uiScale;
+                     + (2.0f + 20.0f * (float) dot) * uiScale;
     const float cy = (float) displayBounds.getBottom() + 18.0f * uiScale;
     return { cx - d * 0.5f, cy - d * 0.5f, d, d };
 }
@@ -1671,7 +1684,7 @@ void GlueMaidAudioProcessorEditor::paintStats (juce::Graphics& g)
 
 void GlueMaidAudioProcessorEditor::paintKnobLabels (juce::Graphics& g)
 {
-    for (auto* s : { &glue, &scHp, &mix, &output })
+    for (auto* s : { &glue, &scHp, &mix, &range, &output })
     {
         auto r = s->getBounds();
         auto label = juce::Rectangle<int> (r.getX(), r.getY() - (int) (21.0f * uiScale),
@@ -1743,15 +1756,19 @@ void GlueMaidAudioProcessorEditor::resized()
                       S (128.0f), S (32.0f) };
 
     r.removeFromRight (S (14.0f));
-    const int kw = r.getWidth() / 4;
-    for (auto* s : { &glue, &scHp, &mix, &output })
+    // Five knobs now: Glue, SC HP, Mix, Range, Output. The row
+    // width is unchanged and knob diameter is height-limited, so
+    // the approved panel keeps its size, dots, button column and
+    // pattern meter exactly where they were.
+    const int kw = r.getWidth() / 5;
+    for (auto* s : { &glue, &scHp, &mix, &range, &output })
     {
         auto cell = r.removeFromLeft (kw).reduced (S (10.0f), 0);
         cell.removeFromTop (S (22.0f));           // engraved label space
         s->setBounds (cell);
         // Value holster scales with the panel, still sized to the
         // widest number the knob can show.
-        const int boxW = s == &output ? S (82.0f)
+        const int boxW = (s == &output || s == &range) ? S (82.0f)
                        : (s == &scHp ? S (74.0f) : S (66.0f));
         s->setTextBoxStyle (juce::Slider::TextBoxBelow, false,
                             boxW, S (22.0f));
