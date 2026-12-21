@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(GlueMaid VERSION 0.2.0)
+project(GlueMaid VERSION 1.0.0)
 
 # JUCE is pinned to 8.0.0. A local checkout can be supplied with
 # -DJUCE_PATH=/path/to/JUCE (or an installed JUCE with -DJUCE_DIR=...);
@@ -29,6 +29,7 @@ juce_add_plugin(GlueMaid
     COMPANY_NAME "TizWildin Entertainment"
     BUNDLE_ID com.tizwildinentertainment.gluemaid
     PRODUCT_NAME "GlueMaid"
+    VERSION 1.0.0
     PLUGIN_MANUFACTURER_CODE GaBr
     PLUGIN_CODE GlMd
     FORMATS ${GLUEMAID_FORMATS}

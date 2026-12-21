@@ -844,7 +844,7 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // Engraved footer, CARVE style.
     g.setColour (isVoidGold() ? brassHi.withAlpha (0.85f) : inkSoft);
     g.setFont (capsFont (9.5f * uiScale));
-    g.drawText ("TIZWILDIN  |  GLUEMAID  v0.2",
+    g.drawText ("TIZWILDIN  |  GLUEMAID  1.0.0 ALPHA",
                 getLocalBounds().removeFromBottom ((int) (22.0f * uiScale)),
                 juce::Justification::centred);
 

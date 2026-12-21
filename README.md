@@ -47,7 +47,9 @@ smoother and more cohesive without a page of compressor controls.
 marble Lite theme — balanced gold gloss trim, boxed MAID wordmark — with
 three dots under the visualizer's left corner: matte white, warm, and Void Gold.
 The full version goes through the one Maid suite pickup
-place, alongside the rest of the Maid Audio plugins.
+place, alongside the rest of the Maid Audio plugins. **1.0.0 Alpha:**
+all three dots are included in this first release as a bonus; in
+following releases Void Gold comes only with the full Maid suite.
 
 <div align="center">
 
@@ -239,14 +241,23 @@ interaction between tracks.
 
 ## 🛣️ Status & Roadmap
 
-0.2.0-beta.1. The render path, DSP behaviour and editor are measured and
-documented in [docs/PAPER.md](docs/PAPER.md). Remaining release gates —
-host verification in Live/Reaper/Logic, 192 kHz and 30-minute session
-stability, signing/notarization, and green CI for the macOS and Windows
-builds — are tracked in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
+**Version 1.0.0 Alpha** — the first Alpha. This build is documented and
+measured, but it is **not released yet**: Ableton Live proof on the
+developer's Mac still stands before the first Alpha release, and nothing
+here should be read as a shipped download. The full roadmap is in
+[docs/ROADMAP.md](docs/ROADMAP.md), the complete history in
+[CHANGELOG.md](CHANGELOG.md), and the DSP design and measurements in
+[docs/PAPER.md](docs/PAPER.md) and
+[docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-- **Lite** — free, standalone. Opens on the white Lite theme; matte white, warm and Void Gold on the three dots.
-- **Full** — through the Maid suite pickup place; pricing to be decided.
+- **Lite** — free, standalone. Opens on the white Lite theme; matte white,
+  warm and Void Gold on the three dots. All three dots are included in
+  this first Alpha release as a bonus; in following releases Void Gold
+  comes only with the full Maid suite.
+- **GlueMaid+ / Full** — through the one Maid suite pickup place.
+  Approved Maid pricing: individual Plus plugins **$20 USD**, the
+  complete Maid suite **$99 USD**, and the suite on sale for **$50 USD**
+  every holiday.
 
 ## 🐛 Known Issues
 

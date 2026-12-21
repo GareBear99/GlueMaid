@@ -4,7 +4,52 @@ All notable changes to GlueMaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0-alpha] — 2026-12-21
+
+The first Alpha. Everything below, in the order it was built, is what
+leads to this release. The Alpha is documented and measured but **not
+released and not Ableton-proven yet**: Ableton Live proof on Gary's
+Mac stands before the first Alpha release. This first release
+includes all three dots — matte white, warm and Void Gold — as a
+bonus; in following releases Void Gold comes only with the full Maid
+suite. Approved Maid pricing: individual Plus plugins $20 USD, the
+complete Maid suite $99 USD, the suite on sale for $50 USD every
+holiday. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
+feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### The Alpha, complete
+
+- **Core glue DSP.** Stereo-linked, program-dependent macro bus glue:
+  one Glue control moves threshold, ratio and knee together while
+  crest-factor analysis sets attack and release from the material
+  itself. Soft-knee static curve, stereo-linked detector so the image
+  cannot shift, sidechain high-pass 20–250 Hz in double precision,
+  parallel Mix, automatic makeup and output trim, mono supported.
+- **Zero latency.** The ceiling is a compensated first-order ADAA
+  tanh at host rate; GlueMaid reports 0 samples of latency and an
+  impulse emerges at sample 0, measured. Frequency response measures
+  flat at −0.02 dB at 1/5/10/15/20 kHz across 44.1–192 kHz, and the
+  ceiling never exceeds 0 dBFS under +12 dB drive.
+- **Smart Glue replaces the bypass button.** Bypass is a host command
+  only. Smart Glue reads the pattern the glue is reacting to and
+  adapts threshold, ratio, knee, timing and makeup within bounded
+  limits; the pattern analyzer meter sits clean near the bottom in
+  the footer section, off the rim, and greys out with N/A when Smart
+  Glue is off.
+- **CRUSH first in the button panel**, above Punch, Soft, Clip and
+  Smart Glue, all five uniform: a parallel crushed path blended
+  underneath the main glue, measured denser on The Final Decree
+  (RMS +0.86 dB, peak +0.57 dB, crest −0.29 dB).
+- **Three dots.** Matte white first (black glass on the white Lite
+  panel, the opening look), warm second (heated backdrop with the
+  glow in the back of the glass), Void Gold third (black void, gold
+  cracks going by in depth, slow zap fed slowly by the sound),
+  included in this first release as a bonus.
+- **Seven factory presets** with host program support; CRUSH on only
+  in Dark / Heavy Bus and Parallel Smash.
+- **Known limits.** No external sidechain, lookahead, full sidechain
+  EQ or AAX in Lite — those are GlueMaid+ roadmap items. Builds are
+  not yet code-signed or notarized. Ableton proof is still pending.
 
 ### Changed
 - **Pattern meter near the bottom, off the rim.** The pattern
