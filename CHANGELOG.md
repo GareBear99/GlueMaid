@@ -17,9 +17,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   atomic snapshot (coherent frame, never torn) plus an SPSC ring carrying
   block-rate gain reduction to the editor history trace. Sidechain
   coefficient updates no longer allocate on the audio thread.
-- **Clean white editor finish.** Cream marble panel, brass trim, boxed
-  MAID wordmark, cyber-angle toggle box. No decorative overlays on the
-  white finish.
+- **Clean white editor finish with gold gloss.** Cream marble panel,
+  metallic gold trim and knob bezels, polished top-light sheen, boxed
+  MAID wordmark, cyber-angle toggle box. No decorative overlays, no
+  diagonal cut, and no white dial circles on the white finish.
 
 ## [0.2.0-beta.1] — 2026-12-20
 

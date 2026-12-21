@@ -8,9 +8,10 @@ namespace
     const juce::Colour marbleLo { 0xffe2d8c2 };
     const juce::Colour ink      { 0xff1c1a16 };
     const juce::Colour inkSoft  { 0xff57534a };
-    const juce::Colour brass    { 0xffb08d4f };
-    const juce::Colour brassHi  { 0xffd9bc7f };
-    const juce::Colour brassLo  { 0xff7d6234 };
+    const juce::Colour brass    { 0xffc9a227 };   // gold
+    const juce::Colour brassHi  { 0xfff0d488 };   // polished gold highlight
+    const juce::Colour brassLo  { 0xff8a6d1f };   // deep gold shadow
+    const juce::Colour goldSpec { 0xfff7e3a1 };   // gold specular band
     const juce::Colour display  { 0xff0a0908 };
     const juce::Colour cream    { 0xfff5efdd };
     const juce::Colour amber    { 0xffe8a33d };
@@ -69,7 +70,34 @@ namespace
         };
         veins (14, juce::Colour (0xff8d8672), 0.08f, 0.9f);
         veins (7, juce::Colour (0xff6f6a5c), 0.07f, 0.6f);
-        veins (5, brass, 0.12f, 0.8f);
+        veins (5, brass, 0.16f, 0.8f);
+
+        // Gold finish gloss: polished-stone sheen as even top-light
+        // falling vertically, plus a soft warm radial glow centred
+        // above the panel. No diagonal band and no hard edge
+        // anywhere, so the white finish stays clean and continuous.
+        {
+            juce::ColourGradient sheen (juce::Colours::white.withAlpha (0.22f),
+                                        0.0f, 0.0f,
+                                        juce::Colours::white.withAlpha (0.0f),
+                                        0.0f, (float) h * 0.55f, false);
+            sheen.addColour (0.45, juce::Colours::white.withAlpha (0.07f));
+            g.setGradientFill (sheen);
+            g.fillAll();
+
+            const float gx = (float) w * 0.5f;
+            juce::ColourGradient glow (goldSpec.withAlpha (0.14f), gx, -h * 0.25f,
+                                       goldSpec.withAlpha (0.0f), gx, (float) h * 0.75f,
+                                       true);
+            g.setGradientFill (glow);
+            g.fillAll();
+
+            // Faint warm gold wash low on the slab, grounding it.
+            juce::ColourGradient wash (brass.withAlpha (0.0f), 0.0f, (float) h * 0.6f,
+                                       brass.withAlpha (0.08f), 0.0f, (float) h, false);
+            g.setGradientFill (wash);
+            g.fillAll();
+        }
 
         return img;
     }
@@ -77,8 +105,10 @@ namespace
     void paintScrew (juce::Graphics& g, juce::Point<float> c, float angle)
     {
         auto r = juce::Rectangle<float> (10.0f, 10.0f).withCentre (c);
-        juce::ColourGradient grad (brassHi, r.getX(), r.getY(),
-                                   brassLo, r.getRight(), r.getBottom(), false);
+        juce::ColourGradient grad (goldSpec, r.getX(), r.getY(),
+                                   brassLo, r.getX(), r.getBottom(), false);
+        grad.addColour (0.45, brassHi);
+        grad.addColour (0.75, brass);
         g.setGradientFill (grad);
         g.fillEllipse (r);
         g.setColour (ink.withAlpha (0.28f));
@@ -86,9 +116,7 @@ namespace
         const auto d = juce::Point<float> (std::cos (angle), std::sin (angle)) * 3.2f;
         g.setColour (ink.withAlpha (0.45f));
         g.drawLine ({ c - d, c + d }, 1.2f);
-        g.setColour (juce::Colours::white.withAlpha (0.55f));
-        g.fillEllipse (juce::Rectangle<float> (2.6f, 2.6f)
-                           .withCentre (c + juce::Point<float> (-2.2f, -2.4f)));
+        // Gold specular comes from the gradient; no white dot.
     }
 
     juce::Font capsFont (float height, bool bold = true)
@@ -140,8 +168,8 @@ namespace
         // upper inner edge of the recess.
         g.setColour (juce::Colours::white.withAlpha (0.16f));
         g.drawHorizontalLine ((int) (r.getY() + 1.0f), r.getX() + 5.0f, r.getRight() - 5.0f);
-        g.setColour (brass.withAlpha (0.38f));
-        g.drawRoundedRectangle (r, 5.0f, 0.9f);
+        g.setColour (brass.withAlpha (0.65f));
+        g.drawRoundedRectangle (r, 5.0f, 1.0f);
         g.setColour (cream.withAlpha (0.10f));
         g.drawRoundedRectangle (r.reduced (1.5f), 4.0f, 0.6f);
     }
@@ -153,7 +181,7 @@ namespace
     {
         g.setColour (ink.withAlpha (0.22f));
         g.fillPath (chamferPath (r.translated (0.0f, 2.0f), 12.0f));
-        juce::ColourGradient frame (juce::Colour (0xfff2ddae), r.getX(), r.getY(),
+        juce::ColourGradient frame (goldSpec, r.getX(), r.getY(),
                                     brassLo, r.getRight(), r.getBottom(), false);
         frame.addColour (0.35, brassHi);
         frame.addColour (0.70, brass);
@@ -222,7 +250,7 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
     g.setColour (ink.withAlpha (0.12f));
     g.strokePath (track, juce::PathStrokeType (2.6f, juce::PathStrokeType::curved,
                                                juce::PathStrokeType::rounded));
-    g.setColour (brass.withAlpha (active ? 0.85f : 0.35f));
+    g.setColour (brass.withAlpha (active ? 1.0f : 0.35f));
     g.strokePath (value, juce::PathStrokeType (2.6f, juce::PathStrokeType::curved,
                                                juce::PathStrokeType::rounded));
 
@@ -231,7 +259,7 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
     auto bezel = juce::Rectangle<float> (bezelR * 2.0f, bezelR * 2.0f).withCentre (centre);
     // Metallic brass: multi-stop gradient, bright specular band
     // upper-left, deep shadow lower-right, faint bounce at the rim.
-    juce::ColourGradient brassGrad (juce::Colour (0xfff2ddae), bezel.getX(), bezel.getY(),
+    juce::ColourGradient brassGrad (goldSpec, bezel.getX(), bezel.getY(),
                                     brassLo, bezel.getRight(), bezel.getBottom(), false);
     brassGrad.addColour (0.28, brassHi);
     brassGrad.addColour (0.55, brass);
@@ -247,7 +275,7 @@ void GlueMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
     g.setColour (ink.withAlpha (0.30f));
     g.drawEllipse (bezel, 0.8f);
 
-    const float capR = bezelR - 4.0f;
+    const float capR = bezelR - 6.0f;   // thicker gold ring
     auto cap = juce::Rectangle<float> (capR * 2.0f, capR * 2.0f).withCentre (centre);
     // Cap: subtle radial shading only, light centre offset to the
     // upper left. No white specular bloom circle on the dial.
@@ -307,7 +335,7 @@ void GlueMaidLookAndFeel::drawToggleButton (juce::Graphics& g,
                                 false);
     g.setGradientFill (plate);
     g.fillPath (chamferPath (housing, 9.0f));
-    g.setColour (brass.withAlpha (on ? 0.75f : 0.42f));
+    g.setColour (brass.withAlpha (on ? 0.95f : 0.60f));
     g.strokePath (chamferPath (housing, 9.0f), juce::PathStrokeType (0.9f));
 
     auto r = housing.reduced (2.5f);
@@ -362,7 +390,7 @@ void GlueMaidLookAndFeel::drawComboBox (juce::Graphics& g, int width, int height
                                 false);
     g.setGradientFill (plate);
     g.fillPath (chamferPath (housing, 9.0f));
-    g.setColour (brass.withAlpha (0.42f));
+    g.setColour (brass.withAlpha (0.60f));
     g.strokePath (chamferPath (housing, 9.0f), juce::PathStrokeType (0.9f));
 
     auto r = housing.reduced (2.5f);
@@ -545,11 +573,19 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // One soft bevelled edge, CARVE style, not a drawn triple outline.
     auto frame = getLocalBounds().toFloat().reduced (6.0f);
     g.setColour (ink.withAlpha (0.18f));
-    g.drawRoundedRectangle (frame.translated (0.0f, 1.0f), 12.0f, 1.4f);
-    g.setColour (brassLo.withAlpha (0.28f));
-    g.drawRoundedRectangle (frame, 12.0f, 1.3f);
-    g.setColour (juce::Colours::white.withAlpha (0.35f));
-    g.drawRoundedRectangle (frame.reduced (2.5f), 10.5f, 0.7f);
+    g.drawRoundedRectangle (frame.translated (0.0f, 1.0f), 12.0f, 1.6f);
+    // Metallic gold trim: vertical multi-stop gradient rule.
+    {
+        juce::ColourGradient goldRule (goldSpec, 0.0f, frame.getY(),
+                                       brassLo, 0.0f, frame.getBottom(), false);
+        goldRule.addColour (0.30, brassHi);
+        goldRule.addColour (0.55, brass);
+        goldRule.addColour (0.85, brassLo);
+        g.setGradientFill (goldRule);
+        g.drawRoundedRectangle (frame, 12.0f, 1.8f);
+        g.setColour (brass.withAlpha (0.55f));
+        g.drawRoundedRectangle (frame.reduced (3.0f), 10.0f, 0.8f);
+    }
 
     paintScrew (g, { 20.0f, 20.0f }, 0.6f);
     paintScrew (g, { (float) getWidth() - 20.0f, 20.0f }, 2.1f);
@@ -612,7 +648,7 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
                                   (float) headerBounds.getCentreY() - 24.0f);
     g.setColour (ink.withAlpha (0.22f));
     g.fillPath (chamferPath (box.translated (0.0f, 2.0f), 12.0f));
-    juce::ColourGradient frame (juce::Colour (0xfff2ddae), box.getX(), box.getY(),
+    juce::ColourGradient frame (goldSpec, box.getX(), box.getY(),
                                 brassLo, box.getRight(), box.getBottom(), false);
     frame.addColour (0.35, brassHi);
     frame.addColour (0.70, brass);
@@ -655,10 +691,29 @@ void GlueMaidAudioProcessorEditor::paintDisplay (juce::Graphics& g)
     g.fillRoundedRectangle (r.translated (0.0f, 2.5f), 10.0f);
     g.setColour (display);
     g.fillRoundedRectangle (r, 10.0f);
-    g.setColour (brass.withAlpha (0.50f));
-    g.drawRoundedRectangle (r, 10.0f, 1.1f);
-    g.setColour (cream.withAlpha (0.08f));
+    {
+        juce::ColourGradient goldBezel (goldSpec, 0.0f, r.getY(),
+                                        brassLo, 0.0f, r.getBottom(), false);
+        goldBezel.addColour (0.35, brassHi);
+        goldBezel.addColour (0.65, brass);
+        g.setGradientFill (goldBezel);
+        g.drawRoundedRectangle (r, 10.0f, 1.8f);
+    }
+    g.setColour (brassHi.withAlpha (0.35f));
     g.drawRoundedRectangle (r.reduced (2.5f), 8.5f, 0.7f);
+    // Glass gloss: even top-light pooling, fading vertically.
+    {
+        juce::ColourGradient glass (juce::Colours::white.withAlpha (0.10f),
+                                    0.0f, r.getY(),
+                                    juce::Colours::white.withAlpha (0.0f),
+                                    0.0f, r.getY() + r.getHeight() * 0.38f, false);
+        g.saveState();
+        juce::Path clip; clip.addRoundedRectangle (r, 10.0f);
+        g.reduceClipRegion (clip);
+        g.setGradientFill (glass);
+        g.fillRect (r.withHeight (r.getHeight() * 0.38f));
+        g.restoreState();
+    }
 
     auto plot = r.reduced (14.0f, 10.0f).withTrimmedLeft (30.0f).withTrimmedTop (20.0f).withTrimmedBottom (46.0f);
     const float maxGr = 12.0f;
