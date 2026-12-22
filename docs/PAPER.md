@@ -13,7 +13,7 @@
 > Void Gold — all included in this first Alpha as a bonus; Void
 > Gold full-suite only in following releases; the Plus second
 > colour's full gold plate treatment, shared with BassMaid's
-> eventual gold plate, is planned and not built), and the lock-free
+> eventual gold plate, is planned and not built; separately, Gary clarified 2026-12-21 23:01 MST that the legit PLUS in the Plus title gets gold, the actual PLUS word in the panel title rendered in the original gold, distinct from the gold plate second colour), and the lock-free
 > SPSC triple-buffer metering architecture with reproduced stress
 > evidence. Pricing ($20 / $99 / $50) is recorded future suite
 > terms only, not an Alpha blocker. An earlier draft described a 4x-oversampled tanh

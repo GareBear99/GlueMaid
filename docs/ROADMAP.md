@@ -87,7 +87,7 @@ yet, and the Lite panel is not touched for it). The planned Plus treatment keeps
 panel geometry and control layout exactly and changes only the
 second colour's plate material to the full gold plate; its visual
 design needs Gary's eye approval on stills before it is built or
-claimed. The editor title reads GLUEMAID LITE, with LITE in
+claimed. Separately, Gary clarified (2026-12-21 23:01 MST): the legit PLUS in the Plus title gets gold — the actual PLUS word in the panel title is rendered in the original gold, distinct from the gold plate second colour above. The editor title reads GLUEMAID LITE, with LITE in
 translucent grey next to the wordmark. On the full version the
 Void Gold theme treatment replaces that Lite spot: VOID GOLD in
 the original gold, no LITE. The switch is the GLUEMAID_PLUS build

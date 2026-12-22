@@ -58,7 +58,7 @@ three colours in this first Alpha — matte white, warm and Void Gold
 full Maid suite. BassMaid eventually gets a full gold plate, and
 that same full gold plate treatment goes on the second colour for
 Plus GlueMaid (planned, not built; the Lite panel is untouched
-for it). On the full version the Void Gold theme treatment
+for it). Separately, Gary clarified (2026-12-21 23:01 MST): the legit PLUS in the Plus title gets gold — the actual PLUS word in the panel title is rendered in the original gold, distinct from the gold plate second colour above. On the full version the Void Gold theme treatment
 occupies the title spot where Lite shows translucent-grey LITE:
 VOID GOLD in the original gold, no LITE word. That switch is the
 GLUEMAID_PLUS build flag (default off, presentation only today;
@@ -301,7 +301,7 @@ three colours in this first Alpha — matte white, warm and Void Gold
 full Maid suite. BassMaid eventually gets a full gold plate, and
 that same full gold plate treatment goes on the second colour for
 Plus GlueMaid (planned, not built; the Lite panel is untouched
-for it). On the full version the Void Gold theme treatment
+for it). Separately, Gary clarified (2026-12-21 23:01 MST): the legit PLUS in the Plus title gets gold — the actual PLUS word in the panel title is rendered in the original gold, distinct from the gold plate second colour above. On the full version the Void Gold theme treatment
 occupies the title spot where Lite shows translucent-grey LITE:
 VOID GOLD in the original gold, no LITE word. That switch is the
 GLUEMAID_PLUS build flag (default off, presentation only today;
