@@ -337,8 +337,7 @@
   /* Paper (Gary): the only dropdown, after the plain specs.
      Centred label with arrow under it, plain unboxed readable text. */
   .paper-dropdown { margin-top:34px; }
-  .paper-dropdown > summary, .support-section > .support-summary,
-  .faq-section > .faq-summary {
+  .paper-dropdown > summary, .support-section > .support-summary {
     list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;
     width:fit-content; min-width:160px; margin:0 auto; text-align:center;
     font-size:15px; font-weight:800; letter-spacing:.26em; color:#f2ead8;
@@ -347,28 +346,21 @@
     touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   }
   .paper-dropdown > summary .specs-label, .support-section > .support-summary .specs-label,
-  .faq-section > .faq-summary .specs-label,
-  .paper-dropdown > summary svg, .support-section > .support-summary svg,
-  .faq-section > .faq-summary svg { pointer-events:none; }
+  .paper-dropdown > summary svg, .support-section > .support-summary svg { pointer-events:none; }
   /* PAPER starts closed, arrow UP. Only its own [open] flips it down. */
   .paper-dropdown:not([open]) > summary svg { transform:none; }
-  .paper-dropdown > summary .specs-label, .support-section > .support-summary .specs-label,
-  .faq-section > .faq-summary .specs-label { text-indent:.26em; }
+  .paper-dropdown > summary .specs-label, .support-section > .support-summary .specs-label { text-indent:.26em; }
   .paper-dropdown > summary::-webkit-details-marker { display:none; }
   .paper-dropdown > summary:hover, .support-section > .support-summary:hover,
-  .faq-section > .faq-summary:hover,
-  .paper-dropdown > summary:focus-visible, .support-section > .support-summary:focus-visible,
-  .faq-section > .faq-summary:focus-visible {
+  .paper-dropdown > summary:focus-visible, .support-section > .support-summary:focus-visible {
     color:#e9c37a; outline:none; text-shadow:0 0 12px rgba(233,195,122,.45);
   }
-  .paper-dropdown > summary svg, .support-section > .support-summary svg,
-  .faq-section > .faq-summary svg {
+  .paper-dropdown > summary svg, .support-section > .support-summary svg {
     width:22px; height:15px; display:block;
     transition:transform .45s cubic-bezier(.34,1.45,.5,1), filter .3s ease;
     filter:drop-shadow(0 0 4px rgba(233,195,122,.55));
   }
-  .paper-dropdown > summary:hover svg, .support-section > .support-summary:hover svg,
-  .faq-section > .faq-summary:hover svg {
+  .paper-dropdown > summary:hover svg, .support-section > .support-summary:hover svg {
     transform:scale(1.18);
     filter:drop-shadow(0 0 9px rgba(255,214,130,.95)) drop-shadow(0 0 18px rgba(233,195,122,.6));
   }
@@ -445,45 +437,28 @@
   .support-section-body { max-width:760px; margin:0 auto; text-align:left; }
   .support-section-body .support-form { max-width:none; }
 
-  /* FAQ (Gary): one closed dropdown like Paper and Support,
-     each question a dropdown inside it. Pure CSS :target, so it
-     opens and closes even where scripts are stripped. */
-  .faq-section { margin-top:72px; }
-  .faq-section .faq-body { display:none; max-width:760px; margin:26px auto 0; text-align:left; }
-  .faq-section:target .faq-body { display:block; }
-  .faq-section:target > .faq-summary svg { transform:rotateX(180deg); }
-  .faq-section:target > .faq-summary:hover svg { transform:rotateX(180deg) scale(1.18); }
-  .faq-item { border-top:1px solid rgba(216,168,78,.25); }
+  /* FAQ (Gary): plain section, questions and answers shown
+     outright. No dropdown. */
+  .faq-section .faq-body { max-width:760px; margin:26px auto 0; text-align:left; }
+  .faq-item { border-top:1px solid rgba(216,168,78,.25); padding:16px 4px 2px; }
   .faq-item:last-child { border-bottom:1px solid rgba(216,168,78,.25); }
-  .faq-item > summary { list-style:none; cursor:pointer; display:flex;
-    justify-content:space-between; align-items:baseline; gap:16px;
-    padding:16px 4px; font-size:15px; font-weight:700; color:#f2ead8;
-    transition:color .25s ease, text-shadow .25s ease; }
-  .faq-item > summary::-webkit-details-marker { display:none; }
-  .faq-item > summary::after { content:"+"; color:#e9c37a; font-weight:800;
-    transition:transform .3s ease; }
-  .faq-item[open] > summary::after { transform:rotate(45deg); }
-  .faq-item > summary:hover, .faq-item > summary:focus-visible {
-    color:#e9c37a; outline:none; text-shadow:0 0 12px rgba(233,195,122,.45); }
-  .faq-item p { margin:0 4px 18px; font-size:15px; line-height:1.7;
+  .faq-item > h3 { margin:0 0 8px; font-size:15px; font-weight:700; color:#f2ead8; }
+  .faq-item p { margin:0 0 16px; font-size:15px; line-height:1.7;
     color:rgba(242,234,216,.82); }
   .faq-item a { color:#e9c37a; }
 
 
-  /* Support/FAQ dropdowns (Gary): pure-CSS open AND close.
+  /* Support dropdown (Gary): pure-CSS open AND close.
      Closed shows an OPEN link to the section id (:target opens it);
      open shows a CLOSE link to an inner anchor, moving :target off
      the section so it closes in place. Works script-stripped in the
      sandbox preview and on GitHub Pages alike. */
-  .support-section > .support-summary, .faq-section > .faq-summary { text-decoration:none; }
+  .support-section > .support-summary { text-decoration:none; }
   .toggle-close { display:none !important; }
-  .support-section:target > .toggle-open,
-  .faq-section:target > .toggle-open { display:none !important; }
-  .support-section:target > .toggle-close,
-  .faq-section:target > .toggle-close { display:flex !important; }
-  .support-section:target > .support-summary svg,
-  .faq-section:target > .faq-summary svg { transform:rotateX(180deg); }
-  /* Arrow (Gary): pure-CSS open AND close like Support/FAQ. Closed
+  .support-section:target > .toggle-open { display:none !important; }
+  .support-section:target > .toggle-close { display:flex !important; }
+  .support-section:target > .support-summary svg { transform:rotateX(180deg); }
+  /* Arrow (Gary): pure-CSS open AND close like Support. Closed
      shows an OPEN arrow to #bottomSection; open shows a CLOSE arrow
      to #home, which resets everything. No checkbox state to desync. */
   .arrow-close { display:none !important; }
@@ -877,33 +852,33 @@
         <h2 class="specs-title">PRIVACY</h2>
         <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above. The Support form sends nothing from this page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
       </div>
-      <div class="paper-dropdown faq-section" id="faq"><span id="faqClosed"></span>
-        <a class="faq-summary toggle-open" href="#faq" aria-label="Open GlueMaid FAQ"><span class="specs-label">FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="faq-summary toggle-close" href="#faqClosed" aria-label="Close GlueMaid FAQ"><span class="specs-label">FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
+      <div class="downloads faq-section" id="faq">
+        <h2 class="specs-title">FAQ</h2>
         <div class="faq-body">
-          <details class="faq-item">
-            <summary>When does GlueMaid Lite release?</summary>
+          <div class="faq-item">
+            <h3>When does GlueMaid Lite release?</h3>
             <p>GlueMaid Lite 1.0.0 Alpha is releasing now, with Void Gold included as a first-Alpha bonus. The download lands in the Downloads section when the release goes live.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Is Lite really free?</summary>
+          </div>
+          <div class="faq-item">
+            <h3>Is Lite really free?</h3>
             <p>Yes. Lite is free and standalone: download it on its own, with no Maid suite pickup needed.</p>
-          </details>
-          <details class="faq-item">
-            <summary>What formats and platforms does it run on?</summary>
+          </div>
+          <div class="faq-item">
+            <h3>What formats and platforms does it run on?</h3>
             <p>VST3 and Standalone on macOS, Windows and Linux, and AU on macOS. The macOS build is universal for Apple silicon and Intel.</p>
-          </details>
-          <details class="faq-item">
-            <summary>What is the latency?</summary>
+          </div>
+          <div class="faq-item">
+            <h3>What is the latency?</h3>
             <p>Zero samples, reported and measured, with Clip on or off. Lite uses no oversampling, lookahead or linear-phase processing, so it sits on a mix bus without shifting timing.</p>
-          </details>
-          <details class="faq-item">
-            <summary>What are the three colours?</summary>
+          </div>
+          <div class="faq-item">
+            <h3>What are the three colours?</h3>
             <p>Matte white first, warm second, and Void Gold third. All three are included in the first Alpha, with Void Gold as a first-Alpha bonus; after that, Void Gold comes only with the full Maid suite.</p>
-          </details>
-          <details class="faq-item">
-            <summary>How do I get support?</summary>
+          </div>
+          <div class="faq-item">
+            <h3>How do I get support?</h3>
             <p>Use the SUPPORT button at the top of this page. It opens the support section on this page, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from this page and no email is collected.</p>
-          </details>
+          </div>
         </div>
       </div>
       <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
