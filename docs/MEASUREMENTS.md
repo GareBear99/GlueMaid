@@ -162,9 +162,12 @@ trim and knob bezels, boxed MAID wordmark, cyber-angle toggle box,
 knobs with unit readouts, preset selector, GR bar meter, tooltips,
 960x625 by default and resizable from 800x521 to 1440x938. Metering is
 a triple-buffered atomic snapshot plus an SPSC gain-reduction queue.
-DAW verification
-(Ableton Live AU/VST3 on the Intel Mac mini, Reaper, Logic) is still
-outstanding — see RELEASE_GATES.md.
+DAW verification was still outstanding at the time of this
+measurement pass; it was partly closed on 2026-12-22, when AU and
+VST3 load, editor, audible gain reduction and project state
+save/reopen were verified in Ableton Live on the Intel Mac mini
+(macOS 15.8.1). Reaper and Logic remain outstanding — see
+RELEASE_GATES.md.
 
 ## Zero-latency ADAA revision (2026-12-20, later)
 

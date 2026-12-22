@@ -1230,8 +1230,10 @@ clipping; a second stretch gave the same behaviour (+0.86 dB RMS,
 +0.57 dB peak, −0.29 dB crest, RMS −15.69 → −14.83 dBFS). Smart Glue
 alone adds +0.23 dB RMS on this dense stretch by gluing firmer, and its
 single-number effect is labelled as modest: its claim rests on
-adaptation across changing material, which the Ableton session still
-has to prove. Every preset was measured on the same stretch, and every
+adaptation across changing material, which still has to be proven
+across more program types and a longer host session; the
+2026-12-22 Ableton session verified load, editor, audible gain
+reduction and state recall, not adaptation breadth. Every preset was measured on the same stretch, and every
 control swept: nothing on the Alpha panel is decorative-only.
 
 A separate Smart Glue utilization and hindrance audit was then run on
@@ -1399,8 +1401,9 @@ compression, and Section 9 lists those limitations.
   values with no literature basis claimed, and Smart Glue's
   single-number RMS effect on dense material is a modest measured
   +0.23 dB; its adaptation claim across changing material still needs
-  the Ableton session and more program types to prove at the depth the
-  core DSP is proven. Punch's settled effect is likewise small by
+  more program types and a longer host session to prove at the depth
+  the core DSP is proven (the 2026-12-22 Ableton session verified
+  load, editor, audible gain reduction and state recall). Punch's settled effect is likewise small by
   design and rests on attack timing.
 - **Dual-release constants are bench values.** The fast/slow branch
   bounds, the 0.85 memory target, the 2 dB charge scale and the build

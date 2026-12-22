@@ -14,8 +14,10 @@ the Alpha.
       minimum-OS per slice x86_64 <= 10.15 / arm64 <= 11.0) and in
       the tag release workflow `.github/workflows/build.yml` with the
       same verification before packaging
-- [ ] Windows build (release workflow job; proven only when a tag or
-      manual dispatch runs it — no tag has been cut)
+- [ ] Windows build of the current code (release workflow job;
+      proven only when an Alpha tag or manual dispatch runs it —
+      no Alpha tag has been cut; the April beta tags predate the
+      current DSP and packaging)
 - [x] Linux build (CI job added 2026-12-20; local VST3 + Standalone build
       verified 2026-12-20, rendered through pedalboard — see MEASUREMENTS.md)
 

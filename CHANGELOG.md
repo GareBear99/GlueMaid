@@ -6,17 +6,39 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.0.0-alpha] — 2026-12-21
 
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
+
 The first Alpha. Everything below, in the order it was built, is what
-leads to this release. The Alpha is documented and measured but **not
-not released yet**: AU and VST3 load and editor verified in Ableton
+leads to this release. The Alpha is documented and measured but
+**not released yet**: AU and VST3 load and editor verified in Ableton
 Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); the
 signing decision and release approval remain. This first release
 includes all three dots — matte white, warm and Void Gold — as a
 bonus; in following releases Void Gold comes only with the full Maid
 suite. Pricing ($20 individual Plus / $99 suite / $50 holiday sale)
-is recorded future suite terms only and is not an Alpha blocker:
-the future suite terms. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
+is recorded as future suite terms only and is not an Alpha
+blocker. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Final consistency audit (2026-12-22, not released)
+
+- Every document swept against the verified state: stale
+  Ableton-pending wording removed from the FAQ, JUCE README,
+  benchmark, measurements, paper and website paper (the website
+  paper's conclusion and limitations now match `docs/PAPER.md`);
+  the README ceiling row now pairs the current settled sample peak
+  (-1.62 dBFS) with the current true-peak figures instead of the
+  superseded finish-pass sample peak; the release packet carries
+  the current ceiling description and the exact versioned artefact
+  names the release workflow produces, including Standalone zips
+  and SHA256SUMS files; "no tag" corrected to "no Alpha tag" (the
+  April beta tags predate the current DSP and packaging).
+- The release workflow now attaches artefacts to a **draft**
+  pre-release only, so a tag can never publish by itself: the exact
+  artefacts must be downloaded fresh, checksum-verified and
+  load-checked, and publication remains a separate approved step.
+- CI and the release workflow syntax-check both measurement
+  harnesses. No tag, no release, no signing decision taken.
 
 ### Packaging finish (2026-12-22, not released)
 
@@ -58,7 +80,9 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   and a Legal Notice. Download badges that pointed at the empty
   Releases page now state plainly that the Alpha is not released yet
   and link to the build-from-source instructions; no host-tested badge
-  is claimed while Ableton Live verification is pending.
+  was claimed at that point, while Ableton Live verification was
+  still pending (it followed later the same day — see Packaging
+  finish above).
 - Paper finished: concise status note, keywords, Acknowledgments,
   Reproducibility and availability, and Further reading sections;
   stale rival prices corrected from the makers' own pages (FabFilter
@@ -142,10 +166,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   before, exactly 0 after); Mix 5% and above is bit-identical to
   the previous ceiling. The Output trim still applies at Mix 0
   (PAPER 4.5).
-- The host bypass parameter is unchanged and remains driven by
-  the DAW command only, with no bypass button in the editor. (A
+- The standard host parameter is unchanged and remains driven by
+  the DAW command only, with no button for it in the editor. (A
   panel indicator for that host state still existed at this point;
-  it was removed in the consistency pass below.)
+  it was removed in the consistency pass recorded above.)
 - Measurement harness: `tools/measure_dsp_fixes.py` renders the
   identical before/after conditions; full numbers in
   docs/MEASUREMENTS.md and docs/BENCHMARK.md, ARC Audio Bench

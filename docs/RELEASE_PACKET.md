@@ -10,8 +10,10 @@ finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion. The
 current build is version 1.0.0 Alpha, ad-hoc sealed only (not
 Developer ID signed or notarized) and not released. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
-Push CI builds macOS universal and Linux; the Windows package is
-proven only by the tag workflow, and no tag has been cut.
+Push CI builds macOS universal and Linux; the Windows package of
+the current code is proven only by the tag workflow, and no Alpha
+tag has been cut (the April beta tags predate the current DSP and
+packaging).
 
 ## itch.io listing draft
 
@@ -44,7 +46,8 @@ reduction (the image never shifts), sidechain high-pass so bass weight
 doesn't pump the bus, parallel Mix for New York style blend, Smart
 Glue pattern adaptation, CRUSH parallel density, a Range ceiling on
 gain reduction, switchable Feedback detector topology, automatic
-makeup, and a zero-latency ADAA tanh ceiling. Lite includes all
+makeup, and a zero-latency envelope-faded ADAA ceiling with causal
+true-peak gain. Lite includes all
 three themes in this first Alpha: matte white, warm and Void Gold.
 GlueMaid reports and measures 0 samples of latency, so it sits on a bus
 or a parallel chain without shifting timing against other tracks.
@@ -62,12 +65,18 @@ MixMaid, MultiMaid, MeterMaid and ChainMaid.
 
 ### Downloads to attach (when published)
 
-- GlueMaid-VST3-macOS-universal.zip
-- GlueMaid-AU-macOS-universal.zip
-- GlueMaid-VST3-Windows-x86_64.zip
-- GlueMaid-VST3-Linux-x86_64.zip
+- GlueMaid-<tag>-VST3-macOS-universal.zip
+- GlueMaid-<tag>-AU-macOS-universal.zip
+- GlueMaid-<tag>-Standalone-macOS-universal.zip
+- GlueMaid-<tag>-macOS-SHA256SUMS.txt
+- GlueMaid-<tag>-VST3-Windows-x86_64.zip
+- GlueMaid-<tag>-Standalone-Windows-x86_64.zip
+- GlueMaid-<tag>-Windows-SHA256SUMS.txt
+- GlueMaid-<tag>-VST3-Linux-x86_64.zip
+- GlueMaid-<tag>-Standalone-Linux-x86_64.zip
+- GlueMaid-<tag>-Linux-SHA256SUMS.txt
 
-(All four are defined in `.github/workflows/build.yml` for a `v*` tag,
+(All ten are defined in `.github/workflows/build.yml` for a `v*` tag,
 but none is published yet: do not attach or announce downloads until
 the exact approved artefacts are produced and their hashes verified.
 The macOS builds carry only an ad-hoc seal unless the Developer ID
@@ -82,7 +91,8 @@ signing decision in SIGNING.md is taken first.)
 - **Short description:** Stereo-linked, program-dependent bus glue
   compressor. One Glue macro drives threshold/ratio/knee; crest-factor
   analysis sets attack/release from the material; sidechain high-pass,
-  parallel mix, auto makeup, zero-latency ADAA tanh ceiling, seven presets.
+  parallel mix, auto makeup, zero-latency envelope-faded ADAA ceiling
+with causal true-peak gain, seven presets.
 - **Links:** GitHub repo, itch.io page (once live), design paper
   (`docs/PAPER.md`)
 - **Before/after audio:** level-matched A/B listening renders already

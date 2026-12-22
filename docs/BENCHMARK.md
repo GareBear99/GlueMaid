@@ -412,8 +412,11 @@ alias floor −25.6 dBFS worst bin at 9970 Hz, −42.9 dBFS moderate;
 oversampling reaches far lower at the cost of latency), causal
 true-peak cap approximate (±0.5 dB, estimator ceiling -0.55 dBTP,
 first peak −0.101 dBTP measured), VCA
-character unmodelled, unsigned, and no host proof yet — Ableton host verification remains before release, and the rivals carry years of studio trust we have
-not earned yet. External sidechain, lookahead, full sidechain EQ and
+character unmodelled, ad-hoc sealed only (not Developer ID signed
+or notarized), and host proof bounded to Ableton Live AU/VST3 on
+one Intel Mac mini (macOS 15.8.1, 2026-12-22) — other DAWs, Apple
+silicon and a Catalina host remain unproven, and the rivals carry
+years of studio trust we have not earned yet. External sidechain, lookahead, full sidechain EQ and
 AAX are GlueMaid+ roadmap items; they do not exist in Lite and are
 not claimed here.
 
@@ -424,8 +427,10 @@ not claimed here.
   can hear, Punch should be re-examined rather than defended.
 - Smart Glue's single-number RMS effect on dense material is modest
   (+0.23 dB measured); its claim rests on adaptation across changing
-  material, which needs the Ableton session and more program types
-  to prove at the depth the core DSP is proven.
+  material, which needs more program types and a longer host
+  session to prove at the depth the core DSP is proven; the
+  2026-12-22 Ableton session verified load, editor, audible
+  gain reduction and state recall, not adaptation breadth.
 - The pattern classification thresholds are our own bench-tuned
   values with no literature basis claimed.
 

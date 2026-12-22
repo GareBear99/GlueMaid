@@ -83,8 +83,9 @@ the title position used by LITE in the Lite edition.
 ### ⬇️ Download — Lite (free, not released yet)
 
 GlueMaid Lite 1.0.0 Alpha is **not released yet**: no release builds are
-published, and the GitHub Releases page is empty until the Alpha passes
-host verification and is approved for publication. Lite will be free and
+published, and no Alpha build is listed on the GitHub Releases page
+until the remaining release gates pass, the signing decision is
+taken, and the exact artefact is approved for publication. Lite will be free and
 standalone, and the first Alpha includes all three themes (matte white,
 warm and Void Gold). Until then, the plugin can be built from source —
 see [Build Instructions](#-build-instructions).
@@ -153,7 +154,7 @@ method, conditions and machine labels are in
 | Latency | 0 samples reported; impulse first-nonzero at sample 0 |
 | Frequency response, small signal | Flat, 0.00 dB at 20 Hz–20 kHz |
 | Ceiling transparency | THD −125.1 dB at 1 kHz defaults, identical with Clip on or off; transparent below −2.5 dBFS |
-| Ceiling, driven 9970 Hz | Sample peak −0.62 dBFS; true-peak estimate −0.100 dBTP whole-file; first isolated peak −0.101 dBTP (estimate, causal cap accuracy about ±0.5 dB) |
+| Ceiling, driven 9970 Hz | Settled sample peak −1.62 dBFS; true-peak estimate −0.100 dBTP whole-file (settled −0.033 dBTP by 16x measurement); first isolated peak −0.101 dBTP (estimate, causal cap accuracy about ±0.5 dB) |
 | Block sizes 16–8192 | Settled RMS spread 0.002 dB |
 | Mono vs stereo | Sample-identical on identical material |
 | State save/recall | Re-render difference 0.000000, including CRUSH, Range and Feedback |

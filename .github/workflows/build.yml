@@ -31,7 +31,7 @@ jobs:
           g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
           /tmp/lockfree_test
       - name: Measurement harness syntax
-        run: python3 -m py_compile tools/measure_gluemaid.py
+        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py
 
   build-macos:
     needs: test
@@ -108,6 +108,10 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*
           prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
+          # Draft only: a tag must never publish by itself. The exact
+          # artefacts are downloaded, checksum-verified and load-checked,
+          # and publication is a separate approved step.
+          draft: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -149,6 +153,10 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*
           prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
+          # Draft only: a tag must never publish by itself. The exact
+          # artefacts are downloaded, checksum-verified and load-checked,
+          # and publication is a separate approved step.
+          draft: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -186,5 +194,9 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*
           prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
+          # Draft only: a tag must never publish by itself. The exact
+          # artefacts are downloaded, checksum-verified and load-checked,
+          # and publication is a separate approved step.
+          draft: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

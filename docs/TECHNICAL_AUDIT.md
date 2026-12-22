@@ -13,7 +13,7 @@ yet** (no published builds).
 - `docs/PAPER.md` — design paper; `docs/MEASUREMENTS.md` — measured results;
   `tools/measure_gluemaid.py` — pedalboard measurement harness
 
-## Current state (1.0.0 Alpha, 2026-12-21)
+## Current state (1.0.0 Alpha, 2026-12-22)
 - Editor: GLUEMAID LITE title (LITE translucent grey), clean white
   marble panel, balanced gold gloss trim and knob bezels, boxed MAID
   wordmark, cyber-angle toggle box; 960x625 default, resizable
@@ -25,9 +25,13 @@ yet** (no published builds).
   triple-buffered snapshot published by the audio thread.
 - Clip ceiling: zero-latency first-order ADAA waveshaper at host rate,
   transparent below -2.5 dBFS, with envelope-faded compensation and a
-  causal true-peak gain stage (PAPER section 4.11); the plugin reports
+  causal true-peak gain stage whose estimator ceiling is -0.55 dBTP
+  (safety margin, 2026-12-22; PAPER section 4.11); the plugin reports
   and measures 0 samples of latency. The earlier 4x-oversampled
-  ceiling is retired.
+  ceiling is retired. Range makeup scales to zero at Range 0 (full
+  at a 3 dB cap), and Mix 0 is genuinely dry with the ceiling faded
+  out over the bottom 5% of Mix; both measured before/after on
+  2026-12-22 (docs/MEASUREMENTS.md).
 - Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
   gain-reduction queue; no locks on the audio thread.
 - Seven factory presets, exposed as host programs and in the editor.
@@ -66,7 +70,7 @@ finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
 ## Build
-.github/workflows/ci.yml` runs on every push to `main` and on pull
+`.github/workflows/ci.yml` runs on every push to `main` and on pull
 requests: the lock-free stress test, a syntax check of the
 measurement harness, a Linux VST3 + Standalone build, and a macOS
 universal AU + VST3 + Standalone build that verifies every bundle's
@@ -74,8 +78,12 @@ code-signature seal, the VST3 moduleinfo.json manifest, and the
 minimum-OS field per slice (x86_64 <= 10.15, arm64 <= 11.0); the
 README build badge reports that workflow. `.github/workflows/build.yml`
 runs on any `v*` tag (or manual dispatch) with the same macOS
-verification before packaging; until a tag build has run and its
-artefacts are verified, no published release artefact is claimed:
+verification before packaging, and attaches its artefacts to a
+**draft** GitHub pre-release only: nothing is published until the
+draft artefacts are downloaded fresh, their checksums verified,
+the universal build load-checked on the Mac, and the exact
+artefact approved. Until then, no published release artefact is
+claimed:
 - macOS (`macos-14`): universal arm64 + x86_64 VST3 + AU + Standalone,
   slices checked with `lipo -info`, seals and manifest verified, then
   zipped with SHA256 checksums for the GitHub Release.

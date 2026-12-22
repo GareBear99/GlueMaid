@@ -20,7 +20,7 @@ jobs:
           g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
           /tmp/lockfree_test
       - name: Measurement harness syntax
-        run: python3 -m py_compile tools/measure_gluemaid.py
+        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py
 
   build-linux:
     needs: test

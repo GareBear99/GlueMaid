@@ -1,8 +1,12 @@
 # Signing, notarization and the JUCE licence election
 
-Status at 2026-12-22: GlueMaid 1.0.0 Alpha is **not released**, no tag
-has been cut, and the macOS bundles carry only an **ad-hoc seal**. An
-ad-hoc seal proves the bundle has not changed since it was sealed; it
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
+
+Status at 2026-12-22: GlueMaid 1.0.0 Alpha is **not released**, no
+Alpha tag has been cut (the April beta tags predate the current
+DSP and packaging), and the macOS bundles carry only an
+**ad-hoc seal**. An ad-hoc seal
+proves the bundle has not changed since it was sealed; it
 is not distribution signing, it carries no developer identity, and
 Gatekeeper will treat a downloaded copy as coming from an unidentified
 developer. `security find-identity -v -p codesigning` on the build Mac

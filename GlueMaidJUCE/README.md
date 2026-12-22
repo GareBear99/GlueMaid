@@ -1,5 +1,7 @@
 GlueMaid (JUCE) — Automatic Bus Glue / Smart Compressor
 
+Watch the GlueMaid Lite Short: https://youtube.com/shorts/iydhnJxGihM
+
 Controls (five knobs: Glue, SC HP, Mix, Range, Output; six buttons
 in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
 - CRUSH: parallel crushed path blended underneath the main glue
@@ -46,8 +48,11 @@ opens at 960x625 and resizes from 800x521 to 1440x938, with three
 presentation dots under the visualizer's left corner (matte white,
 warm, Void Gold; all three included in this first Alpha as a bonus,
 Void Gold full-suite only in following releases). Version
-1.0.0 Alpha, not released and not yet Ableton-proven; packaged builds
-are unsigned. GlueMaid Lite is free and standalone.
+1.0.0 Alpha, not released yet; AU and VST3 load and editor verified
+in Ableton Live on an Intel Mac mini running macOS 15.8.1
+(2026-12-22), with audible gain-reduction and project state
+save/reopen checks. Packaged builds carry only an ad-hoc seal and
+are not Developer ID signed or notarized (see ../docs/SIGNING.md). GlueMaid Lite is free and standalone.
 
 Theme direction: GlueMaid Lite comes with
 three themes in this first Alpha — matte white first, warm second,
