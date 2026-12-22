@@ -82,12 +82,11 @@ no Plus build ships until real Plus features exist).
 
 *GlueMaid Lite in Void Gold turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons lit and the pattern meter awake.*
 
-### ⬇️ Download — Lite Free (**not released yet**)
+### ⬇️ Download — Lite Free (**releasing now, Void Gold bonus included**)
 
-Version 1.0.0 Alpha is documented and measured but **not released**:
-Ableton proof stands before the first Alpha release, so there is no
-shipped download behind these buttons yet. They point at the
-releases page where the Alpha will land.
+Version 1.0.0 Alpha is **releasing now**, with Void Gold included as a first-Alpha bonus. The download lands here when the release goes live:
+These buttons point at the releases page, where the Alpha
+lands when the release goes live.
 
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Windows_(VST3)-d8a84e?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
@@ -226,7 +225,7 @@ Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.
 
 When the Alpha is released, download the zip for your platform from
 the [Releases](https://github.com/GareBear99/GlueMaid/releases) page
-(not released yet — see Status), then:
+(download lands here when the release goes live — see Status), then:
 
 - **macOS VST3:** copy `GlueMaid.vst3` to `~/Library/Audio/Plug-Ins/VST3/`
 - **macOS AU:** copy `GlueMaid.component` to `~/Library/Audio/Plug-Ins/Components/`
@@ -283,9 +282,8 @@ interaction between tracks.
 ## 🛣️ Status & Roadmap
 
 **Version 1.0.0 Alpha** — the first Alpha. This build is documented and
-measured, but it is **not released yet**: Ableton Live proof on the
-developer's Mac still stands before the first Alpha release, and nothing
-here should be read as a shipped download. The full roadmap is in
+measured and **releasing now** with Void Gold included as a first-Alpha bonus; the download lands here when the release goes live. The download lands here when the
+release goes live. The full roadmap is in
 [docs/ROADMAP.md](docs/ROADMAP.md), the complete history in
 [CHANGELOG.md](CHANGELOG.md), and the DSP design and measurements in
 [docs/PAPER.md](docs/PAPER.md) and
