@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlueMaid Docs — FAQ, Requirements, Installation, Licence</title>
+<meta name="description" content="GlueMaid Lite 1.0.0 Alpha documentation: FAQ, system requirements, installation, licence, changelog, privacy, paper and factory presets. Not released yet.">
+<meta name="author" content="Gary Richard Doman — TizWildin Entertainment">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#050505">
+<link rel="canonical" href="https://garebear99.github.io/GlueMaid/docs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GlueMaid">
+<meta property="og:title" content="GlueMaid Docs — 1.0.0 Alpha">
+<meta property="og:description" content="FAQ, requirements, installation, licence, changelog, privacy, paper and presets for GlueMaid Lite 1.0.0 Alpha. Not released yet.">
+<meta property="og:url" content="https://garebear99.github.io/GlueMaid/docs.html">
+<meta property="og:image" content="https://garebear99.github.io/GlueMaid/assets/panel-matte-white.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#050505; color:#f2ead8;
+    font-family:Arial, Helvetica, sans-serif; min-height:100dvh; }
+  header { display:flex; align-items:center; justify-content:space-between;
+    padding:18px 30px 6px; }
+  .brand { color:#f2ead8; letter-spacing:.36em; font-size:14px; font-weight:700;
+    text-decoration:none; }
+  .brand span { color:#d8a84e; }
+  .brand .lite { color:rgba(201,201,201,.62); letter-spacing:.24em; }
+  .brand small { display:block; letter-spacing:.375em; font-size:8px;
+    font-weight:500; color:rgba(242,234,216,.62); margin-top:5px; }
+  nav { display:flex; align-items:center; gap:28px; font-size:11px;
+    letter-spacing:.27em; color:rgba(242,234,216,.78); }
+  nav a { color:inherit; text-decoration:none; }
+  nav a:hover { color:#e9c37a; }
+  nav a.docs-button, nav a.support-button {
+    display:inline-flex; align-items:center;
+    padding:10px 16px 10px 19px;
+    color:#e9c37a; background:rgba(10,9,8,.72);
+    border:1px solid rgba(216,168,78,.75); border-radius:999px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 6px 22px rgba(0,0,0,.45),
+      inset 0 0 18px rgba(216,168,78,.08);
+    font-size:11px; font-weight:800; letter-spacing:.27em; text-indent:.27em;
+    transition:color .25s ease, background .25s ease, border-color .25s ease;
+  }
+  nav a.docs-button:hover, nav a.docs-button:focus-visible,
+  nav a.support-button:hover, nav a.support-button:focus-visible {
+    color:#050505; background:#e9c37a; border-color:#e9c37a; }
+  main { max-width:980px; margin:0 auto; padding:56px 28px 84px; }
+  h1 { font-size:clamp(28px,4vw,44px); letter-spacing:.14em; font-weight:800;
+    margin:0; text-align:center; }
+  h1 .maid, .maid { color:#d8a84e; }
+  .lede { margin:18px auto 0; font-size:17px; line-height:1.65;
+    color:rgba(242,234,216,.78); max-width:760px; text-align:center; }
+  .doc-buttons { margin-top:34px; display:flex; flex-wrap:wrap; gap:8px;
+    justify-content:center; }
+  .doc-buttons a { font-size:11px; font-weight:700; letter-spacing:.16em;
+    text-indent:.16em; color:rgba(242,234,216,.72); text-decoration:none;
+    border:1px solid rgba(216,168,78,.32); border-radius:999px;
+    padding:7px 13px;
+    transition:color .25s ease, border-color .25s ease, text-shadow .25s ease; }
+  .doc-buttons a:hover, .doc-buttons a:focus-visible { color:#e9c37a;
+    border-color:rgba(216,168,78,.7); text-shadow:0 0 10px rgba(233,195,122,.4); }
+  section { margin-top:72px; scroll-margin-top:24px; }
+  h2 { font-size:15px; letter-spacing:.26em; text-indent:.26em; font-weight:800;
+    text-align:center; margin:0 0 26px; }
+  .body { max-width:760px; margin:0 auto; font-size:15px; line-height:1.7;
+    color:rgba(242,234,216,.82); }
+  .body p { margin:0 0 14px; }
+  .body a { color:#e9c37a; }
+  .body code { font-size:.92em; color:#e9c37a; }
+  table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.55; }
+  th, td { text-align:left; padding:10px 14px 10px 0; vertical-align:top;
+    border-top:1px solid rgba(216,168,78,.25); }
+  th { color:#e9c37a; letter-spacing:.04em; }
+  .faq-item { border-top:1px solid rgba(216,168,78,.25); }
+  .faq-item:last-child { border-bottom:1px solid rgba(216,168,78,.25); }
+  .faq-item > summary { list-style:none; cursor:pointer; display:flex;
+    justify-content:space-between; align-items:baseline; gap:16px;
+    padding:16px 4px; font-size:15px; font-weight:700; color:#f2ead8;
+    transition:color .25s ease, text-shadow .25s ease; }
+  .faq-item > summary::-webkit-details-marker { display:none; }
+  .faq-item > summary::after { content:"+"; color:#e9c37a; font-weight:800;
+    transition:transform .3s ease; }
+  .faq-item[open] > summary::after { transform:rotate(45deg); }
+  .faq-item > summary:hover, .faq-item > summary:focus-visible {
+    color:#e9c37a; outline:none; text-shadow:0 0 12px rgba(233,195,122,.45); }
+  .faq-item p { margin:0 4px 18px; }
+  .features div { display:flex; justify-content:space-between; gap:24px;
+    padding:10px 0; font-size:15px; }
+  .features span:first-child { font-weight:700; letter-spacing:.06em; }
+  .features span:last-child { color:rgba(242,234,216,.66); text-align:right; }
+  .bottom-foot { margin-top:64px; text-align:center; font-size:12px;
+    letter-spacing:.24em; color:rgba(242,234,216,.45); }
+  a:focus-visible, summary:focus-visible { outline:2px solid #e9c37a;
+    outline-offset:4px; }
+  .skip-link { position:absolute; left:16px; top:-60px; z-index:20;
+    background:#050505; color:#e9c37a; padding:10px 14px; }
+  .skip-link:focus { top:12px; }
+  @media (max-width:700px) {
+    header { flex-direction:column; align-items:center; gap:10px; text-align:center; }
+    nav { flex-wrap:wrap; justify-content:center; gap:12px 18px; }
+    main { padding:44px 18px 64px; }
+    .features div { flex-direction:column; gap:4px; }
+    .features span:last-child { text-align:left; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#faq">Skip to GlueMaid documentation</a>
+<header>
+  <a class="brand" href="index.html">GLUE<span>MAID</span> <span class="lite">LITE</span><small>MAID AUDIO SERIES</small></a>
+  <nav aria-label="GlueMaid docs">
+    <a href="index.html">HOME</a>
+    <a href="#presets">PRESETS</a>
+    <a href="#paper">PAPER</a>
+    <a class="docs-button" href="docs.html" aria-current="page">DOCS</a>
+    <a class="support-button" href="index.html#support">SUPPORT</a>
+  </nav>
+</header>
+<main>
+  <h1>GLUE<span class="maid">MAID</span> DOCS</h1>
+  <p class="lede">GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
+  program-dependent macro bus glue compressor at unconditional zero latency.
+  Built and measured locally, <strong>not released yet</strong>; Ableton host
+  proof stands before release, so there is no download file yet.</p>
+
+  <nav class="doc-buttons" aria-label="Documentation sections">
+    <a href="#faq">FAQ</a>
+    <a href="#requirements">REQUIREMENTS</a>
+    <a href="#installation">INSTALLATION</a>
+    <a href="#licence">LICENCE</a>
+    <a href="#changelog">CHANGELOG</a>
+    <a href="#privacy">PRIVACY</a>
+    <a href="#paper">PAPER</a>
+    <a href="#presets">PRESETS</a>
+  </nav>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <div class="body">
+      <details class="faq-item">
+        <summary>Is GlueMaid Lite released yet?</summary>
+        <p>No. GlueMaid Lite 1.0.0 Alpha is built and measured, but it is not released yet. Ableton host proof stands before release, so there is no download file yet and the download buttons on the website are honest placeholders, not live links.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is Lite really free?</summary>
+        <p>Yes. Lite is free and standalone: download it on its own when it releases, with no Maid suite pickup needed. GlueMaid+ and the full Maid suite are the paid side later.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What formats and platforms does it run on?</summary>
+        <p>VST3 and Standalone on macOS, Windows and Linux, and AU on macOS. The macOS build is universal for Apple silicon and Intel. There is no AAX in Lite; AAX is a GlueMaid+ roadmap item.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the latency?</summary>
+        <p>Zero samples, reported and measured, with Clip on or off. Lite uses no oversampling, lookahead or linear-phase processing, so it sits on a mix bus without shifting timing. The honest cost of that ruling is stated in the <a href="#paper">paper</a>: hard-drive aliasing is higher than an oversampled ceiling would give.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it have external sidechain or lookahead?</summary>
+        <p>Not in Lite. Lite has a sidechain high-pass (20–250 Hz) so bass weight does not pump the detector. External sidechain, lookahead and full sidechain EQ are GlueMaid+ roadmap items, not hidden Lite features.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What are the three colours?</summary>
+        <p>Matte white first, warm second, and Void Gold third. All three are included in the first Alpha, with Void Gold as a first-Alpha bonus; after that, Void Gold comes only with the full Maid suite. GlueMaid+ later gets the legit gold + in its title and a full gold plate second colour, both planned, not built yet.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why is there no bypass button?</summary>
+        <p>Smart Glue replaced it. Bypass remains your host's own command, exactly as hosts expect, and the panel shows HOST BYPASS if the host bypasses the plugin.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Will macOS warn me when I install it?</summary>
+        <p>Possibly. The macOS builds are not yet code-signed or notarized, so Gatekeeper may require right-click, then Open, on first use. That is stated plainly until signing is done; do not install builds from anywhere except the official releases.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I get support?</summary>
+        <p>Use the SUPPORT button at the top of this page. It opens the support section on the website, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from the website and no email is collected.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="requirements">
+    <h2>REQUIREMENTS</h2>
+    <div class="body">
+      <table>
+        <tr><th>Platform</th><th>Requirement</th></tr>
+        <tr><td>macOS</td><td>11.0 or later, universal Apple silicon + Intel, VST3, AU, Standalone</td></tr>
+        <tr><td>Windows</td><td>VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed</td></tr>
+        <tr><td>Linux</td><td>VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed</td></tr>
+        <tr><td>AAX</td><td>Not in Lite; GlueMaid+ roadmap</td></tr>
+        <tr><td>Latency</td><td>Zero samples, reported and measured</td></tr>
+        <tr><td>Status</td><td>1.0.0 Alpha, not released yet, Ableton host proof before release</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="installation">
+    <h2>INSTALLATION</h2>
+    <div class="body">
+      <p>When the Alpha is released, download the zip for your platform from the website Downloads section, unzip it, then copy the plugin to:</p>
+      <table>
+        <tr><th>Format</th><th>Copy to</th></tr>
+        <tr><td>macOS VST3</td><td><code>~/Library/Audio/Plug-Ins/VST3/</code></td></tr>
+        <tr><td>macOS AU</td><td><code>~/Library/Audio/Plug-Ins/Components/</code></td></tr>
+        <tr><td>Windows VST3</td><td><code>C:\Program Files\Common Files\VST3\</code></td></tr>
+        <tr><td>Linux VST3</td><td><code>~/.vst3/</code></td></tr>
+      </table>
+      <p>Then rescan plugins in your DAW. macOS builds are not yet code-signed or notarized, so Gatekeeper may require right-click, then Open, on first use.</p>
+    </div>
+  </section>
+
+  <section id="licence">
+    <h2>LICENCE</h2>
+    <div class="body">
+      <p>GlueMaid Lite is free, and its source is MIT-licensed. In plain words: you may use, copy, modify and distribute it, including commercially, as long as the copyright and permission notice stay with it. It is provided as-is, without warranty of any kind. The full text is the <a href="https://github.com/GareBear99/GlueMaid/blob/main/LICENSE">LICENSE</a> file in the repository.</p>
+    </div>
+  </section>
+
+  <section id="changelog">
+    <h2>CHANGELOG</h2>
+    <div class="body">
+      <p>Every notable change is recorded in the repository <a href="https://github.com/GareBear99/GlueMaid/blob/main/CHANGELOG.md">changelog</a>, newest first, including the 1.0.0 Alpha entry and its honest not-released status. Releases themselves line up in the website <a href="index.html#downloads">Downloads</a> section, latest first, as they come out.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>PRIVACY</h2>
+    <div class="body">
+      <p>This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond these pages is to the GitHub API to list releases in the Downloads section on the home page. The Support form sends nothing from the page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
+    </div>
+  </section>
+
+  <section id="paper">
+    <h2>PAPER</h2>
+    <div class="body">
+      <p><em>GlueMaid: A Program-Dependent Macro Bus Compressor</em> — design, DSP mathematics, literature, comparisons and measurements, including Smart Glue, CRUSH, dual release, Range, switchable feedback, and the clean zero-latency ceiling with its honest aliasing and true-peak limits.</p>
+      <p><a href="https://github.com/GareBear99/GlueMaid/blob/main/docs/PAPER.md">Read the paper</a> ·
+      <a href="https://github.com/GareBear99/GlueMaid/blob/main/docs/BENCHMARK.md">Benchmark</a> ·
+      <a href="https://github.com/GareBear99/GlueMaid/blob/main/docs/MEASUREMENTS.md">Measurements</a> ·
+      <a href="https://github.com/GareBear99/GlueMaid/blob/main/docs/ROADMAP.md">Roadmap</a></p>
+    </div>
+  </section>
+
+  <section id="presets">
+    <h2>PRESETS</h2>
+    <div class="body">
+      <p>Seven factory presets ship in the Alpha, exposed as host programs and in the editor preset selector. Feedback is off and Range is FULL in every preset. CRUSH ships on only in Dark / Heavy Bus and Parallel Smash.</p>
+      <div class="features">
+        <div><span>INIT</span><span>Glue 40 · Punch · SC HP 90 Hz · Mix 100% · Clip on · Smart Glue on · CRUSH off</span></div>
+        <div><span>GENTLE COHESION</span><span>Glue 25 · Soft · SC HP 70 Hz · Mix 100% · Clip on · Smart Glue on · CRUSH off</span></div>
+        <div><span>MIX BUS GLUE</span><span>Glue 45 · Punch · SC HP 100 Hz · Mix 100% · Clip on · Smart Glue on · CRUSH off</span></div>
+        <div><span>DRUM BUS TIGHT</span><span>Glue 60 · Punch · SC HP 120 Hz · Mix 85% · Clip on · Smart Glue on · CRUSH off</span></div>
+        <div><span>DARK / HEAVY BUS</span><span>Glue 55 · Punch · SC HP 110 Hz · Mix 90% · Clip on · Smart Glue on · CRUSH on</span></div>
+        <div><span>PARALLEL SMASH</span><span>Glue 85 · Punch · SC HP 90 Hz · Mix 35% · Clip on · Smart Glue on · CRUSH on</span></div>
+        <div><span>SOFT VINTAGE</span><span>Glue 50 · Soft · SC HP 60 Hz · Mix 100% · Clip off · Smart Glue off · CRUSH off</span></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="doc-buttons" aria-label="Documentation sections">
+    <a href="#faq">FAQ</a>
+    <a href="#requirements">REQUIREMENTS</a>
+    <a href="#installation">INSTALLATION</a>
+    <a href="#licence">LICENCE</a>
+    <a href="#changelog">CHANGELOG</a>
+    <a href="#privacy">PRIVACY</a>
+    <a href="#paper">PAPER</a>
+    <a href="#presets">PRESETS</a>
+  </nav>
+  <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
+</main>
+</body>
+</html>
