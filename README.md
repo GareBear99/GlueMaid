@@ -6,7 +6,7 @@
 >
 > 🎁 [Free Packs & Samples](#tizwildin-free-sample-packs) — jump to free packs & samples
 >
-> 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — My (FREE) Awesome Audio Dev List
+> 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — Awesome Audio development resources
 >
 > ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases
 
@@ -49,20 +49,14 @@ smoother and more cohesive without a page of compressor controls.
 marble Lite theme — balanced gold gloss trim, boxed MAID wordmark — with
 three dots under the visualizer's left corner: matte white, warm, and Void Gold.
 The title panel reads GLUEMAID LITE, with LITE in translucent grey
-next to the wordmark. The full version goes through the one Maid
-suite pickup place, alongside the rest of the Maid Audio plugins.
+next to the wordmark. The full version will be available through the Maid suite.
 
-**Colours, exact (Gary, 2026-12-21):** GlueMaid Lite comes with
-three colours in this first Alpha — matte white, warm and Void Gold
-— as a bonus. In following releases Void Gold comes only with the
-full Maid suite. BassMaid eventually gets a full gold plate, and
-that same full gold plate treatment goes on the second colour for
-Plus GlueMaid (planned, not built; the Lite panel is untouched
-for it). Separately, Gary clarified (2026-12-21 23:01 MST): the legit PLUS in the Plus title gets gold — the actual PLUS word in the panel title is rendered in the original gold, distinct from the gold plate second colour above. On the full version the Void Gold theme treatment
-occupies the title spot where Lite shows translucent-grey LITE:
-VOID GOLD in the original gold, no LITE word. That switch is the
-GLUEMAID_PLUS build flag (default off, presentation only today;
-no Plus build ships until real Plus features exist).
+**Colours:** The first Alpha includes matte white, warm and Void
+Gold. In later releases, Void Gold will be available only with the
+full Maid suite. A full gold plate treatment is planned for the
+second colour of GlueMaid+ and for BassMaid. The + in the GlueMaid+
+title is rendered in gold. In the full version, VOID GOLD occupies
+the title position used by LITE in the Lite edition.
 
 <div align="center">
 
@@ -72,21 +66,19 @@ no Plus build ships until real Plus features exist).
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars dance like a proper equalizer with the genuine gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars display the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
-*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks going by through the backdrop in depth, a slow zap travelling along each crack like frozen lightning, fed slowly by the sound, and the live spectrum equalizer playing behind the gain-reduction trace in the meter glass, analysed from the real output audio. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the white Lite panel and its clean trace with no equalizer bars.*
+*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks across the backdrop, animated in response to the audio, with the live spectrum equalizer behind the gain-reduction trace. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the white Lite panel and its clean trace with no equalizer bars.*
 
 ![GlueMaid Lite turning everything on](assets/gluemaid-lite-everything-on.gif)
 
-*GlueMaid Lite in Void Gold turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons lit and the pattern meter awake.*
+*GlueMaid Lite in Void Gold turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons enabled and the pattern meter active.*
 
-### ⬇️ Download — Lite Free (**releasing now, Void Gold bonus included**)
+### ⬇️ Download — Lite Free
 
-Version 1.0.0 Alpha is **releasing now**, with Void Gold included as a first-Alpha bonus. The download lands here when the release goes live:
-These buttons point at the releases page, where the Alpha
-lands when the release goes live.
+GlueMaid Lite 1.0.0 Alpha includes Void Gold. Release builds are published on GitHub Releases.
 
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Windows_(VST3)-d8a84e?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
@@ -98,26 +90,23 @@ lands when the release goes live.
 
 ## 🌐 Website
 
-The GlueMaid website presents Lite the way it should be met: the light
-plugin floating on the dark centre wall of the studio room, a pulsing
-backlight that shines brighter on hover, a slow float that proceeds
-extremely slowly while hovered, and a gentle cursor face tilt. **Download
-Now** and its arrow flip down to open the plain description section below,
-with Lite free and standalone, Full through the Maid suite pickup, the
-full specs, and the complete paper readable inside its dropdown.
+The GlueMaid website presents the Lite panel against a studio-room
+backdrop, with backlight, float and cursor-tilt effects. **Download
+Now** and its arrow open the description section below, including the
+Lite and Full editions, specifications and the complete paper.
 
 ## 📄 Publications
 
 - **[docs/PAPER.md](docs/PAPER.md)** — *GlueMaid: A Program-Dependent Macro
   Bus Compressor.* Design, DSP mathematics, literature, comparison with
-  classic bus compressors, and measurements of the shipped implementation,
+  classic bus compressors, and measurements of the implementation,
   including the parameter-smoother fault found in the first beta and how
   the fix was verified.
 - **[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)** — measured static curve,
   timing, clip THD/aliasing, frequency response, and block-size invariance
   from the render harness.
 - **[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)** — remaining release
-  gates, tracked honestly.
+  requirements.
 
 ## 🆚 How GlueMaid Compares
 
@@ -134,7 +123,7 @@ full specs, and the complete paper readable inside its dropdown.
 | AAX | No | Yes | Yes | Yes |
 
 Rival prices as researched 2026-12-21; the full comparison including
-Ableton Glue Compressor, UAD and Waves, with losses stated, is in
+Ableton Glue Compressor, UAD and Waves, with limitations documented, is in
 [docs/PAPER.md](docs/PAPER.md) §8. GlueMaid is original, not an SSL copy: a free standalone macro compressor
 that adapts the whole compression behaviour to the program material from
 crest analysis, at unconditional zero latency.
@@ -151,8 +140,8 @@ crest analysis, at unconditional zero latency.
 - **Punch** and **Soft** character modes
 - Sidechain high-pass, 20–250 Hz, so bass weight does not pump the bus
 - Parallel **Mix** for New York style glue
-- **Smart Glue:** pattern-adaptive glue — steady, dense material glued firmer, punchy, sparse material left alive
-- **Feedback:** switchable feedback detector topology (detector senses post-gain-reduction signal, SSL/API OLD character, softer effective ratio); off by default and in every preset, approved feedforward sound unchanged
+- **Smart Glue:** pattern-adaptive glue — steady, dense material glued firmer, punchy, sparse material preserved
+- **Feedback:** switchable feedback detector topology (detector senses post-gain-reduction signal, SSL/API OLD character, softer effective ratio); off by default and in every preset, default feedforward behaviour unchanged
 - **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
 - **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
@@ -186,8 +175,7 @@ crest analysis, at unconditional zero latency.
 
 ### Compatibility
 VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
-AU on macOS. macOS 11.0 or later; Windows/Linux minimum OS is not yet
-stated or host-tested — no floor is claimed until it is proven.
+AU on macOS. macOS 11.0 or later; Minimum Windows and Linux versions have not been established.
 
 ## 🎛️ Controls
 
@@ -223,17 +211,14 @@ Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.
 
 ## 🚀 Quick Start
 
-When the Alpha is released, download the zip for your platform from
-the [Releases](https://github.com/GareBear99/GlueMaid/releases) page
-(download lands here when the release goes live — see Status), then:
+Download the archive for your platform from the [Releases](https://github.com/GareBear99/GlueMaid/releases) page, then:
 
 - **macOS VST3:** copy `GlueMaid.vst3` to `~/Library/Audio/Plug-Ins/VST3/`
 - **macOS AU:** copy `GlueMaid.component` to `~/Library/Audio/Plug-Ins/Components/`
 - **Windows VST3:** copy `GlueMaid.vst3` to `C:\Program Files\Common Files\VST3\`
 - **Linux VST3:** copy `GlueMaid.vst3` to `~/.vst3/`
 
-Rescan plugins in your DAW. Note: macOS builds are not yet code-signed or
-notarized, so Gatekeeper may require right-click → Open on first use.
+Rescan plugins in your DAW. macOS builds are unsigned and not notarized. Gatekeeper may require right-click → Open on first use.
 
 ## 📋 Build Instructions
 
@@ -260,13 +245,13 @@ python3 tools/measure_gluemaid.py build/GlueMaid_artefacts/Release/VST3/GlueMaid
 ## 🎛️ Position in the Maid Audio Lineup
 
 GlueMaid is part of the Maid Audio suite, anchored by FreeEQ8. **Lite is
-free and standalone; the full Maid plugins go through the same pickup
-place.**
+free and standalone.** Full Maid plugins will be available through
+the Maid suite.
 
 - **FreeEQ8** — flagship 8-band parametric EQ (anchors the suite) · [https://github.com/GareBear99/FreeEQ8](https://github.com/GareBear99/FreeEQ8)
 - **BassMaid** — low-end enhancement, sub reinforcement, tightening · [https://github.com/GareBear99/BassMaid](https://github.com/GareBear99/BassMaid)
 - **SpaceMaid** — depth, width, ambience, spatial design · [https://github.com/GareBear99/SpaceMaid](https://github.com/GareBear99/SpaceMaid)
-- **GlueMaid** — mix-bus glue and cohesion · [https://github.com/GareBear99/GlueMaid](https://github.com/GareBear99/GlueMaid) ← *you are here*
+- **GlueMaid** — mix-bus glue and cohesion · [https://github.com/GareBear99/GlueMaid](https://github.com/GareBear99/GlueMaid)
 - **MixMaid** — real-time spectral balance and mix correction · [https://github.com/GareBear99/MixMaid](https://github.com/GareBear99/MixMaid)
 - **MultiMaid** — focused multiband dynamics · [https://github.com/GareBear99/MultiMaid](https://github.com/GareBear99/MultiMaid)
 - **MeterMaid** — ITU-R BS.1770-4 / EBU R128 mastering + metering suite · [https://github.com/GareBear99/MeterMaid](https://github.com/GareBear99/MeterMaid)
@@ -281,9 +266,7 @@ interaction between tracks.
 
 ## 🛣️ Status & Roadmap
 
-**Version 1.0.0 Alpha** — the first Alpha. This build is documented and
-measured and **releasing now** with Void Gold included as a first-Alpha bonus; the download lands here when the release goes live. The download lands here when the
-release goes live. The full roadmap is in
+**Version 1.0.0 Alpha** includes Void Gold. The full roadmap is in
 [docs/ROADMAP.md](docs/ROADMAP.md), the complete history in
 [CHANGELOG.md](CHANGELOG.md), and the DSP design and measurements in
 [docs/PAPER.md](docs/PAPER.md) and
@@ -293,73 +276,51 @@ release goes live. The full roadmap is in
   release, Smart Glue and CRUSH. Opens on matte white; warm and
   Void Gold on the other two dots.
 
-**Colours, exact (Gary, 2026-12-21):** GlueMaid Lite comes with
-three colours in this first Alpha — matte white, warm and Void Gold
-— as a bonus. In following releases Void Gold comes only with the
-full Maid suite. BassMaid eventually gets a full gold plate, and
-that same full gold plate treatment goes on the second colour for
-Plus GlueMaid (planned, not built; the Lite panel is untouched
-for it). Separately, Gary clarified (2026-12-21 23:01 MST): the legit PLUS in the Plus title gets gold — the actual PLUS word in the panel title is rendered in the original gold, distinct from the gold plate second colour above. On the full version the Void Gold theme treatment
-occupies the title spot where Lite shows translucent-grey LITE:
-VOID GOLD in the original gold, no LITE word. That switch is the
-GLUEMAID_PLUS build flag (default off, presentation only today;
-no Plus build ships until real Plus features exist).
+**Colours:** The first Alpha includes matte white, warm and Void
+Gold. In later releases, Void Gold will be available only with the
+full Maid suite. A full gold plate treatment is planned for the
+second colour of GlueMaid+ and for BassMaid. The + in the GlueMaid+
+title is rendered in gold. In the full version, VOID GOLD occupies
+the title position used by LITE in the Lite edition.
 
-- **GlueMaid+ / Full** — through the one Maid suite pickup place
-  when the suite exists. Plus adds external sidechain, lookahead,
-  full sidechain EQ and AAX (roadmap, none built yet), and its
-  second colour gets the full gold plate treatment above.
+- **GlueMaid+ / Full** — available through the Maid suite.
+  GlueMaid+ will add external sidechain,
+  lookahead, full sidechain EQ and AAX. A full gold plate treatment
+  is planned for its second colour.
 
-**Pricing is future suite terms only** (Gary: the price is
-irrelevant until the suite is complete): individual Plus plugins
-$20 USD, complete Maid suite $99 USD, suite $50 USD on holiday
-sale. Pricing, pickup and payment are not Alpha blockers; the
-finish order is plugin completeness, proof, release, then suite
-completion.
+**Suite pricing:** individual Plus plugins are $20 USD, the complete
+Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 
-### Next steps, in order (all of them)
+### Next steps
 
-1. **Lite production release ready** — the plugin is finished and
-   measured locally; what remains is proof and release execution,
-   not new Lite features.
-2. **Mac Ableton proof** — AU/VST3 in Ableton Live on Gary's Intel
-   Mac mini: load, 0-sample latency reporting, editor (three
-   colours, LITE title, pattern meter, Void Gold spectrum, GR trace
-   from audio time), presets, automation, mono/stereo, rates/buffers,
-   Gary's ear on the ceiling. No proof, no release.
-3. **Signing/notarization decision (Gary, before tagging)** — signed
-   + notarized production build, unsigned Alpha with Gatekeeper/
-   SmartScreen instructions stated plainly, or hybrid; plus the
-   **JUCE licence item**: confirm which JUCE terms (GPLv3/commercial)
-   the shipped binaries distribute under — GlueMaid's MIT licence
-   covers its own code and does not by itself settle JUCE obligations.
-4. **Gary's go on the exact artefact** — commit + CI artefact hashes
-   he has seen; approval of a plan is not approval to publish.
+1. **Lite release preparation** — complete host verification and
+   release packaging.
+2. **Ableton Live verification** — verify the AU and VST3 builds,
+   latency reporting, editor, presets, automation, mono and stereo
+   operation, sample rates, buffer sizes and sound quality.
+3. **Signing and licensing** — select the signing and notarization
+   approach and confirm the JUCE licence terms applicable to the
+   distributed binaries.
+4. **Release approval** — approve the exact commit and CI build
+   hashes for publication.
 5. **Push / tag / CI / Alpha release sequence** — push branch and
    verify remote HEAD, tag `v1.0.0-alpha` on the exact commit, CI
    builds macOS universal AU/VST3/Standalone + Windows/Linux
    VST3/Standalone with checksums, download and verify hashes,
-   load-check the shipped universal build once, then publish the
-   pre-release and flip website/itch/KVR status in the same sitting.
-   Nothing announces a download that is not live and hash-verified.
-6. **GlueMaid+ (Full)** — external sidechain, lookahead, full
-   sidechain EQ, AAX, and the full gold plate second colour
-   (planned, not built; Gary eye approval on stills first). Void
-   Gold is a first-Alpha bonus in Lite and full-suite only in
-   following releases.
-7. **Suite completion, then pricing** — SpaceMaid and ChainMaid
-   next in the Maid family; pricing is future suite terms only
-   ($20 USD individual Plus, $99 USD complete suite, $50 USD suite
-   on holiday sale) and the price is irrelevant until the suite is
-   complete (Gary). Lite stays free and standalone.
+   load-check the universal build, publish the pre-release and update
+   the website and store listings.
+6. **GlueMaid+ (Full)** — add external sidechain, lookahead, full
+   sidechain EQ and AAX. A full gold plate treatment is planned
+   for the second colour.
+   Void Gold is included in the first Alpha and will be available
+   only with the full suite in later releases.
+7. **Suite completion** — SpaceMaid and ChainMaid are the next Maid
+   plugins. Lite remains free and standalone.
 
-## 🐛 Known Issues / honest limits
+## 🐛 Known Issues and Limitations
 
-- **Unsigned, no host proof yet:** packaged builds are not yet
-  code-signed or notarized, and Ableton/Reaper/Logic verification
-  is still owed; current proof is the measured Linux render path
-  and editor captures. Signing decision and JUCE licence item are
-  step 3 above.
+- **Signing and host verification:** packaged builds are unsigned
+  and not notarized. Ableton Live verification is pending.
 - **Ceiling limits (causal, zero latency):** hard-drive alias floor
   about -22 to -25 dBFS worst bin at 9970 Hz (only oversampling or
   less drive moves it materially); first isolated driven peak

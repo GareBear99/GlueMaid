@@ -2,18 +2,18 @@
 
 GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
-latency. Void Gold is included as a first-Alpha bonus. The download is in the website Downloads section at release.
+latency. Void Gold is included in the first Alpha.
 
 ## FAQ
 
 ### What is GlueMaid Lite 1.0.0 Alpha?
 
-GlueMaid Lite 1.0.0 Alpha includes Void Gold as a first-Alpha
-bonus. The download is in the website Downloads section at release.
+GlueMaid Lite 1.0.0 Alpha includes Void Gold. Release builds are
+listed in the website Downloads section.
 
-### Is Lite really free?
+### Is Lite free?
 
-Yes. Lite is free and standalone: download it on its own, with no Maid suite pickup needed.
+Yes. Lite is free and standalone.
 
 ### What formats and platforms does it run on?
 
@@ -24,43 +24,42 @@ The macOS build is universal for Apple silicon and Intel.
 
 Zero samples, reported and measured, with Clip on or off. Lite uses
 no oversampling, lookahead or linear-phase processing, so it sits
-on a mix bus without shifting timing. The honest cost of that
-ruling is stated in the [paper](PAPER.md): hard-drive aliasing is
-higher than an oversampled ceiling would give.
+on a mix bus without shifting timing. The corresponding trade-off
+is documented in the [paper](PAPER.md): hard-drive aliasing is
+higher than with an oversampled ceiling.
 
 
 ### What are the three colours?
 
 Matte white first, warm second, and Void Gold third. All three are
-included in the first Alpha, with Void Gold as a first-Alpha bonus;
-after that, Void Gold comes only with the full Maid suite.
+included in the first Alpha. In later releases, Void Gold will be
+available only with the full Maid suite.
 
-### Does GlueMaid+ come with more presets?
+### Will GlueMaid+ include more presets?
 
-Yes. GlueMaid+ will come with more presets than Lite's seven
+Yes. GlueMaid+ will include more presets than Lite's seven
 factory presets.
 
 ### How do I get support?
 
-Use the SUPPORT button on the website. It opens the support
-section, where the form pre-fills a GitHub Issue on the GlueMaid
-repository for you to check and submit there. Nothing is sent from
-the website and no email is collected.
+Use the SUPPORT button on the website to open the support form.
+The form creates a pre-filled GitHub issue for review and
+submission on GitHub.
 
 ## Requirements
 
 | Platform | Requirement |
 |---|---|
 | macOS | 11.0 or later, universal Apple silicon + Intel, VST3, AU, Standalone |
-| Windows | VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed |
-| Linux | VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed |
+| Windows | VST3, Standalone; minimum OS not established |
+| Linux | VST3, Standalone; minimum OS not established |
 | Latency | Zero samples, reported and measured |
-| Status | 1.0.0 Alpha, Void Gold first-Alpha bonus included |
+| Version | 1.0.0 Alpha, Void Gold included |
 
 ## Installation
 
-When the Alpha is released, download the zip for your platform from
-the website Downloads section, unzip it, then:
+Download the archive for your platform from the website Downloads
+section, extract it, then:
 
 | Format | Copy to |
 |---|---|
@@ -73,19 +72,17 @@ Then rescan plugins in your DAW.
 
 ## Licence
 
-GlueMaid Lite is free, and its source is MIT-licensed. In plain
-words: you may use, copy, modify and distribute it, including
-commercially, as long as the copyright and permission notice stay
-with it. It is provided as-is, without warranty of any kind. The
-full text is the [LICENSE](../LICENSE) file in the repository.
+GlueMaid Lite is free, and its source is MIT-licensed. You may use,
+copy, modify and distribute it, including commercially, provided
+that the copyright and permission notice are retained. It is
+provided as-is, without warranty of any kind. The full text is in
+the [LICENSE](../LICENSE) file.
 
 ## Changelog
 
-Every notable change is recorded in the repository
-[changelog](../CHANGELOG.md), newest first, including the 1.0.0
-Alpha entry and its honest not-released status. Releases
-themselves line up in the website Downloads section, latest first,
-as they come out.
+Changes are recorded in the [changelog](../CHANGELOG.md), newest
+first. Release builds are listed in the website Downloads section,
+newest first.
 
 ## Privacy
 

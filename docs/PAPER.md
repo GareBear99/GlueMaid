@@ -1,8 +1,8 @@
 # GlueMaid: A Program-Dependent Macro Bus Compressor
 
 
-> **Revision note (2026-12-21, 1.0.0 Alpha, finish pass):** This
-> revision brings the paper to the complete 1.0.0 Alpha: Smart Glue
+> **Revision note (2026-12-21, 1.0.0 Alpha):** This
+> revision documents the 1.0.0 Alpha: Smart Glue
 > pattern-adaptive steering, the pattern
 > analyzer meter, the CRUSH parallel-crush path first in the button
 > panel, program-dependent dual release (Section 4.8), the Range
@@ -10,13 +10,13 @@
 > topology with feedforward as the approved default (Section 4.10),
 > five knobs and six buttons, the GLUEMAID LITE title with
 > translucent-grey LITE, the three Lite colours (matte white, warm,
-> Void Gold — all included in this first Alpha as a bonus; Void
-> Gold full-suite only in following releases; the Plus second
-> colour's full gold plate treatment, shared with BassMaid's
-> eventual gold plate, is planned and not built; separately, Gary clarified 2026-12-21 23:01 MST that the legit PLUS in the Plus title gets gold, the actual PLUS word in the panel title rendered in the original gold, distinct from the gold plate second colour), and the lock-free
+> Void Gold — included in the first Alpha; Void Gold will be
+> available only with the full suite in later releases; a full gold
+> plate treatment is planned for the GlueMaid+ second colour and
+> for BassMaid; the + in the GlueMaid+ title is rendered in gold, distinct from the gold plate second colour), and the lock-free
 > SPSC triple-buffer metering architecture with reproduced stress
-> evidence. Pricing ($20 / $99 / $50) is recorded future suite
-> terms only, not an Alpha blocker. An earlier draft described a 4x-oversampled tanh
+> evidence. Suite pricing is $20 per Plus plugin, $99 for the complete
+> suite and $50 during holiday sales. An earlier draft described a 4x-oversampled tanh
 > ceiling; that ceiling was retired on 2026-12-20 in favour of
 > first-order ADAA ceiling at host rate (transparent below
 > -2.5 dBFS after the 2026-12-21 clean-sound audit, Section 4.6;
@@ -24,11 +24,9 @@
 > the 2026-12-21 zero-latency-ceiling work, Section 4.11, with the
 > GR trace generated from audio time, one point per exact 50 ms),
 > and GlueMaid is zero-latency
-> (0 samples reported and measured). The oversampled ceiling appears
-> below only as retired history, clearly labelled as such. Current
-> measured figures are in docs/BENCHMARK.md and docs/MEASUREMENTS.md;
-> the Alpha is documented and measured but not released and not yet
-> Ableton-proven, and this paper claims neither.
+> (0 samples reported and measured). The oversampled ceiling is documented below as a retired design.
+> Current measurements are in docs/BENCHMARK.md and docs/MEASUREMENTS.md.
+> Ableton Live verification is pending.
 
 **Gary Richard Doman — TizWildin Entertainment**
 Maid Audio suite · Version 1.0.0 Alpha · December 2026
@@ -106,10 +104,8 @@ for exactly this and compared them against engineer choices [5].
 GlueMaid is a small, opinionated point in that design space, tuned for bus
 work rather than track surgery. The 1.0.0 Alpha is the first Alpha
 release: it includes all three presentation dots (matte white, warm and
-Void Gold) as a bonus, where following releases carry Void Gold only with
-the full Maid suite; it is documented and measured but not released and
-not yet Ableton-proven, with host proof standing before release
-(Section 9).
+Void Gold). In later releases, Void Gold will be available only with
+the full Maid suite. Ableton Live verification is pending (Section 9).
 
 ## 2. Literature background
 
@@ -234,7 +230,7 @@ the less-compressed side. Bus compressors therefore link their sidechains:
 the Neve 33609 links both channels to identical gain reduction in stereo
 mode [3], the SSL G-series detector is driven by the stereo signal
 "whereby the loudest signal wins" [1], and Rane's MC 22 manual states the
-rationale plainly — linking prevents balance and image shifts by
+rationale — linking prevents balance and image shifts by
 attenuating both channels by exactly the same amount [10]. The API 2500
 offers variable linking from independent to 100% [4]. GlueMaid is fully
 linked: one detector (the mean absolute value of the two high-passed
@@ -409,7 +405,7 @@ plus a Glue-proportional term and, on steady dense material with Smart
 Glue on, up to +2 dB more, capped at +7 dB.
 This is a loudness convenience, not loudness matching: at high Glue on
 loud material the output can be louder than the input, which is why the
-ceiling stage exists and why Section 7 reports output levels honestly
+ceiling stage exists and why Section 7 reports output levels accurately
 rather than claiming unity.
 
 ### 4.5 Parallel mix law
@@ -448,7 +444,7 @@ result with no literature basis claimed (Section 2.6).
 
 With Clip on, the mixed signal passes through a first-order ADAA
 ceiling at host rate. The clean-sound audit of 2026-12-21 proved
-the previous always-on tanh(x) ceiling was unintended dirt at
+the previous always-on tanh(x) ceiling introduced unintended distortion at
 normal operating levels: a 1 kHz sine at -6 dBFS through Mix Bus
 Glue defaults measured THD -46.0 dB with Clip on versus THD
 -125.1 dB / THD+N -98.5 dB with Clip off, because tanh saturates
@@ -480,11 +476,11 @@ THD+N -147.7 dB (identical to Clip off); 19+20 kHz IMD products
 On programme material at preset levels the ceiling now never
 engages (Mix Bus Glue peak -2.78 dBFS on the reference excerpt,
 Clip on and off renders identical in RMS and peak), so the
-approved glue sound is preserved and only the dirt is gone.
+approved glue sound is preserved without that distortion.
 Driven hard, the finish-pass ceiling measured sample peak
 -0.01 dBFS, worst alias -24.4 dB relative to the fundamental, and
 true peak +1.52 dBTP estimated at 9970 Hz — a sample-peak ceiling.
-That is superseded by Section 4.11, the shipped ceiling:
+Section 4.11 describes the current ceiling:
 envelope-faded compensation plus causal true-peak gain, measured
 on the plugin at driven 9970 Hz as sample peak -0.62 dBFS, ARC
 true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
@@ -513,14 +509,12 @@ opposite, so transients keep their life. The lineage is the parameter
 automation of Giannoulis, Massberg and Reiss [5]; the specific bounds
 are our own bench-tuned values with no literature basis claimed.
 
-The pattern analyzer meter shows why the glue is reacting as it is.
-Eighteen bars play like a proper equalizer, showing the real
-gain-reduction pattern of the last ~4.5 seconds with varied heights
-dancing with the material: each bar blends its bin's mean depth
+The pattern analyzer meter displays the gain-reduction pattern over
+the preceding 4.5 seconds using eighteen bars: each bar blends its bin's mean depth
 with its peak (65/35) on a fixed 2-8.5 dB display window, gold
 heating with
 depth, with no auto-normalisation, so dense material no longer
-saturates every bar to full height and silence honestly stays low.
+saturates every bar to full height and silence remains low.
 The meter sits clean near
 the bottom in the footer section under the button boxed area, same
 column and width as the buttons, off the rim with clean air below it.
@@ -654,12 +648,12 @@ reduction now):
 The isolated-versus-sustained contrast is the point: recovery
 after one hit is about four times faster than before, while
 release after sustained material is slower than before, from the
-same settings. The honest flags are these. On the song the deeper
+same settings. The limitations are as follows. On the song the deeper
 mean gain reduction costs 0.21 dB of RMS with CRUSH off and
 0.18 dB with CRUSH on at essentially unchanged crest, because the
 memory holds the glue through the dense stretch instead of
-letting it breathe between peaks; that is more glue, not free
-loudness, and it is reported rather than hidden. The static curve
+allowing recovery between peaks. The resulting level change is
+reported in the measurements. The static curve
 at Glue 40, Smart Glue off, moves by at most 0.21 dB (at the
 −20 dBFS knee point, where gain reduction is shallow and the
 memory is only partly charged) and by 0.10 dB or less elsewhere.
@@ -757,7 +751,7 @@ engaged: latency 0 samples, mono and stereo sample-identical,
 block sizes 16/64/512/8192 at identical RMS (-15.197 dBFS),
 sample rates 44.1-192 kHz settled within 0.001 dB, state
 save/recall of Range -4.5 dB re-render difference 0.000000, and
-all seven presets carry FULL. The honest flags are that a tight
+all seven presets carry FULL. A limitation is that a tight
 cap flattens the gain-reduction trace at the ceiling by design
 (the pattern meter then classifies the capped pattern, which is
 what is heard), that makeup falls as the cap engages because it
@@ -771,7 +765,7 @@ on is not capped even though main-path gain reduction is.
 
 Until this revision the detector was feedforward only, and
 Section 2.1 recorded that as a deliberate macro-design choice.
-Gary ordered the feedback topology modelled on 2026-12-21. It
+The feedback topology was modelled on 2026-12-21. It
 is implemented as a switchable topology, not a replacement:
 the FEEDBACK button (sixth uniform button, between Clip and
 Smart Glue; CRUSH remains first, the stack occupies exactly
@@ -885,11 +879,11 @@ stereo sample-identical, block sizes 16-8192 identical RMS
 (-14.564 dBFS), sample rates settled within 0.002 dB, state
 recall exact, all seven presets carry feedback off.
 
-Honest flags. Feedback at identical settings is simply less
+Limitations. Feedback at identical settings is simply less
 compression: mean song GR falls from 5.16 to 2.20 dB and the
 GR spread (pumping index) rises from 1.08 to 2.44 dB because
 the shallower trace swings proportionally more; neither is
-hidden, and matching depth means more Glue. The detector
+matching depth requires a higher Glue setting. The detector
 wraps the gain element only, not makeup/Mix/ceiling, so this
 is topology character, not an SSL circuit model: VCA harmonic
 character remains unmodelled (Section 9). The ARC Audio Bench
@@ -900,14 +894,14 @@ true-feedback pass, feedforward-relabelled and unity fail).
 
 ### 4.11 Zero-latency ceiling: envelope-faded compensation and causal true-peak gain
 
-Gary's order (2026-12-21): find a way without oversampling and
+The design requirement was to avoid oversampling and
 without lookahead, without hindering any other feature, using
 what he had already given. The solution is built from those
 pieces, named here. The retired 4x-oversampled ceiling
 (-99.4 dB alias) proved the target and its cost; first-order
 ADAA (Parker, Zavalishin and Le Bivic, DAFx-16; Bilbao et al.,
 IEEE SPL 2017) is the host-rate kernel; the held-state steering
-is Gary's dual-release/Range mechanism (a state that holds
+is the dual-release/Range mechanism (a state that holds
 across the cycle, not an instantaneous value); the detector
 ballistics follow Giannoulis, Massberg and Reiss (JAES 2012);
 the true-peak estimator follows the ITU-R BS.1770 Annex 2
@@ -950,7 +944,7 @@ true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
 hard drive, -42.7 dBFS moderate, -44.4 dBFS low; driven
 programme sample peak -1.10 dBFS, ARC estimate -0.43 dBTP.
 
-Honest limits, measured not hidden. At hard drive the alias
+Measured limitations. At hard drive the alias
 floor is -22 to -24 dBFS for every zero-latency variant
 tested; only oversampling or less drive moves it materially,
 and no causal design guarantees -60 dB alias and 0 dBTP on an
@@ -976,7 +970,7 @@ versions; state is stored as APVTS XML including the current factory
 program, and Smart Glue, CRUSH, Range and Feedback are saved, automatable parameters like
 every other control. Seven factory presets are exposed as host programs
 (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight, Dark / Heavy Bus,
-Parallel Smash, Soft Vintage); CRUSH ships on only in Dark / Heavy Bus
+Parallel Smash, Soft Vintage); CRUSH is enabled only in Dark / Heavy Bus
 and Parallel Smash. Mono and stereo layouts are supported, and an oversized
 host block is processed in prepared-size chunks through non-owning buffer
 views rather than growing scratch buffers on the audio thread. The
@@ -1045,7 +1039,7 @@ literature basis is claimed for them.
 
 The editor is a clean white marble Lite panel with balanced gold gloss
 trim and knob bezels and a boxed MAID wordmark, opening at 960x625 and
-resizing from 800x521 to 1440x938, eye-checked at all three sizes. Three
+resizing from 800x521 to 1440x938, verified at all three sizes. Three
 dots under the visualizer's left corner switch the presentation state,
 in order: matte white first (black glass on the white Lite panel, the
 opening look, a soft 3D dome with no gloss shine), warm second (heated
@@ -1057,16 +1051,15 @@ never flashing, and the live spectrum equalizer playing behind the
 gain-reduction trace). The equalizer belongs to Void Gold
 specifically; the two Lite dots keep the clean trace with no bars.
 The selection ring follows dot order in the original
-gold. The dots change the look, not the DSP, and are labelled honestly
-as presentation states. All three are included in this first Alpha
-release as a bonus; in following releases Void Gold comes only with the
-full Maid suite, a presentation and full-version boundary rather than a
-sound change, since the Lite DSP stays complete.
+gold. The dots change the look, not the DSP, and are labelled
+as presentation states. All three are included in the first Alpha. In later releases, Void
+Gold will be available only with the full Maid suite. This is a
+presentation boundary; the Lite DSP is unchanged.
 
 ## 6. The frozen-controls fault (0.1.0-beta.1) and its fix
 
-The first beta shipped with a fault worth documenting because it is
-invisible to casual testing. The Mix, Output and makeup values were held
+The first beta contained a fault that informal testing did not
+detect. The Mix, Output and makeup values were held
 in JUCE `SmoothedValue` objects. The code called `setTargetValue` every
 block and read `getCurrentValue()`, but never called `getNextValue()`,
 `skip()` or `applyGain()` — the calls that actually advance a
@@ -1124,7 +1117,7 @@ moderate drive), against −16.5 dB for plain tanh under identical
 conditions and −21.8 dB for the original un-oversampled clipper. The
 retired 4x-oversampled ceiling reached −99.4 dB on the same test but
 reported filter latency; zero latency is the ruling, and that trade is
-stated plainly rather than hidden. Output level is invariant to host
+stated explicitly. Output level is invariant to host
 buffer size (RMS within 0.001 dB at 32/512/4096 samples; difference RMS
 −59.3 dBFS worst case). On mastered music at defaults ("The Final
 Decree", in RMS −15.20 dBFS) the output RMS is −15.82 dBFS with peak
@@ -1156,12 +1149,12 @@ about 0.29 dB — density, not merely loudness, with the peak far from
 clipping; a second stretch gave the same behaviour (+0.86 dB RMS,
 +0.57 dB peak, −0.29 dB crest, RMS −15.69 → −14.83 dBFS). Smart Glue
 alone adds +0.23 dB RMS on this dense stretch by gluing firmer, and its
-single-number effect is labelled honestly as modest: its claim rests on
+single-number effect is labelled as modest: its claim rests on
 adaptation across changing material, which the Ableton session still
 has to prove. Every preset was measured on the same stretch, and every
 control swept: nothing on the Alpha panel is decorative-only.
 
-A separate Smart Glue utilization and hinderance audit was then run on
+A separate Smart Glue utilization and hindrance audit was then run on
 2026-12-21 against the real processor and editor, using steady, dense
 Final Decree, punchy, sparse and silent material, each with Smart Glue
 off and on and CRUSH off and on. On steady material Smart Glue moved
@@ -1191,7 +1184,7 @@ gain reduction. The gain-reduction spread between the 5th and 95th
 percentiles, used here only as a pumping index, rose on steady material
 from 1.01 dB to 1.27 dB and on dense material from 1.13 dB to 1.52 dB,
 which is the expected consequence of firmer glue and is flagged rather
-than hidden; it fell on punchy material from 3.63 dB to 3.05 dB and on
+than obscured; it fell on punchy material from 3.63 dB to 3.05 dB and on
 sparse material from 5.51 dB to 5.36 dB. Toggling Smart Glue produced
 maximum sample steps of 0.0099 in both directions against natural
 baseline steps of 0.0088 and 0.0115, so no toggle click was measured.
@@ -1205,7 +1198,7 @@ level-matched because Smart Glue changed the gain staging and ceiling
 peak (−3.30 dBFS versus −3.88 dBFS); with Smart Glue on and trim raised
 to bring its ceiling peak to −3.49 dBFS, the alias component measured
 −33.13 dB, effectively the same as Smart Glue off, so no aliasing
-mechanism hinderance was found and no ceiling breach occurred. Sample
+mechanism hindrance was found and no ceiling breach occurred. Sample
 rates 44.1, 48, 96 and 192 kHz settled within 0.001 dB RMS with latency
 reported as 0 at every rate; block sizes 16, 64, 512 and 8192 samples
 settled at the same −17.575 dBFS RMS, with mean gain reduction 4.83 dB
@@ -1219,9 +1212,9 @@ run-to-run noise. In the real editor, silent, steady, dense, punchy,
 sparse and changing sequences ended classified SILENT, DENSE, DENSE,
 PUNCHY, SPARSE and DENSE respectively after the classification fix, and
 sparse material no longer flickered in the gaps between notes. Two
-honest flags remain. First, the steady synthetic chord is classified
+limitations remain. First, the steady synthetic chord is classified
 DENSE rather than STEADY because its averaged gain reduction exceeds
-4 dB; that is musically defensible, since the glue really is working
+4 dB; that is musically defensible, since gain reduction is active
 densely, but the label names the compression state rather than the
 source genre. Second, classification necessarily lags abrupt material
 changes because transient density, regularity and averaged gain
@@ -1267,8 +1260,8 @@ Section 5 and the stress evidence above.
 GlueMaid is not an emulation of any of these and claims no circuit
 modelling. It borrows their shared ideas — soft knee, program-dependent
 release, detector filtering, linked gain — and trades their stepped,
-expert control sets for a macro that cannot be set to a nonsensical
-combination. Against the modern software rivals researched for the Alpha
+expert control sets for a macro that constrains parameter
+combinations to a measured trajectory. Against the modern software rivals researched for the Alpha
 audit (Cytomic The Glue US$99 [19]; FabFilter Pro-C 2 US$179 list
 [20]; SSL Native Bus Compressor 2 US$149 list, frequently on sale,
 with 2x/4x oversampling that introduces delay compensation rather
@@ -1291,7 +1284,7 @@ lookahead/oversampling trade, on Smart Glue pattern adaptation and the
 pattern analyzer, and on one-button CRUSH density first in the panel. It
 matches them on stereo-linked glue character, soft-knee curve, sidechain
 high-pass, parallel mix, presets, automation, state recall and mono
-support. It still loses, honestly, on external sidechain, lookahead,
+support. It does not provide external sidechain, lookahead,
 sidechain EQ range (Lite's high-pass reaches 250 Hz where The Glue
 reaches 2,000 Hz and Pro-C 2 has full sidechain EQ), AAX,
 oversampled-ceiling aliasing, and host proof and studio trust. Those
@@ -1300,13 +1293,13 @@ Lite and are not claimed here. Against the free field, TDR Kotelnikov
 [25] is acknowledged as the best free transparent compressor (dual
 peak/RMS release, delta oversampling, AAX; external sidechain is paid
 GE). GlueMaid Lite is not best on the market overall. The certain,
-qualified claim is best-in-class free standalone mix-bus glue with
+claim is best-in-class free standalone mix-bus glue with
 unconditional zero latency, Smart pattern adaptation and analyzer,
 one-button adaptive parallel CRUSH, exact Range cap, and switchable
 feedback in one macro panel; Kotelnikov does not do those glue
 features, and GlueMaid does not do its expert depth or AAX. The trade is real: there is no way to ask
 GlueMaid for a 0.3 ms attack, a 10:1 ratio, or independent channel
-compression, and Section 9 lists those limits plainly.
+compression, and Section 9 lists those limitations.
 
 ## 9. Limitations
 
@@ -1353,7 +1346,7 @@ compression, and Section 9 lists those limits plainly.
   causal true-peak gain caps its estimate at -0.3 dBTP with about
   ±0.5 dB accuracy by frequency and a first isolated driven peak
   of +0.15 dBTP; it does not guarantee inter-sample ceilings for
-  delivery specs — use a dedicated limiter (MeterMaid's territory).
+  delivery specifications; use a dedicated limiter for that purpose.
 - **VCA character is unmodelled.** Original macro glue design, not
   an SSL VCA or hardware model, and not claimed as one.
 - **Latency** is 0 samples, reported and measured, with Clip on or off;
@@ -1367,12 +1360,11 @@ compression, and Section 9 lists those limits plainly.
   1 kHz defaults, identical to Clip off) at zero latency.
 - **Host verification** at the time of writing is render-based
   (pedalboard) plus live editor captures and the build matrix; the
-  1.0.0 Alpha is not released and not Ableton-proven yet. Ableton Live
-  proof on Gary's Mac (AU validation, Live 12 Lite load, editor,
+  Ableton Live verification (AU validation, Live 12 Lite load, editor,
   latency reporting, presets, automation, mono behaviour and sound in
   the real host) stands before the first Alpha release, and packaged
-  builds are not yet code-signed or notarized. DAW verification is
-  tracked in `docs/RELEASE_GATES.md` and is not claimed here.
+  builds are unsigned and not notarized. DAW verification is
+  tracked in `docs/RELEASE_GATES.md`.
 - **ThreadSanitizer evidence is absent**, because ThreadSanitizer
   cannot run on the measurement VM (Section 7); the lock-free claim
   rests on the acquire/release design and the reproduced stress and
@@ -1380,25 +1372,22 @@ compression, and Section 9 lists those limits plainly.
 
 ## 10. Conclusion
 
-GlueMaid does one job: it makes a bus sit together with one knob, using
+GlueMaid provides bus compression through one macro control, using
 program-dependent timing derived from crest factor, a soft-knee
 gain computer with switchable feedforward/feedback topology, detector high-pass filtering, linked gain,
-parallel blend and an honest ceiling. The 1.0.0 Alpha completes that
-design with Smart Glue pattern-adaptive steering, a pattern analyzer that shows why the glue is reacting as it
-is, CRUSH parallel density first in the panel, three presentation dots
-with Void Gold included in this first release as a bonus, and
+parallel blend and a zero-latency ceiling. The 1.0.0 Alpha completes that
+design with Smart Glue pattern-adaptive steering, a pattern analyzer, CRUSH parallel density first in the panel, three presentation colours
+with Void Gold included in the first Alpha, and
 lock-free SPSC triple-buffer metering that never makes the audio thread
 wait for the UI, program-dependent dual release, the exact Range
 gain-reduction cap, switchable feedback topology, display points
 generated from audio time at exact 50 ms intervals, and the
 envelope-faded ADAA ceiling with causal true-peak gain — all at
 unconditional zero latency, reported and measured, with the
-hard-drive alias floor and first-peak causal limit stated plainly. Its first beta also demonstrated how a plugin can pass
-casual listening and still have frozen controls; the measurement
-harness that caught that fault now ships with the plugin and proves
-every control on every build, and the remaining honest gap is host
-proof: Ableton verification stands before release, and nothing in this
-paper should be read as claiming it.
+hard-drive alias floor and first-peak causal limit documented in Section 9. Its first beta also demonstrated how a plugin can pass
+informal listening tests while controls remain inactive; the
+measurement harness that identified that fault is included with the
+plugin and verifies every control, and host verification in Ableton Live remains pending.
 
 ## References
 
