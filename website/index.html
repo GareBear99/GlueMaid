@@ -261,6 +261,9 @@
     margin-top:10px; font-size:11px; letter-spacing:.36em; text-indent:.36em;
     color:rgba(242,234,216,.72); text-shadow:0 1px 6px rgba(0,0,0,.75);
   }
+  /* Caption text stays click-through, but its WATCH THE SHORT link
+     must receive clicks and open the Short. */
+  .caption a { pointer-events:auto; cursor:pointer; position:relative; z-index:6; }
 
   /* Hero fills first screen; bottom section opens below it. */
   .hero { height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1; overflow:hidden; isolation:isolate; }
