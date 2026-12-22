@@ -441,3 +441,5 @@ recorded), Feedback +1.39 dB RMS shallower GR by design.
 Frequency response 0.00 dB at 20 Hz-20 kHz. CPU on the loaded
 finish-pass VM measured 44-60x realtime (140 s audio in
 2.3-3.2 s); the quieter-machine figures above stand as labelled.
+
+Free rival acknowledged 2026-12-21: TDR Kotelnikov (free, dual peak/RMS release, delta-oversampled, AAX; external sidechain is paid GE). GlueMaid Lite is not best on market overall; certain claim is best-in-class free standalone zero-latency Smart-adaptive glue with CRUSH/Range/feedback in one macro panel. Full verdict: workspace gluemaid-best-on-market-2026-12-21/VERDICT.md.
