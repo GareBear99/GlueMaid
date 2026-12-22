@@ -44,7 +44,7 @@ jobs:
 
   build-macos:
     needs: test
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       # JUCE passes the deployment target through to its juceaide
       # host-tool bootstrap; juceaide is not shipped. The plugin
