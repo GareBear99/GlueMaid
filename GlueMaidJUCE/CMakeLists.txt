@@ -1,5 +1,18 @@
 cmake_minimum_required(VERSION 3.22)
 
+# Catalina-safe by default: macOS 10.15 deployment target, universal
+# Intel + Apple silicon, CPU-drawn editor with no GPU requirement.
+# These must be set before project() so local builds do not silently
+# default to the build machine's system version and architecture.
+if(APPLE)
+  if(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS version")
+  endif()
+  if(NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
+  endif()
+endif()
+
 project(GlueMaid VERSION 1.0.0)
 
 # JUCE is pinned to 8.0.0. A local checkout can be supplied with

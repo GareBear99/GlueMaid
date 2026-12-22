@@ -53,7 +53,7 @@ Presets: Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage.
 
 Formats: VST3 (macOS universal, Windows, Linux), AU (macOS), Standalone.
-macOS 11+. Source is MIT-licensed:
+macOS 10.15 Catalina or later on Intel, 11 or later on Apple silicon, universal, no GPU requirement. Source is MIT-licensed:
 https://github.com/GareBear99/GlueMaid — design paper and measurements in
 `docs/PAPER.md`.
 

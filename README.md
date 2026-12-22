@@ -175,7 +175,7 @@ crest analysis, at unconditional zero latency.
 
 ### Compatibility
 VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
-AU on macOS. macOS 11.0 or later; Minimum Windows and Linux versions have not been established.
+AU on macOS. macOS 10.15 Catalina or later on Intel, macOS 11 or later on Apple silicon, universal binary, no GPU requirement; Minimum Windows and Linux versions have not been established.
 
 ## 🎛️ Controls
 

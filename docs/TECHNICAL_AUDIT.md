@@ -76,7 +76,7 @@ jobs must not be described as green:
 
 ## Standards
 GlueMaid is built with JUCE 8.0.0 (C++20) and targets VST3 / AU / Standalone
-on macOS 11.0+, Windows and Linux. The DSP is self-contained and uses
+on macOS 10.15 Catalina or later on Intel (11 or later on Apple silicon, universal binary, no GPU requirement), Windows and Linux. The DSP is self-contained and uses
 `juce::dsp` where applicable. Parameter IDs and defaults are stable across
 versions so sessions restore identically; state is APVTS XML including the
 current factory program.

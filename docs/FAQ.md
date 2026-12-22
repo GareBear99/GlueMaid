@@ -50,7 +50,7 @@ submission on GitHub.
 
 | Platform | Requirement |
 |---|---|
-| macOS | 11.0 or later, universal Apple silicon + Intel, VST3, AU, Standalone |
+| macOS | 10.15 Catalina or later on Intel, 11 or later on Apple silicon, universal binary, no GPU requirement, VST3, AU, Standalone |
 | Windows | VST3, Standalone; minimum OS not established |
 | Linux | VST3, Standalone; minimum OS not established |
 | Latency | Zero samples, reported and measured |
