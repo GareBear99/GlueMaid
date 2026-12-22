@@ -1,4 +1,4 @@
-> 🌐 **Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)**
+> 🌐 **Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)** · ▶️ **[Watch the GlueMaid Short](https://youtube.com/shorts/iydhnJxGihM)**
 >
 > 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 20 named audio plugin projects, creator tools, lists, and release surfaces.
 >
@@ -10,7 +10,7 @@
 >
 > 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — Awesome Audio development resources
 >
-> ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases
+> ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases · **[GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)**
 
 <div align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:0a0b12,50:3a2c14,100:d8a84e&text=GlueMaid&fontSize=52&fontColor=f3ead8&animation=fadeIn&fontAlignY=36&desc=Program-Dependent%20Macro%20Bus%20Glue%20Compressor&descSize=18&descColor=d8c9a8&descAlignY=58" width="100%">
@@ -93,6 +93,8 @@ GlueMaid Lite 1.0.0 Alpha includes Void Gold. Release builds are published on Gi
 ## 🌐 Website
 
 **[garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)**
+
+▶️ **[Watch the GlueMaid Lite 1.0.0 Alpha Short on YouTube](https://youtube.com/shorts/iydhnJxGihM)**
 
 The GlueMaid website presents the Lite panel against a studio-room
 backdrop, with backlight, float and cursor-tilt effects. **Download
