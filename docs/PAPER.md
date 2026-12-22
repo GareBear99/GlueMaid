@@ -1309,7 +1309,15 @@ sidechain EQ range (Lite's high-pass reaches 250 Hz where The Glue
 reaches 2,000 Hz and Pro-C 2 has full sidechain EQ), AAX,
 oversampled-ceiling aliasing, and host proof and studio trust. Those
 professional features are GlueMaid+ roadmap items; they do not exist in
-Lite and are not claimed here. The trade is real: there is no way to ask
+Lite and are not claimed here. Against the free field, TDR Kotelnikov
+[25] is acknowledged as the best free transparent compressor (dual
+peak/RMS release, delta oversampling, AAX; external sidechain is paid
+GE). GlueMaid Lite is not best on the market overall. The certain,
+qualified claim is best-in-class free standalone mix-bus glue with
+unconditional zero latency, Smart pattern adaptation and analyzer,
+one-button adaptive parallel CRUSH, exact Range cap, and switchable
+feedback in one macro panel; Kotelnikov does not do those glue
+features, and GlueMaid does not do its expert depth or AAX. The trade is real: there is no way to ask
 GlueMaid for a 0.3 ms attack, a 10:1 ratio, or independent channel
 compression, and Section 9 lists those limits plainly.
 
@@ -1394,8 +1402,12 @@ button, a pattern analyzer that shows why the glue is reacting as it
 is, CRUSH parallel density first in the panel, three presentation dots
 with Void Gold included in this first release as a bonus, and
 lock-free SPSC triple-buffer metering that never makes the audio thread
-wait for the UI — all at unconditional zero latency, reported and
-measured. Its first beta also demonstrated how a plugin can pass
+wait for the UI, program-dependent dual release, the exact Range
+gain-reduction cap, switchable feedback topology, display points
+generated from audio time at exact 50 ms intervals, and the
+envelope-faded ADAA ceiling with causal true-peak gain — all at
+unconditional zero latency, reported and measured, with the
+hard-drive alias floor and first-peak causal limit stated plainly. Its first beta also demonstrated how a plugin can pass
 casual listening and still have frozen controls; the measurement
 harness that caught that fault now ships with the plugin and proves
 every control on every build, and the remaining honest gap is host
@@ -1499,6 +1511,11 @@ https://www.waves.com/mix-bus-plugins
 secondary manual summaries (Range -70 to 0 dB; -60 to -70 dB
 hardware emulation; 0 dB no compression).
 https://mixlock.app/glue-guide.html
+
+[25] Tokyo Dawn Labs, *TDR Kotelnikov* (free transparent compressor;
+dual peak/RMS release, delta oversampling, AAX; external sidechain in
+paid GE edition; checked 2026-12-21).
+https://www.tokyodawn.net/tdr-kotelnikov/
 
 Manufacturer manuals [1]–[4], [7], [8], [10] and trade press [9] are cited
 for what those documents themselves state; where a mechanism (for example
