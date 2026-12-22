@@ -55,6 +55,10 @@
     display:block;
     min-height:100dvh; overflow-x:hidden; position:relative;
     --gap:clamp(12px, 2vh, 24px);
+    /* One dropdown timing for every dropdown (Gary): Paper,
+       Support, FAQ and the hero arrow all flip, open and close
+       on this same duration and easing. */
+    --dd-dur:.45s; --dd-ease:cubic-bezier(.34,1.45,.5,1);
   }
   /* Gary's exact room photo restored as the hero backdrop, dark so
      the light plugin reads against it. Text stays unboxed plain. */
@@ -190,6 +194,11 @@
   /* Download Now + arrow group in flow under the plugin; the stage
      gap above it equals the gap below it to the title (Gary). */
   .download-group {
+    /* Entrance pop lives on the group (Gary): the arrow is an
+       open/close pair that swaps elements, so a pop on the arrow
+       itself restarted with its delay on every swap and left the
+       arrow invisible. The group never swaps, so it pops once. */
+    opacity:0; animation:pluginPop .45s linear .9s forwards;
     display:flex; flex-direction:column; align-items:center;
     gap:12px; flex:none; position:relative; z-index:6;
   }
@@ -202,7 +211,6 @@
     background:linear-gradient(180deg,#e9c37a,#b9822e);
     clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);
     filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(216,168,78,.28));
-    opacity:0; animation:pluginPop .45s linear .9s forwards;
     transition:filter .25s ease, transform .25s ease;
   }
   .download-now::before {
@@ -229,12 +237,11 @@
     width:36px; height:24px;
     display:flex; align-items:center; justify-content:center;
     background:none; border:none; box-shadow:none;
-    opacity:0; animation:pluginPop .45s linear 1.05s forwards;
     pointer-events:none;
   }
   .download-arrow svg {
     width:30px; height:20px; display:block;
-    transition:transform .55s cubic-bezier(.34,1.45,.5,1);
+    transition:transform var(--dd-dur) var(--dd-ease);
     transform-origin:50% 50%;
     filter:drop-shadow(0 0 5px rgba(233,195,122,.65));
   }
@@ -259,19 +266,15 @@
   .hero { height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1; overflow:hidden; isolation:isolate; }
   /* Arrow: glow + slightly bigger on hover (and when Download hovered).
      CSS vars so flip + scale combine without fighting. */
-  .download-arrow { --flip:0deg; --s:1; cursor:pointer; pointer-events:auto; padding:4px 10px; text-decoration:none; position:relative; z-index:7; }
+  .download-arrow { --s:1; cursor:pointer; pointer-events:auto; padding:4px 10px; text-decoration:none; position:relative; z-index:7; }
   .download-now { cursor:pointer; pointer-events:auto; z-index:7; }
   .download-arrow svg {
-    transform:rotateX(var(--flip)) scale(var(--s));
-    transition:transform .55s cubic-bezier(.34,1.45,.5,1), filter .3s ease;
+    transform:scale(var(--s));
+    transition:transform var(--dd-dur) var(--dd-ease), filter .3s ease;
   }
-  .download-arrow.flipped,
-  body.bottom-open .download-arrow,
-  body:has(.bottom:target) .download-arrow,
-  body:has(.bottom :target) .download-arrow { --flip:180deg; }
-  /* The toggle checkbox itself is invisible; the arrow label is
-     the visible control. Pure CSS: clicking the arrow flips it
-     and opens the bottom even with scripts stripped. */
+  /* The arrow is the same open/close toggle pair as every
+     dropdown below (Gary): pure CSS :target, flipping with the
+     shared ddFlip animation even with scripts stripped. */
   .download-arrow:hover, .download-arrow:focus-visible { --s:1.22; outline:none; }
   .download-arrow:hover svg, .download-arrow:focus-visible svg {
     filter:drop-shadow(0 0 10px rgba(255,214,130,.95)) drop-shadow(0 0 22px rgba(233,195,122,.65));
@@ -281,26 +284,32 @@
     filter:drop-shadow(0 0 9px rgba(255,214,130,.9)) drop-shadow(0 0 18px rgba(233,195,122,.55));
   }
   /* Bottom section: plain dark, no theme, no white, no boxed text.
-     HIDDEN behind the arrow dropdown: display:none until opened, so
-     nothing under the hero shows, scrolls, or takes focus. */
+     Hidden behind the arrow dropdown with the same animated
+     collapse as every dropdown (Gary): grid rows + fade +
+     visibility, so closing is clean instead of vanishing, and
+     closed content neither shows nor takes focus. */
   .bottom {
-    display:none;
+    display:grid; grid-template-rows:0fr;
+    opacity:0; visibility:hidden;
+    transition:grid-template-rows var(--dd-dur) ease,
+               opacity var(--dd-dur) ease,
+               visibility 0s linear var(--dd-dur);
     position:relative; z-index:2; background:#0a0908; color:#f2ead8;
   }
   body.bottom-open .bottom,
   .bottom:target,
   .bottom:has(:target) {
-    display:block;
-    animation:bottomIn .55s ease both;
+    grid-template-rows:1fr;
+    opacity:1; visibility:visible;
+    transition:grid-template-rows var(--dd-dur) ease,
+               opacity var(--dd-dur) ease,
+               visibility 0s;
   }
+  .bottom-clip { overflow:hidden; min-height:0; }
   .bottom, .bottom-card { scroll-margin-top:12px; }
   /* Fade only, NO translate: the three colour photos are stills
      and must not move when the bottom opens (Gary). Only the
      hero panel floats. */
-  @keyframes bottomIn {
-    from { opacity:0; }
-    to   { opacity:1; }
-  }
   .bottom-inner { max-width:980px; margin:0 auto; padding:72px 28px 84px; }
   .bottom h2 { font-size:clamp(28px,4vw,44px); letter-spacing:.14em; font-weight:800; }
   /* MAID carries its gold colour in the description/bottom text too
@@ -323,8 +332,7 @@
   .pickup-btn { cursor:default; } /* honest placeholder: not a link, no hover pretence */
 
   /* Specs (Gary): NO dropdown. Plain, always shown after the
-     Lite/Full links, centred title in the middle, unboxed text.
-     PAPER below is the only dropdown. */
+     Lite/Full links, centred title in the middle, unboxed text. */
   .specs-plain { margin-top:72px; } /* Gary: another space/return between links and SPECS */
   .specs-plain .specs-title {
     text-align:center; font-size:20px; font-weight:800;
@@ -334,10 +342,11 @@
   }
   .specs-plain .bottom-features { margin-top:14px; }
 
-  /* Paper (Gary): the only dropdown, after the plain specs.
-     Centred label with arrow under it, plain unboxed readable text. */
+  /* Dropdowns (Gary): Paper, Support and FAQ are one mechanism --
+     centred label with the arrow under it, same toggle pair, same
+     flip, same animated open and close. Plain unboxed text. */
   .paper-dropdown { margin-top:34px; }
-  .paper-dropdown > summary, .support-section > .support-summary {
+  .dropdown-toggle {
     list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;
     width:fit-content; min-width:160px; margin:0 auto; text-align:center;
     font-size:15px; font-weight:800; letter-spacing:.26em; color:#f2ead8;
@@ -345,27 +354,21 @@
     position:relative; z-index:3; pointer-events:auto;
     touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   }
-  .paper-dropdown > summary .specs-label, .support-section > .support-summary .specs-label,
-  .paper-dropdown > summary svg, .support-section > .support-summary svg { pointer-events:none; }
-  /* PAPER starts closed, arrow UP. Only its own [open] flips it down. */
-  .paper-dropdown:not([open]) > summary svg { transform:none; }
-  .paper-dropdown > summary .specs-label, .support-section > .support-summary .specs-label { text-indent:.26em; }
-  .paper-dropdown > summary::-webkit-details-marker { display:none; }
-  .paper-dropdown > summary:hover, .support-section > .support-summary:hover,
-  .paper-dropdown > summary:focus-visible, .support-section > .support-summary:focus-visible {
+  .dropdown-toggle { text-decoration:none; }
+  .dropdown-toggle .specs-label, .dropdown-toggle svg { pointer-events:none; }
+  .dropdown-toggle .specs-label { text-indent:.26em; }
+  .dropdown-toggle:hover, .dropdown-toggle:focus-visible {
     color:#e9c37a; outline:none; text-shadow:0 0 12px rgba(233,195,122,.45);
   }
-  .paper-dropdown > summary svg, .support-section > .support-summary svg {
+  .dropdown-toggle svg {
     width:22px; height:15px; display:block;
-    transition:transform .45s cubic-bezier(.34,1.45,.5,1), filter .3s ease;
+    transition:transform var(--dd-dur) var(--dd-ease), filter .3s ease;
     filter:drop-shadow(0 0 4px rgba(233,195,122,.55));
   }
-  .paper-dropdown > summary:hover svg, .support-section > .support-summary:hover svg {
+  .dropdown-toggle:hover svg, .dropdown-toggle:focus-visible svg {
     transform:scale(1.18);
     filter:drop-shadow(0 0 9px rgba(255,214,130,.95)) drop-shadow(0 0 18px rgba(233,195,122,.6));
   }
-  .paper-dropdown[open] > summary svg { transform:rotateX(180deg); }
-  .paper-dropdown[open] > summary:hover svg { transform:rotateX(180deg) scale(1.18); }
   .paper-body { max-width:760px; margin:26px auto 0; font-size:15px; line-height:1.7; color:rgba(242,234,216,.82); }
   .paper-body h2 { font-size:26px; line-height:1.3; letter-spacing:.02em; color:#f2ead8; margin:0 0 18px; }
   .paper-body h3 { font-size:19px; letter-spacing:.04em; color:#e9c37a; margin:34px 0 12px; }
@@ -381,7 +384,7 @@
   .paper-body table { border-collapse:collapse; font-size:13px; line-height:1.5; }
   .paper-body th, .paper-body td { text-align:left; padding:8px 12px 8px 0; vertical-align:top; }
   .paper-body th { color:#e9c37a; letter-spacing:.04em; }
-  /* Paper arrow flip stays on (Gary). */
+  /* Dropdown arrow flip stays on, same for all (Gary). */
 
   .colour-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:36px; }
   @media (max-width:700px){ .colour-grid{grid-template-columns:1fr} }
@@ -427,18 +430,15 @@
      Paper -- centred SUPPORT label, flipping arrow, form inside.
      Header button stays a plain link, no header menu. */
   .support-section { margin-top:72px; }
-  /* Support dropdown is pure CSS (Gary): a checkbox toggled by its
-     label, AND :target when the header SUPPORT button (#support)
-     is pressed, so it opens even where scripts are stripped. */
-  .support-section .support-section-body { display:none; }
-  .support-section:target .support-section-body { display:block; }
-  .support-section:target > .support-summary svg { transform:rotateX(180deg); }
-  .support-section:target > .support-summary:hover svg { transform:rotateX(180deg) scale(1.18); }
-  .support-section-body { max-width:760px; margin:0 auto; text-align:left; }
+  /* Support opens by :target when the header SUPPORT button
+     (#support) is pressed, so it opens even where scripts are
+     stripped -- the same mechanism as Paper and FAQ (Gary). */
+  .support-section-body { text-align:left; }
+  .support-section-body .dropdown-inner { max-width:760px; margin:0 auto; }
   .support-section-body .support-form { max-width:none; }
 
-  /* FAQ (Gary): plain section, questions and answers shown
-     outright. No dropdown. */
+  /* FAQ (Gary): a dropdown section like Paper and Support, with
+     the same clean arrow open and close. */
   .faq-section .faq-body { max-width:760px; margin:26px auto 0; text-align:left; }
   .faq-item { border-top:1px solid rgba(216,168,78,.25); padding:16px 4px 2px; }
   .faq-item:last-child { border-bottom:1px solid rgba(216,168,78,.25); }
@@ -448,30 +448,65 @@
   .faq-item a { color:#e9c37a; }
 
 
-  /* Support dropdown (Gary): pure-CSS open AND close.
-     Closed shows an OPEN link to the section id (:target opens it);
-     open shows a CLOSE link to an inner anchor, moving :target off
-     the section so it closes in place. Works script-stripped in the
-     sandbox preview and on GitHub Pages alike. */
-  .support-section > .support-summary { text-decoration:none; }
+  /* Unified dropdowns (Gary): Paper, Support, FAQ and the hero
+     arrow are ALL the same pure-CSS mechanism, so they open,
+     close and flip identically, script-stripped in the sandbox
+     preview and on GitHub Pages alike. Closed shows an OPEN
+     toggle to the section id (:target opens it); open shows a
+     CLOSE toggle to an inner anchor, moving :target off the
+     section so it closes in place. The hero arrow pair is the
+     same, with CLOSE going to #home, which resets everything.
+     Bodies collapse with animated grid rows + fade + visibility,
+     so closing is clean: content below slides up smoothly
+     instead of jumping, and closed content takes no focus.
+     The incoming toggle's arrow runs the shared flip animation,
+     so the swap itself flips cleanly instead of snapping. */
   .toggle-close { display:none !important; }
-  .support-section:target > .toggle-open { display:none !important; }
-  .support-section:target > .toggle-close { display:flex !important; }
-  .support-section:target > .support-summary svg { transform:rotateX(180deg); }
-  /* Arrow (Gary): pure-CSS open AND close like Support. Closed
-     shows an OPEN arrow to #bottomSection; open shows a CLOSE arrow
-     to #home, which resets everything. No checkbox state to desync. */
-  .arrow-close { display:none !important; }
+  .dropdown:target > .toggle-open { display:none !important; }
+  .dropdown:target > .toggle-close { display:flex !important; }
   body:has(.bottom:target) .arrow-open,
   body:has(.bottom :target) .arrow-open { display:none !important; }
   body:has(.bottom:target) .arrow-close,
   body:has(.bottom :target) .arrow-close { display:flex !important; }
+  .dropdown-body {
+    display:grid; grid-template-rows:0fr;
+    opacity:0; visibility:hidden;
+    transition:grid-template-rows var(--dd-dur) ease,
+               opacity var(--dd-dur) ease,
+               visibility 0s linear var(--dd-dur);
+  }
+  .dropdown:target > .dropdown-body {
+    grid-template-rows:1fr;
+    opacity:1; visibility:visible;
+    transition:grid-template-rows var(--dd-dur) ease,
+               opacity var(--dd-dur) ease,
+               visibility 0s;
+  }
+  .dropdown-inner { overflow:hidden; min-height:0; }
+  .toggle-open svg { animation:ddFlipUp var(--dd-dur) var(--dd-ease); }
+  .toggle-close svg {
+    transform:rotateX(180deg);
+    animation:ddFlipDown var(--dd-dur) var(--dd-ease);
+  }
+  .dropdown-toggle.toggle-close:hover svg,
+  .dropdown-toggle.toggle-close:focus-visible svg {
+    transform:rotateX(180deg) scale(1.18);
+  }
+  .download-arrow.toggle-close svg { transform:rotateX(180deg) scale(var(--s)); }
+  @keyframes ddFlipDown {
+    from { transform:rotateX(0deg); }
+    to   { transform:rotateX(180deg); }
+  }
+  @keyframes ddFlipUp {
+    from { transform:rotateX(180deg); }
+    to   { transform:rotateX(0deg); }
+  }
 
   .bottom-foot { margin-top:40px; font-size:12px; letter-spacing:.24em; color:rgba(242,234,216,.45); }
-  /* Bottom-open animation + arrow flip stay on (Gary). */
+  /* Dropdown open/close animation + arrow flip stay on (Gary). */
 
   /* Production: visible keyboard focus, small-screen safety. */
-  a:focus-visible, summary:focus-visible, .download-arrow:focus-visible { outline:2px solid #e9c37a; outline-offset:4px; }
+  a:focus-visible, .download-arrow:focus-visible { outline:2px solid #e9c37a; outline-offset:4px; }
   .skip-link { position:absolute; left:16px; top:-60px; z-index:20; background:#050505; color:#e9c37a; padding:10px 14px; }
   .skip-link:focus { top:12px; }
   .plugin-wrap { width:min(840px, 94vw, max(220px, calc((100dvh - 335px) * 1.536))); }
@@ -487,11 +522,9 @@
   @media (max-height:560px) { .hero { height:auto; min-height:100dvh; overflow:visible; } }
 
   /* HOME reset (pure CSS): targeting #home moves :target off the
-     bottom, support and FAQ, so every :target dropdown closes
-     and the arrow flips back up. JS also closes native details. */
-  body:has(#home:target) .bottom {
-    display:none !important; }
-  body:has(#home:target) .download-arrow { --flip:0deg !important; }
+     bottom and every dropdown, so they all close with the same
+     clean animation and the arrow flips back up. No extra state
+     to desync. */
   .brand { text-decoration:none; }
 </style>
 <noscript><style>.plugin-wrap{opacity:1 !important}</style></noscript>
@@ -521,8 +554,8 @@
 
 
   <a class="download-now" id="downloadNow" href="#bottomSection" aria-label="GlueMaid Lite 1.0.0 Alpha details — download not released yet" aria-expanded="false" aria-controls="bottomSection"><span class="dl-main">DOWNLOAD NOW</span><span class="dl-sub">1.0.0 ALPHA — NOT RELEASED YET</span></a>
-  <a href="#bottomSection" class="download-arrow arrow-open" id="downloadArrow" aria-label="Open GlueMaid details" aria-expanded="false" aria-controls="bottomSection"><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
-  <a href="#home" class="download-arrow arrow-close" id="downloadArrowClose" aria-label="Close GlueMaid details — back to start" aria-expanded="true" aria-controls="bottomSection"><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
+  <a href="#bottomSection" class="download-arrow arrow-open toggle-open" id="downloadArrow" aria-label="Open GlueMaid details" aria-expanded="false" aria-controls="bottomSection"><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
+  <a href="#home" class="download-arrow arrow-close toggle-close" id="downloadArrowClose" aria-label="Close GlueMaid details — back to start" aria-expanded="true" aria-controls="bottomSection"><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
   </div>
 
   <div class="caption">
@@ -533,6 +566,7 @@
 
   </div><!-- /hero -->
   <section class="bottom" id="bottomSection" tabindex="-1">
+   <div class="bottom-clip">
     <div class="bottom-inner">
       <h2>GLUE<span class="maid">MAID</span></h2>
       <p class="lede">Glue<span class="maid">Maid</span> is a bus glue compressor from the <span class="maid">Maid</span> Audio Series.
@@ -600,8 +634,9 @@
         <div><span>SERIES</span><span><span class="maid">Maid</span> Audio Series</span></div>
       </div>
       </div><!-- /specs-plain: always shown, no dropdown -->
-      <details class="paper-dropdown" id="paperDropdown">
-        <summary aria-label="Toggle GlueMaid paper"><span class="specs-label">PAPER</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></summary>
+      <div class="dropdown paper-dropdown" id="paper"><span id="paperClosed"></span>
+        <a class="dropdown-toggle toggle-open" href="#paper" aria-label="Open GlueMaid paper" aria-expanded="false" aria-controls="paperBody"><span class="specs-label">PAPER</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="dropdown-toggle toggle-close" href="#paperClosed" aria-label="Close GlueMaid paper" aria-expanded="true" aria-controls="paperBody"><span class="specs-label">PAPER</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
+        <div class="dropdown-body" id="paperBody"><div class="dropdown-inner">
         <article class="paper-body">
 <h2>GlueMaid: A Program-Dependent Macro Bus Compressor</h2>
 <blockquote><strong>Revision note (2026-12-21, 1.0.0 Alpha, finish pass):</strong> This revision brings the paper to the complete 1.0.0 Alpha: Smart Glue pattern-adaptive steering, the pattern analyzer meter, the CRUSH parallel-crush path first in the button panel, program-dependent dual release (Section 4.8), the Range gain-reduction cap (Section 4.9), switchable feedback detector topology with feedforward as the approved default (Section 4.10), five knobs and six buttons, the GLUEMAID LITE title with translucent-grey LITE, the three Lite colours (matte white, warm, Void Gold — all included in this first Alpha as a bonus; Void Gold full-suite only in following releases; the Plus second colour&#x27;s full gold plate treatment, shared with BassMaid&#x27;s eventual gold plate, is planned and not built), and the lock-free SPSC triple-buffer metering architecture with reproduced stress evidence. Pricing ($20 / $99 / $50) is recorded future suite terms only, not an Alpha blocker. An earlier draft described a 4x-oversampled tanh ceiling; that ceiling was retired on 2026-12-20 in favour of first-order ADAA ceiling at host rate (transparent below -2.5 dBFS after the 2026-12-21 clean-sound audit, Section 4.6), and GlueMaid is zero-latency (0 samples reported and measured). The oversampled ceiling appears below only as retired history, clearly labelled as such. Current measured figures are in docs/BENCHMARK.md and docs/MEASUREMENTS.md; the Alpha is documented, measured and releasing with Void Gold included as a first-Alpha bonus.</blockquote>
@@ -779,7 +814,8 @@
 <p>[24] Ableton Glue Compressor Range behaviour as documented in secondary manual summaries (Range -70 to 0 dB; -60 to -70 dB hardware emulation; 0 dB no compression). https://mixlock.app/glue-guide.html</p>
 <p>Manufacturer manuals [1]–[4], [7], [8], [10] and trade press [9] are cited for what those documents themselves state; where a mechanism (for example the SSL Auto-release circuit) is only described in secondary sources, this paper claims only the documented control behaviour.</p>
 </article>
-      </details>
+        </div></div>
+      </div>
       <div class="downloads" id="downloads">
         <h2 class="specs-title">DOWNLOADS</h2>
         <p class="lede">GlueMaid Lite 1.0.0 Alpha is releasing now, with Void Gold included as a first-Alpha bonus. The download lands here when the release goes live, and releases line up below latest first as they come out.</p>
@@ -792,9 +828,9 @@
         <p><span class="pickup-btn" aria-disabled="true">MAID SUITE PICKUP — COMING WITH THE SUITE</span></p>
         <div id="releaseDownloads" aria-live="polite"></div>
       </div>
-      <div class="paper-dropdown support-section" id="support"><span id="supportClosed"></span>
-        <a class="support-summary toggle-open" href="#support" aria-label="Open GlueMaid support"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="support-summary toggle-close" href="#supportClosed" aria-label="Close GlueMaid support"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
-        <div class="support-section-body">
+      <div class="dropdown support-section" id="support"><span id="supportClosed"></span>
+        <a class="dropdown-toggle toggle-open" href="#support" aria-label="Open GlueMaid support" aria-expanded="false" aria-controls="supportBody"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="dropdown-toggle toggle-close" href="#supportClosed" aria-label="Close GlueMaid support" aria-expanded="true" aria-controls="supportBody"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
+        <div class="dropdown-body support-section-body" id="supportBody"><div class="dropdown-inner">
         <p class="lede">Fill this in here and it opens a pre-filled GitHub Issue on the GlueMaid repository, ready for you to check and submit there. That is the support contact, and it keeps every report public and trackable. Nothing is sent from this page — the issue is only created when you press submit on GitHub, and you will need a GitHub account there.</p>
         <form class="support-form" id="supportForm" method="get" target="_blank" rel="noopener"
               action="https://github.com/GareBear99/GlueMaid/issues/new">
@@ -846,14 +882,15 @@
           <button class="support-submit" type="submit">OPEN PRE-FILLED ISSUE ON GITHUB →</button>
           <p class="support-note">Prefer to browse first? <a href="https://github.com/GareBear99/GlueMaid/issues" style="color:#e9c37a">All GlueMaid issues</a>. No email is collected here and nothing is tracked.</p>
         </form>
-        </div>
+        </div></div>
       </div>
       <div class="downloads" id="privacy">
         <h2 class="specs-title">PRIVACY</h2>
         <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above. The Support form sends nothing from this page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
       </div>
-      <div class="downloads faq-section" id="faq">
-        <h2 class="specs-title">FAQ</h2>
+      <div class="downloads dropdown faq-section" id="faq"><span id="faqClosed"></span>
+        <a class="dropdown-toggle toggle-open" href="#faq" aria-label="Open GlueMaid faq" aria-expanded="false" aria-controls="faqBody"><span class="specs-label">FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="dropdown-toggle toggle-close" href="#faqClosed" aria-label="Close GlueMaid faq" aria-expanded="true" aria-controls="faqBody"><span class="specs-label">FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
+        <div class="dropdown-body" id="faqBody"><div class="dropdown-inner">
         <div class="faq-body">
           <div class="faq-item">
             <h3>When does GlueMaid Lite release?</h3>
@@ -880,9 +917,11 @@
             <p>Use the SUPPORT button at the top of this page. It opens the support section on this page, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from this page and no email is collected.</p>
           </div>
         </div>
+        </div></div>
       </div>
       <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
     </div>
+   </div>
   </section>
 
 
@@ -956,10 +995,12 @@
   }
   requestAnimationFrame(tick);
   // Flow state is the fragment alone, pure CSS :target, so it
-  // works script-stripped and on GitHub Pages alike. HOME takes
-  // you back to the start with everything reset: bottom closed,
-  // every dropdown closed, arrow up. JS only adds smooth scroll,
-  // native <details> reset and aria sync on top of that CSS state.
+  // works script-stripped and on GitHub Pages alike. Paper,
+  // Support, FAQ and the hero arrow are the same dropdown
+  // mechanism. HOME takes you back to the start with everything
+  // reset: bottom closed, every dropdown closed, arrow up. JS
+  // only adds smooth scroll, focus handoff between the toggle
+  // pair and aria sync on top of that CSS state.
   const downloadBtn = document.getElementById('downloadNow');
   const downloadArrow = document.getElementById('downloadArrow');
   const downloadArrowClose = document.getElementById('downloadArrowClose');
@@ -992,12 +1033,10 @@
     // fragment either way, aria is synced by hand.
     syncAria();
   }
-  function closeAllDetails() {
-    document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
-  }
-  // HOME: back to the start, everything reset.
+  // HOME: back to the start, everything reset. Moving the
+  // fragment to #home closes the bottom and every dropdown with
+  // the same clean animation; there is no other state to reset.
   function goHome() {
-    closeAllDetails();
     document.body.classList.remove('bottom-open');
     setHash('#home');
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -1019,11 +1058,16 @@
   }
   downloadBtn.addEventListener('click', toggleBottom);
   // Arrow open/close anchors are pure CSS; JS adds smooth travel.
+  function focusToggle(el) {
+    if (el) requestAnimationFrame(() => {
+      try { el.focus({ preventScroll:true }); } catch (err) { el.focus(); }
+    });
+  }
   downloadArrow.addEventListener('click', e => {
-    e.preventDefault(); setBottom(true);
+    e.preventDefault(); setBottom(true); focusToggle(downloadArrowClose);
   });
   if (downloadArrowClose) downloadArrowClose.addEventListener('click', e => {
-    e.preventDefault(); goHome();
+    e.preventDefault(); goHome(); focusToggle(downloadArrow);
   });
   // Every same-page link routes by where it points: HOME resets,
   // everything else opens the bottom at the named part.
@@ -1037,6 +1081,17 @@
         return; // handled above
       e.preventDefault();
       if (hash === '#home') { goHome(); return; }
+      // Dropdown toggles (Paper, Support, FAQ) open and close in
+      // place: no scroll jump while the body animates, and focus
+      // hands to the incoming toggle so keyboard flow stays clean.
+      if (a.classList.contains('toggle-open') ||
+          a.classList.contains('toggle-close')) {
+        setHash(hash);
+        const pair = a.parentElement.querySelector(
+          a.classList.contains('toggle-open') ? '.toggle-close' : '.toggle-open');
+        focusToggle(pair);
+        return;
+      }
       if (target === bottomSection || bottomSection.contains(target)) {
         setBottom(true, target); return;
       }
@@ -1046,22 +1101,15 @@
   // Initial state: arrow UP, bottom closed, at the hero -- unless the
   // visitor deep-linked straight to support or FAQ, which stay.
   function resetToStart() {
-    closeAllDetails();
     document.body.classList.remove('bottom-open');
     try {
       if (['#bottomSection','#liteCard','#fullCard','#presets'].includes(location.hash))
         history.replaceState(null, '', location.pathname + location.search);
     } catch (err) {}
-    if (location.hash !== '#support' && location.hash !== '#faq')
+    if (!['#support','#faq','#paper'].includes(location.hash))
       window.scrollTo(0, 0);
     syncAria();
   }
-  const paperDropdown = document.getElementById('paperDropdown');
-  const paperSummary = paperDropdown ? paperDropdown.querySelector(':scope > summary') : null;
-  if (paperSummary) paperSummary.addEventListener('click', e => {
-    e.preventDefault();
-    paperDropdown.open = !paperDropdown.open;
-  });
   resetToStart();
   window.addEventListener('pageshow', resetToStart);
 </script>
