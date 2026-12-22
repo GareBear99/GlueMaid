@@ -17,6 +17,16 @@ is recorded future suite terms only and is not an Alpha blocker:
 the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+### Zero-latency ceiling (2026-12-21, local, not released)
+
+- Envelope-faded ADAA compensation + causal true-peak gain
+  (PAPER 4.11), no oversampling, no lookahead, latency 0.
+  Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90 (was -28.0),
+  -42.3 @ 1.26 (was -14.1), -24.0 @ 1.995 hard drive.
+  True peak driven 9970 Hz +1.51 -> -0.07 dBTP steady-state;
+  first isolated peak +0.15 dBTP (causal limit, stated).
+  Bit-exact below knee; 128-combo factorial passes.
+
 ### Finish pass (2026-12-21, local, not released)
 
 - Clean-sound fix (Gary: "clean clean sound, correctly done"):

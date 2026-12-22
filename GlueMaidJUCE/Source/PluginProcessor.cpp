@@ -200,6 +200,9 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     }
 
     clipPrev[0] = clipPrev[1] = 0.0f;
+    clipEnv = 0.0; clipTpGain = 1.0; clipRingPos = 0;
+    for (auto& row : clipRing) for (auto& v : row) v = 0.0;
+    for (auto& v : clipRecent) v = 0.0;
     // Zero latency by design: no oversampling, no lookahead, no linear
     // phase filtering anywhere in the signal path.
     setLatencySamples (0);
@@ -769,36 +772,104 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
                  + kneeW * kneeW * logCosh ((ax - a) / kneeW);
         };
 
-        for (int ch = 0; ch < numCh; ++ch)
+        // Envelope-faded compensation (2026-12-21 zero-latency
+        // ceiling work, PAPER 4.11): fading the extrapolation term
+        // by instantaneous magnitude modulated the fade inside
+        // every cycle in the knee region and re-injected the
+        // aliasing ADAA removed (measured worst alias -14.1 dBFS
+        // at 9970 Hz amp 1.26, vs -41.9 pure ADAA). The fade is
+        // now driven by a peak-hold envelope (instant attack,
+        // 10 ms release, stereo-linked), constant across a cycle:
+        // measured -42.3 dBFS at amp 1.26, -44.4 at 0.90, bit-
+        // exact below the knee, no latency. Mechanism from Gary's
+        // own dual-release/Range work: a held state, not an
+        // instantaneous one, steers the transition.
+        //
+        // Causal true-peak gain: a 12-tap Kaiser windowed-sinc
+        // estimator over past ceiling output only (detector-side,
+        // audio path never oversampled or delayed) estimates the
+        // inter-sample peak straddling the current sample; gain
+        // (instant attack, 20 ms release, stereo-linked, gated
+        // on recent input above the knee so below-knee audio is
+        // bit-exact) caps the estimate at -0.3 dBTP. Measured:
+        // driven 9970 Hz +1.51 -> -0.07 dBTP steady-state. First
+        // isolated peak cannot be pre-empted causally (measured
+        // +0.15 dBTP first 5 ms); stated honestly in the paper.
+        static constexpr double tpCoeff[9][12] = {
+            {0, 0, 0, 0, 0, -0.0007761559119586071, 0.0058526446914987894, -0.022564801946561006, 0.064632093628404982, -0.16737846767075673, 0.62026811142026717, 0.62026811142026717},
+            {0, 0, 0, 0, 0, -0.00050187956550960095, 0.0044153505857587455, -0.017977734205871048, 0.052861991098368047, -0.13688003779178368, 0.45176444858268189, 0.77282662399267021},
+            {0, 0, 0, 0, 0, -0.00025623512770960342, 0.0027309257932536376, -0.011807750685345243, 0.035742488636184719, -0.092948903661749432, 0.28300603233301963, 0.89448564548674581},
+            {0, 0, 0, 0, 0, -8.6164826510573927e-05, 0.0011804107750981075, -0.0054547126576618664, 0.017047193067445086, -0.044694986560354547, 0.12851596543096563, 0.97291422162620511},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+            {0, 0, 0, 0, 0, 0, -0.0007216989290463944, 0.003903815936235319, -0.013125796087380381, 0.035337175936579736, -0.09483010429323703, 0.97291422162620511},
+            {0, 0, 0, 0, 0, 0, -0.0010158527355043289, 0.0060410918580391538, -0.021175932881344121, 0.058034871837061922, -0.15282168497088761, 0.89448564548674581},
+            {0, 0, 0, 0, 0, 0, -0.00098902116477361367, 0.0065603519907480451, -0.024066101899287658, 0.067333732398735011, -0.17529650742524008, 0.77282662399267021},
+            {0, 0, 0, 0, 0, 0, -0.0007761559119586071, 0.0058526446914987894, -0.022564801946561006, 0.064632093628404982, -0.16737846767075673, 0.62026811142026717}};
+        const double envRel = std::exp (-1.0 / (0.010 * (double) sr));
+        const double tpRel = 1.0 - std::exp (-1.0 / (0.020 * (double) sr));
+        constexpr double tpCeil = 0.9660508788529049; // -0.3 dBTP
+        double prev[2], prevF[2], prevShape[2];
+        for (int ch = 0; ch < 2; ++ch)
         {
-            float* y = wetBuf.getWritePointer (ch);
-            double prev = clipPrev[ch];
-            double prevF = antiderivative (prev);
-            double prevShape = shape (prev);
-            for (int i = 0; i < n; ++i)
-            {
-                const double x = y[i];
-                const double f = antiderivative (x);
-                const double dx = x - prev;
-                const double shapeX = shape (x);
-                double out = (std::abs (dx) > 1.0e-9)
-                                ? (f - prevF) / dx
-                                : shape (0.5 * (x + prev));
-
-                const double mag = juce::jmax (std::abs (x), std::abs (prev));
-                double w = juce::jlimit (0.0, 1.0, (mag - a) / 0.5);
-                w = w * w * (3.0 - 2.0 * w); // smoothstep fade to pure ADAA
-                out += (1.0 - w) * 0.5 * (shapeX - prevShape);
-
-                // The compensation can overshoot the ceiling asymptote
-                // by a hair on hard steps; the clamp keeps it honest.
-                y[i] = (float) juce::jlimit (-0.999, 0.999, out);
-                prev = x;
-                prevF = f;
-                prevShape = shapeX;
-            }
-            clipPrev[ch] = (float) prev;
+            prev[ch] = clipPrev[ch];
+            prevF[ch] = antiderivative (prev[ch]);
+            prevShape[ch] = shape (prev[ch]);
         }
+        for (int i = 0; i < n; ++i)
+        {
+            double x[2] = { 0.0, 0.0 }, out[2] = { 0.0, 0.0 };
+            double mag = 0.0;
+            for (int ch = 0; ch < numCh; ++ch)
+            {
+                x[ch] = wetBuf.getReadPointer (ch)[i];
+                mag = juce::jmax (mag, std::abs (x[ch]));
+            }
+            clipEnv = juce::jmax (mag, clipEnv * envRel);
+            double w = juce::jlimit (0.0, 1.0, (clipEnv - a) / 0.5);
+            w = w * w * (3.0 - 2.0 * w);
+            for (int ch = 0; ch < numCh; ++ch)
+            {
+                const double f = antiderivative (x[ch]);
+                const double dx = x[ch] - prev[ch];
+                const double shapeX = shape (x[ch]);
+                double o = (std::abs (dx) > 1.0e-9)
+                                ? (f - prevF[ch]) / dx
+                                : shape (0.5 * (x[ch] + prev[ch]));
+                o += (1.0 - w) * 0.5 * (shapeX - prevShape[ch]);
+                out[ch] = juce::jlimit (-0.999, 0.999, o);
+                prev[ch] = x[ch]; prevF[ch] = f; prevShape[ch] = shapeX;
+            }
+            // True-peak estimate from past ceiling output + current.
+            double est = 0.0;
+            for (int ch = 0; ch < numCh; ++ch)
+            {
+                double hist[12];
+                for (int k = 0; k < 11; ++k)
+                    hist[k] = clipRing[ch][(clipRingPos + k) % 12];
+                hist[11] = out[ch];
+                est = juce::jmax (est, std::abs (out[ch]));
+                for (int pt = 0; pt < 9; ++pt)
+                {
+                    double acc = 0.0;
+                    for (int k = 0; k < 12; ++k) acc += tpCoeff[pt][k] * hist[k];
+                    est = juce::jmax (est, std::abs (acc));
+                }
+                clipRing[ch][clipRingPos] = out[ch];
+            }
+            clipRingPos = (clipRingPos + 1) % 12;
+            double recent = mag;
+            for (int k = 7; k > 0; --k) { clipRecent[k] = clipRecent[k - 1]; recent = juce::jmax (recent, clipRecent[k]); }
+            clipRecent[0] = mag;
+            const double target = (recent > a && est > tpCeil)
+                                      ? tpCeil / est : 1.0;
+            clipTpGain = (target < clipTpGain)
+                             ? target
+                             : clipTpGain + (target - clipTpGain) * tpRel;
+            for (int ch = 0; ch < numCh; ++ch)
+                wetBuf.getWritePointer (ch)[i] = (float) (out[ch] * clipTpGain);
+        }
+        for (int ch = 0; ch < numCh; ++ch)
+            clipPrev[ch] = (float) prev[ch];
     }
     else
     {
@@ -806,6 +877,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // not produce a one-sample step from stale state.
         for (int ch = 0; ch < numCh; ++ch)
             clipPrev[ch] = wetBuf.getReadPointer (ch)[n - 1];
+        clipEnv = 0.0; clipTpGain = 1.0;
     }
 
     // Bypass copies the untouched dry signal; the wet path above ran only
@@ -841,7 +913,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     }
     publishMeters (bypassed ? 0.0f : grDbBlock, inRmsBlock,
                    std::sqrt ((float) (outSq / (double) (n * numCh))),
-                   crestSmooth);
+                   crestSmooth, n);
 }
 
 void GlueMaidAudioProcessor::getStateInformation (juce::MemoryBlock& destData)

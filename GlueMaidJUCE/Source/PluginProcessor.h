@@ -78,10 +78,16 @@ public:
     gluemaid::TripleBuffer<MeterFrame> meters;
 
     // Block-rate gain-reduction stream for the editor's history trace.
-    // SPSC: audio thread pushes one value per block, editor drains at its
-    // timer rate and keeps the peak, so transients between UI ticks are
-    // not lost. A full ring drops display samples, never audio.
-    gluemaid::SpscRing<float, 1024> grHistoryQueue;
+    // SPSC: audio thread pushes one value per block WITH its sample
+    // count, so the editor generates history points from audio time
+    // (one point per exact 50 ms of audio), never from UI tick count.
+    // Generating one point per editor tick fabricated the trace:
+    // ticks with no new audio repeated held/decayed values (the
+    // sawtooth, then the straight line after Smart Glue), and ticks
+    // after several blocks collapsed them into one peak. A full ring
+    // drops display samples, never audio.
+    struct GrBlock { float grDb = 0.0f; int numSamples = 0; };
+    gluemaid::SpscRing<GrBlock, 1024> grHistoryQueue;
 
     // Live spectrum equalizer feed (Void Gold only): mono mixdown
     // of the actual output,
@@ -189,9 +195,19 @@ private:
     // and measures 0 samples of latency. Previous input sample per channel
     // is the only state.
     float clipPrev[2] = { 0.0f, 0.0f };
+    // Envelope-faded compensation + causal true-peak gain state
+    // (zero-latency ceiling, PAPER section 4.11). Stereo-linked:
+    // one envelope and one gain, driven by the loudest channel, so
+    // the image never shifts. Ring holds past ceiling output only.
+    double clipEnv = 0.0;
+    double clipTpGain = 1.0;
+    double clipRing[2][12] = {};
+    double clipRecent[8] = {};
+    int clipRingPos = 0;
     std::uint64_t meterSequence = 0;
 
-    void publishMeters (float grDb, float inRms, float outRms, float crest) noexcept
+    void publishMeters (float grDb, float inRms, float outRms, float crest,
+                        int numSamples) noexcept
     {
         // Coherent Smart Glue snapshot for getSmartState(), filled
         // here on the audio thread from the steering state itself.
@@ -223,7 +239,7 @@ private:
         frame.sampleRate = sr;
         frame.sequence = ++meterSequence;
         meters.publish();
-        grHistoryQueue.push (grDb);
+        grHistoryQueue.push ({ grDb, numSamples });
     }
 
     // Detector state

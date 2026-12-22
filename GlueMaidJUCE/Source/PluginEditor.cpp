@@ -1920,24 +1920,53 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     if (presetBox.getSelectedId() != programId)
         presetBox.setSelectedId (programId, juce::dontSendNotification);
 
+    // Generate history points from AUDIO TIME, not tick count.
+    // The old generation pushed exactly one point per editor tick:
+    // the peak of whatever blocks happened to arrive since the last
+    // tick, or a held/decayed repeat when none had. That fabricated
+    // the trace -- real/decayed alternation drew the sawtooth, and
+    // after Smart Glue the repeated held values and collapsed peaks
+    // drew the straight line, while the true gain reduction moved
+    // underneath. Now each point is the mean GR over an exact 50 ms
+    // of audio; the remainder carries to the next tick, a tick with
+    // no new audio emits nothing, and a tick after a burst emits as
+    // many points as the audio contains.
     float grPeak = grDisplayDb;
-    float grSample = 0.0f;
-    bool haveGrSamples = false;
-    while (audioProcessor.grHistoryQueue.pop (grSample))
     {
-        haveGrSamples = true;
-        grPeak = std::max (grPeak, grSample);
+        const int windowSamples = juce::jmax (1, (int) (spectrumSampleRate / 20.0f));
+        GlueMaidAudioProcessor::GrBlock block;
+        bool haveGrSamples = false;
+        while (audioProcessor.grHistoryQueue.pop (block))
+        {
+            haveGrSamples = true;
+            grPeak = std::max (grPeak, block.grDb);
+            int remaining = block.numSamples;
+            while (remaining > 0)
+            {
+                const int take = juce::jmin (remaining,
+                                             windowSamples - grWindowSamples);
+                grWindowSum += (double) block.grDb * (double) take;
+                grWindowSamples += take;
+                remaining -= take;
+                if (grWindowSamples >= windowSamples)
+                {
+                    grHistory.pop_front();
+                    grHistory.push_back ((float) (grWindowSum / (double) windowSamples));
+                    grWindowSum = 0.0;
+                    grWindowSamples = 0;
+                }
+            }
+        }
+        // Sustained host stop only: no audio is arriving, so settle
+        // the trace to silence at tick rate. A brief gap emits no
+        // point at all -- the trace waits for real audio instead of
+        // repeating a held value.
+        if (! haveFrame && ! haveGrSamples && meterMissedTicks > 4)
+        {
+            grHistory.pop_front();
+            grHistory.push_back (grDisplayDb);
+        }
     }
-    // Brief meter gap: hold the last history point rather than
-    // pushing a decayed/stale value, so the trace never
-    // alternates real/held-down points. Sustained stop still
-    // pushes the decaying value and settles to silence.
-    if (! haveFrame && ! haveGrSamples && meterMissedTicks <= 4
-        && ! grHistory.empty())
-        grPeak = grHistory.back();
-
-    grHistory.pop_front();
-    grHistory.push_back (grPeak);
     updatePatternAnalysis();
 
     // Glow heat follows smoothed gain-reduction depth; pulse is

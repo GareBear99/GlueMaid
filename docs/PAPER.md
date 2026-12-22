@@ -900,6 +900,69 @@ compressor suite gained a topology mode for this measurement
 true-feedback pass, feedforward-relabelled and unity fail).
 
 
+### 4.11 Zero-latency ceiling: envelope-faded compensation and causal true-peak gain
+
+Gary's order (2026-12-21): find a way without oversampling and
+without lookahead, without hindering any other feature, using
+what he had already given. The solution is built from those
+pieces, named here. The retired 4x-oversampled ceiling
+(-99.4 dB alias) proved the target and its cost; first-order
+ADAA (Parker, Zavalishin and Le Bivic, DAFx-16; Bilbao et al.,
+IEEE SPL 2017) is the host-rate kernel; the held-state steering
+is Gary's dual-release/Range mechanism (a state that holds
+across the cycle, not an instantaneous value); the detector
+ballistics follow Giannoulis, Massberg and Reiss (JAES 2012);
+the true-peak estimator follows the ITU-R BS.1770 Annex 2
+interpolation principle moved detector-side; FreeEQ8's harness
+discipline (measure the real artefact, label measured versus
+estimate) governs every number below.
+
+Diagnosis first. The compensation fade was driven by
+instantaneous magnitude, so inside the knee region the fade
+modulated within every cycle and re-injected the aliasing ADAA
+had removed: worst alias bin -14.1 dBFS on a 9970 Hz sine at
+amplitude 1.26, against -41.9 dBFS for pure ADAA1 with no
+compensation. Knee smoothness was measured not to be the
+problem: a C3 polynomial knee changed alias by at most 0.4 dB.
+Second-order ADAA was measured and rejected again: best alias
+at low drive (-60.3 dBFS at amplitude 0.90) but a 1-sample
+delay, identity region no longer transparent, dilogarithm per
+sample, and only -23.9 dBFS at hard drive.
+
+The fix has two parts, both causal, both stereo-linked, audio
+path never oversampled or delayed, reported and measured
+latency 0 samples. First, the compensation fade is driven by
+a peak-hold envelope (instant attack, 10 ms release) instead
+of instantaneous magnitude, constant across a cycle. Measured
+worst alias: -44.4 dBFS at amplitude 0.90 (was -28.0), -42.3
+at 1.26 (was -14.1), -24.0 at the hard ARC drive amplitude
+1.995 (was -22.4), bit-exact below the knee. Second, a causal
+true-peak gain stage: a 12-tap Kaiser windowed-sinc estimator
+over past ceiling output only estimates the inter-sample peak
+straddling the current sample, and stereo-linked gain
+(instant attack, 20 ms release, gated on recent input above
+the knee so below-knee audio stays bit-exact) caps the
+estimate at -0.3 dBTP. Measured steady-state true peak on
+driven 9970 Hz: +1.51 to -0.07 dBTP; driven programme
++0.90 to -0.37 dBTP at 0.06 dB RMS cost.
+
+Honest limits, measured not hidden. At hard drive the alias
+floor is -22 to -24 dBFS for every zero-latency variant
+tested; only oversampling or less drive moves it materially,
+and no causal design guarantees -60 dB alias and 0 dBTP on an
+arbitrary first transient: the first isolated peak measures
++0.15 dBTP in its first 5 ms because causal gain cannot
+pre-empt it. Driven high-frequency fundamental droops toward
+the pure-ADAA response (-0.55 versus -0.25 dBFS at amplitude
+1.26) and the top octave stays slightly dulled for about
+10 ms after driven bursts while the envelope releases; Gary's
+ear is the judge of that trade. The estimator accuracy varies
+with frequency (about +/-0.5 dB), so the true-peak cap is
+approximate, not a guarantee. The 128-combination factorial
+(Smart x CRUSH x Feedback x Punch x Soft x Clip x Range)
+passes finite, latency 0, Clip peak never above 0 dBFS, Range
+-3 cap exact: no other feature is hindered.
+
 ## 5. Implementation notes
 
 GlueMaid is a JUCE plugin (VST3/AU/Standalone), C++20, JUCE 8.0.0 pinned,

@@ -68,7 +68,7 @@ The design follows the primary compressor literature, verified
 | Frequency response, small signal | −0.02 dB at 20/100/1k/5k/10k/15k/20k Hz |
 | Ceiling, +12 dB drive, 1 kHz | peak −2.56 dBFS, never above 0 dBFS |
 | Ceiling, +12 dB drive, 10 kHz | peak −3.86 dBFS |
-| Aliasing, driven 10 kHz sine | alias bin −24.4 dB rel. fundamental, sample peak −0.01 dBFS (previous always-on tanh ADAA −26.3 dB at −0.76 dBFS peak; plain tanh −16.5 dB; retired 4x oversampled −99.4 dB at the cost of latency). ARC alias test on driven 9970 Hz: worst alias −23.9 dBFS, ASR −23.9 dB — FAIL against the −60/−40 bench bar, recorded not fudged; zero latency is Gary's ruling and oversampling is the rejected trade. True-peak estimate +1.52 dBTP on that render: sample-peak ceiling, not true-peak. |
+| Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True peak driven 9970 Hz -0.07 dBTP steady-state (was +1.51); first isolated peak +0.15 dBTP causal limit. Hard-drive alias floor -22 to -24 dBFS for all zero-latency variants; retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
 | Block sizes 16/64/512/8192 | settled RMS −14.564/−14.564/−14.562/−14.562 dBFS (0.002 dB spread) |
 | Mono vs stereo | max sample difference 0.000000 on identical material |
 | State save/recall (program, Glue, CRUSH, Output) | all restored; re-render max difference 0.000000 |

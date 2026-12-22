@@ -117,6 +117,13 @@ private:
     // rest only after a sustained gap (host genuinely stopped).
     int meterMissedTicks = 0;
     int spectrumMissedTicks = 0;
+    // History generation by audio time: weighted GR sum and sample
+    // count carried between ticks; one history point is emitted per
+    // exact 50 ms of audio (mean GR over that window), however many
+    // editor ticks that takes. No audio, no point -- never a repeated
+    // held value. Sustained host stop decays at tick rate instead.
+    double grWindowSum = 0.0;
+    int grWindowSamples = 0;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
 
     // Live spectrum equalizer (Void Gold only), analysed on the
