@@ -17,6 +17,15 @@ is recorded future suite terms only and is not an Alpha blocker:
 the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+### GR trace generation fix (2026-12-21, local, not released)
+
+- History points are now generated from audio time: one point per
+  exact 50 ms of audio (mean GR over that window, remainder
+  carried), instead of one point per editor tick. Tick-count
+  generation fabricated the trace -- held/decayed repeats drew
+  the sawtooth, then the straight line after Smart Glue. Display
+  only; audio path untouched, latency 0.
+
 ### Zero-latency ceiling (2026-12-21, local, not released)
 
 - Envelope-faded ADAA compensation + causal true-peak gain
