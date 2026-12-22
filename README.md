@@ -48,26 +48,42 @@ smoother and more cohesive without a page of compressor controls.
 **GlueMaid Lite is free and standalone.** It opens on the clean white
 marble Lite theme — balanced gold gloss trim, boxed MAID wordmark — with
 three dots under the visualizer's left corner: matte white, warm, and Void Gold.
-The full version goes through the one Maid suite pickup
-place, alongside the rest of the Maid Audio plugins. **1.0.0 Alpha:**
-all three dots are included in this first release as a bonus; in
-following releases Void Gold comes only with the full Maid suite.
+The title panel reads GLUEMAID LITE, with LITE in translucent grey
+next to the wordmark. The full version goes through the one Maid
+suite pickup place, alongside the rest of the Maid Audio plugins.
+
+**Colours, exact (Gary, 2026-12-21):** GlueMaid Lite comes with
+three colours in this first Alpha — matte white, warm and Void Gold
+— as a bonus. In following releases Void Gold comes only with the
+full Maid suite. BassMaid eventually gets a full gold plate, and
+that same full gold plate treatment goes on the second colour for
+Plus GlueMaid (planned, not built; the Lite panel is untouched
+for it). On the full version the Void Gold theme treatment
+occupies the title spot where Lite shows translucent-grey LITE:
+VOID GOLD in the original gold, no LITE word. That switch is the
+GLUEMAID_PLUS build flag (default off, presentation only today;
+no Plus build ships until real Plus features exist).
 
 <div align="center">
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box. Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts on the first, matte white dot (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold, the only theme with the live equalizer.*
+*GlueMaid Lite — GLUEMAID LITE title with translucent-grey LITE, white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box, five knobs (Glue, SC HP, Mix, Range, Output) and six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue). Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts on the first, matte white dot (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold, the only theme with the live equalizer.*
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip and Smart Glue; bypass is a host command only, never a button. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars dance like a proper equalizer with the genuine gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output; bypass is a host command only, never a button. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars dance like a proper equalizer with the genuine gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
 *Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks going by through the backdrop in depth, a slow zap travelling along each crack like frozen lightning, fed slowly by the sound, and the live spectrum equalizer playing behind the gain-reduction trace in the meter glass, analysed from the real output audio. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the white Lite panel and its clean trace with no equalizer bars.*
 
-### ⬇️ Download Now — Lite Free
+### ⬇️ Download — Lite Free (**not released yet**)
+
+Version 1.0.0 Alpha is documented and measured but **not released**:
+Ableton proof stands before the first Alpha release, so there is no
+shipped download behind these buttons yet. They point at the
+releases page where the Alpha will land.
 
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Windows_(VST3)-d8a84e?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
@@ -104,8 +120,10 @@ full specs, and the complete paper readable inside its dropdown.
 
 |  | GlueMaid Lite | Cytomic The Glue | FabFilter Pro-C 2 | SSL Bus Compressor 2 |
 |---|---|---|---|---|
-| Price | **Free, standalone** | US$99 | ~US$179–199 | US$99 |
-| Latency | **Zero, unconditional** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Not published as zero |
+| Price | **Free, standalone** | US$99 | US$179 list | US$149 list (frequently on sale) |
+| Latency | **Zero, unconditional** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
+| Range cap | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | 0 to Full (−82 dB) | Range limits max gain change (0–60 dB magnitude) | — |
+| Program release | **Dual release + Smart Glue pattern steering** | Auto release | Auto Release + program-dependent curves | Auto release |
 | Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | Manual SSL controls | Manual, eight styles | Manual SSL controls |
 | Sidechain HP | 20–250 Hz | Up to 2,000 Hz | Full sidechain EQ | Yes |
 | External sidechain | No | Yes | Yes | Yes |
@@ -133,7 +151,7 @@ crest analysis, at unconditional zero latency.
 - **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
 - **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
-- Zero-latency ADAA tanh ceiling at 0 dBFS, unity gain on quiet material
+- Zero-latency ADAA ceiling, transparent below -2.5 dBFS, 0 dBFS sample-peak ceiling (THD -125.1 dB at 1 kHz defaults, identical to Clip off)
 - Mono-in/mono-out supported
 
 ### Visualization & UI
@@ -156,10 +174,10 @@ crest analysis, at unconditional zero latency.
 | Type | Stereo-linked program-dependent macro bus compressor |
 | Latency | **0 samples**, reported and measured |
 | Frequency response | Flat, −0.02 dB at 1/5/10/15/20 kHz (44.1–192 kHz) |
-| Ceiling | ADAA tanh, never exceeds 0 dBFS under +12 dB drive |
+| Ceiling | ADAA, transparent below -2.5 dBFS, sample peak never exceeds 0 dBFS under +12 dB drive (-0.01 dBFS measured); not a true-peak limiter |
 | Sidechain HP | 20–250 Hz, double precision |
-| Block sizes | 16–8192, settle within 0.023 dB |
-| CPU | ~160× realtime through render host (~0.6% of one core) |
+| Block sizes | 16–8192, settled RMS spread 0.002 dB (BENCHMARK) |
+| CPU | ~90× realtime (14 s music, BENCHMARK bench) to ~160× (35 s render-host pass, MEASUREMENTS); machine/method labelled in each document |
 
 ### Compatibility
 VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
@@ -177,7 +195,7 @@ AU on macOS. macOS 11.0 or later.
 | Mix | 0–100 % | 100 % | Parallel dry/wet blend |
 | Range | −70…0 dB | FULL (−70 dB) | Ceiling on main-path gain reduction: −6 dB caps reduction at 6 dB exactly, 0 dB is no main-path compression. Saved/automatable, 20 ms cap ramp, CRUSH underneath uncapped, every preset FULL |
 | Output | −24…+24 dB | 0 dB | Output trim |
-| Clip | on/off | on | Zero-latency ADAA tanh ceiling at 0 dBFS |
+| Clip | on/off | on | Zero-latency ADAA ceiling, transparent below -2.5 dBFS |
 | Feedback | on/off | off | Detector senses post-gain-reduction signal: effective ratio softens (2.57 to 1.61 measured at Mix Bus Glue), shallower GR at same Glue, ~120 ms topology ramp. Off in every preset |
 | Smart Glue | on/off | on | Pattern-adaptive glue: continuous crest/density pattern terms steer threshold, ratio, knee, timing, makeup and the CRUSH blend within bounded limits; the pattern meter classifies the recent pattern for display. No bypass button — bypass is the host's own command |
 
@@ -199,8 +217,9 @@ Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.
 
 ## 🚀 Quick Start
 
-Download the zip for your platform from the
-[Releases](https://github.com/GareBear99/GlueMaid/releases) page, then:
+When the Alpha is released, download the zip for your platform from
+the [Releases](https://github.com/GareBear99/GlueMaid/releases) page
+(not released yet — see Status), then:
 
 - **macOS VST3:** copy `GlueMaid.vst3` to `~/Library/Audio/Plug-Ins/VST3/`
 - **macOS AU:** copy `GlueMaid.component` to `~/Library/Audio/Plug-Ins/Components/`
@@ -265,14 +284,33 @@ here should be read as a shipped download. The full roadmap is in
 [docs/PAPER.md](docs/PAPER.md) and
 [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-- **Lite** — free, standalone. Opens on the white Lite theme; matte white,
-  warm and Void Gold on the three dots. All three dots are included in
-  this first Alpha release as a bonus; in following releases Void Gold
-  comes only with the full Maid suite.
-- **GlueMaid+ / Full** — through the one Maid suite pickup place.
-  Approved Maid pricing: individual Plus plugins **$20 USD**, the
-  complete Maid suite **$99 USD**, and the suite on sale for **$50 USD**
-  every holiday.
+- **Lite** — free, standalone, keeping Range, Feedback, dual
+  release, Smart Glue and CRUSH. Opens on matte white; warm and
+  Void Gold on the other two dots.
+
+**Colours, exact (Gary, 2026-12-21):** GlueMaid Lite comes with
+three colours in this first Alpha — matte white, warm and Void Gold
+— as a bonus. In following releases Void Gold comes only with the
+full Maid suite. BassMaid eventually gets a full gold plate, and
+that same full gold plate treatment goes on the second colour for
+Plus GlueMaid (planned, not built; the Lite panel is untouched
+for it). On the full version the Void Gold theme treatment
+occupies the title spot where Lite shows translucent-grey LITE:
+VOID GOLD in the original gold, no LITE word. That switch is the
+GLUEMAID_PLUS build flag (default off, presentation only today;
+no Plus build ships until real Plus features exist).
+
+- **GlueMaid+ / Full** — through the one Maid suite pickup place
+  when the suite exists. Plus adds external sidechain, lookahead,
+  full sidechain EQ and AAX (roadmap, none built yet), and its
+  second colour gets the full gold plate treatment above.
+
+**Pricing is future suite terms only** (Gary: the price is
+irrelevant until the suite is complete): individual Plus plugins
+$20 USD, complete Maid suite $99 USD, suite $50 USD on holiday
+sale. Pricing, pickup and payment are not Alpha blockers; the
+finish order is plugin completeness, proof, release, then suite
+completion.
 
 ## 🐛 Known Issues
 

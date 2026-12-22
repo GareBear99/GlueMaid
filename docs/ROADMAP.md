@@ -10,8 +10,9 @@ results are labelled measured; anything else is a plan, not a claim.
 
 GlueMaid Lite is a free, standalone, stereo-linked, program-dependent
 macro bus glue compressor at unconditional zero latency. The Alpha
-panel, in order, is: CRUSH first in the button panel, then Punch, Soft,
-Clip and Smart Glue; Glue, SC HP, Mix and Output knobs; a
+panel is five knobs — Glue, SC HP, Mix, Range and Output — and six
+buttons in order: CRUSH first in the button panel, then Punch, Soft,
+Clip, Feedback and Smart Glue; a
 gain-reduction display with IN / CREST / GR AVG / OUT readouts,
 clean with no equalizer bars on the matte white and warm dots and
 with the live spectrum equalizer playing behind the trace in Void
@@ -39,13 +40,25 @@ that proof exists, no claim in this repo should be read as
 host-proven. Signing/notarization and green CI for the macOS and
 Windows builds are tracked in [RELEASE_GATES.md](RELEASE_GATES.md).
 
-### 2. First Alpha release, all three dots as a bonus
+### 2. First Alpha release, all three colours as a bonus
 
-The first Alpha release includes all three dots — matte white, warm
-and Void Gold — as a bonus, because this first release has the fewest
-features. In following releases, Void Gold comes only with the full
-Maid suite. That change is a presentation/full-version boundary, not
-a sound change: the Lite DSP stays complete and noticeably good.
+Colour direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
+three colours in this first Alpha — matte white first, warm second,
+Void Gold third — as a bonus. In following releases Void Gold comes
+only with the full Maid suite. BassMaid eventually gets a full gold
+plate, and that same full gold plate treatment goes on the second
+colour for Plus GlueMaid: Plus second colour = full gold plate
+(planned, not built; there is no gold-plate artwork in this repo
+yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
+panel geometry and control layout exactly and changes only the
+second colour's plate material to the full gold plate; its visual
+design needs Gary's eye approval on stills before it is built or
+claimed. The editor title reads GLUEMAID LITE, with LITE in
+translucent grey next to the wordmark. On the full version the
+Void Gold theme treatment replaces that Lite spot: VOID GOLD in
+the original gold, no LITE. The switch is the GLUEMAID_PLUS build
+flag (CMake option, default off); today it gates only that title
+spot, and no Plus build ships until real Plus features exist.
 
 ### 3. GlueMaid+ professional features
 
@@ -62,9 +75,10 @@ Lite today:
   support obligations.
 
 Lite keeps everything that makes it immediately usable and recognizably
-GlueMaid: the core glue, Smart Glue, CRUSH, the pattern analyzer,
-presets, zero latency and the three-dot presentation for the first
-release. Plus is not the same plugin with a price attached; it is the
+GlueMaid: the core glue, Smart Glue, CRUSH, Range, Feedback, the
+program-dependent dual release, the pattern analyzer, presets, zero
+latency and the three-colour presentation for the first release.
+None of Range, Feedback or dual release moves to Plus. Plus is not the same plugin with a price attached; it is the
 professional routing and format layer above a complete Lite.
 
 ### 4. SpaceMaid and ChainMaid next in the Maid family
@@ -78,11 +92,14 @@ MeterMaid and ChainMaid.
 
 ### 5. Pricing
 
-Approved Maid pricing (Gary, 2026-12-21): individual Plus plugins
-**$20 USD**, the complete Maid suite **$99 USD**, and the suite on
-sale for **$50 USD** every holiday. GlueMaid Lite remains free and
-standalone; the full Maid plugins go through the one Maid suite
-pickup place.
+Recorded future suite terms only (Gary, 2026-12-21: the price is
+irrelevant until the suite is complete): individual Plus plugins
+$20 USD, the complete Maid suite $99 USD, and the suite on sale for
+$50 USD every holiday. Pricing, pickup and payment are not Alpha
+finish blockers; the finish order is plugin completeness, proof,
+release, then suite completion. GlueMaid Lite remains free and standalone; the full Maid
+plugins go through the one Maid suite pickup place when the suite
+exists.
 
 ## Known limits of the Alpha
 

@@ -100,23 +100,42 @@ public:
     // exact bounded targets the pattern steering produced.
     struct SmartState
     {
-        float amount, thresholdDb, ratio, kneeDb, attackMs, releaseMs;
-        float makeupDb, crushBlend, crest, grAvgDb, steady, sparsePunch;
+        float amount = 1.0f, thresholdDb = -18.0f, ratio = 2.0f;
+        float kneeDb = 6.0f, attackMs = 10.0f, releaseMs = 120.0f;
+        float makeupDb = 0.0f, crushBlend = 0.36f, crest = 2.0f;
+        float grAvgDb = 0.0f, steady = 0.0f, sparsePunch = 0.0f;
         // Dual-release verification state (section 4.8): applied
         // gain reduction and memory in dB, release charge 0..1.
-        float grAppliedDb, grMemoryDb, relCharge;
-        float rangeCapDb; // current smoothed cap magnitude, dB
-        float feedbackAmt; // smoothed topology amount 0..1
+        float grAppliedDb = 0.0f, grMemoryDb = 0.0f, relCharge = 0.0f;
+        float rangeCapDb = 70.0f; // current smoothed cap magnitude, dB
+        float feedbackAmt = 0.0f; // smoothed topology amount 0..1
     };
+    // The audio thread publishes a coherent SmartState snapshot
+    // through its own triple buffer (see publishMeters); readers
+    // never touch the audio-thread steering floats directly, so
+    // verification cannot race the DSP. Single-reader: call from
+    // one thread at a time (editor/verification), never audio.
     SmartState getSmartState() const
     {
-        return { smartAmt, targetThreshDb, targetRatio, targetKneeDb,
-                 atkMs, relMs,
-                 20.0f * std::log10 (std::max (makeupSm.getCurrentValue(), 1.0e-6f)),
-                 crushBlendTarget, crestSmooth, grAvgDb,
-                 lastSteady, lastSparsePunch,
-                 grSmoothDb, grMemoryDb, relCharge,
-                 rangeSm.getCurrentValue(), feedbackAmt };
+        SmartState fresh;
+        if (smartSnapshot.acquire (fresh))
+            lastSmartState = fresh;
+        return lastSmartState;
+    }
+
+    // Selected presentation dot (0 matte white, 1 warm, 2 Void
+    // Gold). Presentation only -- never read by the DSP. Stored
+    // on the processor so it survives editor close/reopen and is
+    // written into plugin state; old sessions without the
+    // property restore to matte white.
+    int getEditorDot() const noexcept
+    {
+        return juce::jlimit (0, 2, editorDot.load (std::memory_order_relaxed));
+    }
+    void setEditorDot (int dot) noexcept
+    {
+        editorDot.store (juce::jlimit (0, 2, dot),
+                         std::memory_order_relaxed);
     }
 
     struct Preset
@@ -174,6 +193,28 @@ private:
 
     void publishMeters (float grDb, float inRms, float outRms, float crest) noexcept
     {
+        // Coherent Smart Glue snapshot for getSmartState(), filled
+        // here on the audio thread from the steering state itself.
+        auto& smart = smartSnapshot.writeSlot();
+        smart.amount = smartAmt;
+        smart.thresholdDb = targetThreshDb;
+        smart.ratio = targetRatio;
+        smart.kneeDb = targetKneeDb;
+        smart.attackMs = atkMs;
+        smart.releaseMs = relMs;
+        smart.makeupDb = 20.0f * std::log10 (
+            std::max (makeupSm.getCurrentValue(), 1.0e-6f));
+        smart.crushBlend = crushBlendTarget;
+        smart.crest = crestSmooth;
+        smart.grAvgDb = grAvgDb;
+        smart.steady = lastSteady;
+        smart.sparsePunch = lastSparsePunch;
+        smart.grAppliedDb = grSmoothDb;
+        smart.grMemoryDb = grMemoryDb;
+        smart.relCharge = relCharge;
+        smart.rangeCapDb = rangeSm.getCurrentValue();
+        smart.feedbackAmt = feedbackAmt;
+        smartSnapshot.publish();
         auto& frame = meters.writeSlot();
         frame.grDb = grDb;
         frame.inRms = inRms;
@@ -241,6 +282,9 @@ private:
     juce::AudioBuffer<float> wetBuf;
 
     std::atomic<bool> dirty { true };
+    std::atomic<int> editorDot { 0 };
+    mutable gluemaid::TripleBuffer<SmartState> smartSnapshot;
+    mutable SmartState lastSmartState;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GlueMaidAudioProcessor)
 };

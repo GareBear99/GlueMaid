@@ -1,15 +1,26 @@
 # GlueMaid: A Program-Dependent Macro Bus Compressor
 
 
-> **Revision note (2026-12-21, 1.0.0 Alpha):** This revision brings the
-> paper to the complete 1.0.0 Alpha: Smart Glue pattern-adaptive
-> steering replacing the bypass button, the pattern analyzer meter,
-> the CRUSH parallel-crush path first in the button panel, the three
-> presentation dots (matte white, warm, Void Gold), and the
-> lock-free SPSC triple-buffer metering architecture with reproduced
-> stress evidence. An earlier draft described a 4x-oversampled tanh
+> **Revision note (2026-12-21, 1.0.0 Alpha, finish pass):** This
+> revision brings the paper to the complete 1.0.0 Alpha: Smart Glue
+> pattern-adaptive steering replacing the bypass button, the pattern
+> analyzer meter, the CRUSH parallel-crush path first in the button
+> panel, program-dependent dual release (Section 4.8), the Range
+> gain-reduction cap (Section 4.9), switchable feedback detector
+> topology with feedforward as the approved default (Section 4.10),
+> five knobs and six buttons, the GLUEMAID LITE title with
+> translucent-grey LITE, the three Lite colours (matte white, warm,
+> Void Gold — all included in this first Alpha as a bonus; Void
+> Gold full-suite only in following releases; the Plus second
+> colour's full gold plate treatment, shared with BassMaid's
+> eventual gold plate, is planned and not built), and the lock-free
+> SPSC triple-buffer metering architecture with reproduced stress
+> evidence. Pricing ($20 / $99 / $50) is recorded future suite
+> terms only, not an Alpha blocker. An earlier draft described a 4x-oversampled tanh
 > ceiling; that ceiling was retired on 2026-12-20 in favour of
-> first-order ADAA tanh at host rate, and GlueMaid is zero-latency
+> first-order ADAA ceiling at host rate (transparent below
+> -2.5 dBFS after the 2026-12-21 clean-sound audit, Section 4.6),
+> and GlueMaid is zero-latency
 > (0 samples reported and measured). The oversampled ceiling appears
 > below only as retired history, clearly labelled as such. Current
 > measured figures are in docs/BENCHMARK.md and docs/MEASUREMENTS.md;
@@ -26,7 +37,9 @@ control. Turning Glue moves threshold, ratio and knee width together along
 a fixed, measured trajectory, while a crest-factor analysis of the program
 material sets attack and release from the material itself — transient
 material gets a slower attack and faster recovery, sustained material gets
-a lower threshold, slower release and more gain reduction. The detector is
+a lower threshold, slower release and more gain reduction, and the
+release itself is program-dependent per event (dual release: fast
+after isolated peaks, slow under sustained reduction). The detector is
 mean-absolute, stereo-linked, feedforward by default with a
 switchable feedback topology (Section 4.10), and high-pass filtered in the
 sidechain so bass weight does not pump the bus. Smart Glue classifies the
@@ -37,8 +50,10 @@ classification (STEADY, PUNCHY, DENSE, SPARSE or SILENT) so the user can
 see why the glue is reacting as it is. CRUSH, first in the button panel,
 blends a second, much harder parallel compression path underneath the main
 glued signal for measured density without flattening the main path's
-transients. A parallel mix control, an automatic makeup stage and a
-zero-latency first-order ADAA tanh ceiling complete the chain, so the
+transients. A Range control caps main-path gain reduction exactly
+(FULL to 0 dB, CRUSH underneath uncapped). A parallel mix control, an automatic makeup stage and a
+zero-latency first-order ADAA ceiling (transparent below
+-2.5 dBFS) complete the chain, so the
 plugin reports and measures 0 samples of latency: there is no lookahead,
 no oversampling and no linear-phase filter anywhere in the Alpha, and the
 CRUSH path is phase-coherent with the main path by construction. Metering
@@ -73,8 +88,10 @@ blend [4].
 GlueMaid takes that lineage and collapses it into a macro. Instead of
 exposing threshold, ratio, knee, attack and release as five interacting
 controls, it exposes one amount control (Glue), six uniform buttons in
-panel order — CRUSH, Punch, Soft, Clip, Feedback and Smart Glue — a sidechain
-high-pass frequency, a parallel mix and an output trim. There is
+panel order — CRUSH, Punch, Soft, Clip, Feedback and Smart Glue —
+and four further knobs: sidechain high-pass frequency, parallel
+mix, Range cap and output trim (five knobs in total). The title
+panel reads GLUEMAID LITE. There is
 deliberately no bypass button wasting panel space: bypass is a standard
 host command only, warm and bit-identical (Section 5), and Smart Glue sits
 in the place a bypass button would otherwise occupy. The five compressor
@@ -95,7 +112,7 @@ not yet Ableton-proven, with host proof standing before release
 
 ## 2. Literature background
 
-### 2.1 Topology: feedforward detection
+### 2.1 Topology: feedforward by default, switchable feedback
 
 A compressor's sidechain can sense the input (feedforward) or the
 gain-controlled output (feedback). The digital formulation goes back to
@@ -108,10 +125,12 @@ smoothing placement and sidechain filtering [6]. Feedback can correct
 gain-stage inaccuracy and only needs accuracy over a reduced range, but it
 cannot look ahead and cannot limit perfectly; feedforward must be accurate
 over the full input range but behaves predictably and can be analysed
-exactly. GlueMaid is feedforward: the detector reads the dry input, so its
-static curve (Section 4) is a closed-form function of the input level, and
-the measurements in Section 7 verify the implementation against that
-function. The API 2500's NEW/OLD switch is the best-known commercial
+exactly. GlueMaid is feedforward by default: with Feedback off (the default
+and every preset) the detector reads the dry input, so its static
+curve (Section 4) is a closed-form function of the input level, and
+the measurements in Section 7 verify the implementation against
+that function. Feedback on is the switchable alternative of
+Section 4.10, never the default sound. The API 2500's NEW/OLD switch is the best-known commercial
 precedent for treating topology as a voicing choice [4]; GlueMaid originally fixed
 the choice at feedforward for predictability in a macro design; it now
 offers feedback as a switchable topology (Section 4.10), off by default
@@ -222,7 +241,7 @@ channels) produces one gain applied to both channels, so image shift is
 impossible by construction. The cost, discussed in Section 8, is that a
 loud event in one channel ducks the other.
 
-### 2.8 The tanh ceiling: saturation, aliasing, ADAA
+### 2.8 The ceiling: saturation, aliasing, ADAA, transparency
 
 A memoryless nonlinearity such as tanh generates harmonics above Nyquist,
 which fold back as aliasing. Parker, Zavalishin and Le Bivic showed how
@@ -231,7 +250,7 @@ combined with low-order oversampling [11]; Bilbao et al. generalised ADAA
 to higher orders [12], and Esqueda, Bilbao and Välimäki treated aliasing
 reduction for clipped signals specifically [13]. For tanh, the first
 antiderivative is log cosh(x) [14]. GlueMaid's ceiling is first-order
-ADAA tanh running at host rate: it evaluates the antiderivative
+ADAA ceiling running at host rate: it evaluates the antiderivative
 difference between consecutive samples instead of the nonlinearity
 itself, which suppresses aliasing without any oversampling filter and
 therefore without any latency. An earlier build used 4x oversampling
@@ -262,19 +281,22 @@ basis, it is labelled a bench value in this paper and in
                  │  HP 20–250 Hz (per ch) → mean |L|,|R| → envelope │
                  │  crest analysis (peak/RMS windows) → targets     │
                  │  Smart Glue pattern steering (bounded, §4.7)     │
-                 └──────────────────────┬───────────────────────────┘
-                                        │ gain g(t), makeup, mix
- input ──┬── dry ───────────────────────┤
-         ├── wet × g(t) × makeup ───────┤
-         └── CRUSH path (own envelope, ─┴── sum ── output trim ──
-             firmer curve, +9 dB makeup,     ADAA tanh ceiling
-             blended underneath, §4.5)       (host rate) ── output
+                 │  dual release (§4.8) · Range cap (§4.9)          │
+                 └───────▲──────────────────────┬───────────────────┘
+            Feedback on: │ post-GR tap (§4.10)  │ gain g(t) capped
+            (off default)│                      │ by Range, makeup, mix
+ input ──┬── dry ───────────────────────────────┤
+         ├── wet × g(t) × makeup ───────────────┤
+         └── CRUSH path (own envelope, ─────────┴── sum ── output trim ──
+             firmer curve, +9 dB makeup,           ADAA ceiling
+             blended underneath, §4.5,             (host rate) ── output
+             uncapped by Range)
 ```
 
 The audio path is: dry/wet crossfade where the wet path is the input
 scaled by the linked gain g(t) and automatic makeup, plus the CRUSH
 parallel path blended underneath when engaged, then output trim, then
-the optional ADAA tanh ceiling. The detector path never touches the
+the optional ADAA ceiling. The detector path never touches the
 audio. Nothing in the chain delays the signal — there is no lookahead,
 no oversampling filter and no linear-phase filter — so latency is
 0 samples whether or not Clip or CRUSH is engaged, the CRUSH path is
@@ -368,6 +390,13 @@ to protect and pumping is the risk); transient material is attacked more
 slowly relative to its peaks and recovered quickly (punch is the risk).
 Derived targets are themselves smoothed with an 80 ms time constant so
 the compressor's character cannot jump when the crest estimate moves.
+Nominal-label convention: the attack/release figures in this section
+are nominal detector time constants (tau), not t90/t10 step-response
+times and not panel markings — GlueMaid has no attack/release knobs
+to label. Measured step responses (Section 7) read faster than the
+nominal tau because gain smoothing runs at tau/4 (Section 4.2);
+comparisons with rivals' stepped attack/release labels must state
+which convention each side uses.
 
 ### 4.4 Automatic makeup
 
@@ -394,7 +423,7 @@ raise overall level as mix increases; the crossfade law keeps level
 roughly constant across the Mix knob, which suits a macro interface.
 
 CRUSH is the additive counterpart, first in the button panel above Punch,
-Soft, Clip and Smart Glue. The same stereo-linked detector signal feeds a
+Soft, Clip, Feedback and Smart Glue. The same stereo-linked detector signal feeds a
 second envelope and static curve derived from the main targets so it
 tracks the Glue macro: threshold 14 dB lower, ratio three times firmer
 bounded to [6, 12], a narrow 3 dB knee, 1.2 ms attack, 90 ms release
@@ -416,29 +445,57 @@ result with no literature basis claimed (Section 2.6).
 
 ### 4.6 Clip ceiling
 
-With Clip on, the mixed signal passes through a first-order ADAA tanh
-ceiling at host rate. For consecutive input samples x[n−1] and x[n],
-the output is the antiderivative difference
-(log cosh(x[n]) − log cosh(x[n−1])) / (x[n] − x[n−1]), falling back to
-plain tanh at the midpoint when the two samples are nearly equal.
-Plain ADAA alone would not pass quiet material unchanged: for small
-signals the antiderivative difference degenerates to the average of
-consecutive samples, a two-point moving average measured at
--11.75 dB at 20 kHz (48 kHz) with the ceiling nowhere near engaging.
-The shipped stage therefore adds an extrapolation compensation term,
-half the tanh difference between consecutive samples, which is exact
-for small signals and is faded out with a smoothstep between
-|x| = 0.25 and 0.75 so deep saturation keeps pure ADAA and its
-aliasing benefit. Measured small-signal response is flat at
--0.02 dB from 1 to 20 kHz at 44.1-192 kHz. tanh has unity
-small-signal gain and a 0 dBFS asymptote, peaks approach but never
-reach full scale, and because the stage runs at host rate with no
-filter it adds no latency. This replaces the first beta's tanh(1.35x)/tanh(1.35),
-whose normalisation gave roughly +3.8 dB of always-on small-signal
-lift — saturation and loudness wearing a safety feature's name — and
-it also replaces the short-lived 4x-oversampled tanh ceiling, which
-measured lower aliasing but cost reported filter latency. Section 7
-measures all three.
+With Clip on, the mixed signal passes through a first-order ADAA
+ceiling at host rate. The clean-sound audit of 2026-12-21 proved
+the previous always-on tanh(x) ceiling was unintended dirt at
+normal operating levels: a 1 kHz sine at -6 dBFS through Mix Bus
+Glue defaults measured THD -46.0 dB with Clip on versus THD
+-125.1 dB / THD+N -98.5 dB with Clip off, because tanh saturates
+(third harmonic approximately A^2/12) long before any ceiling
+action is needed, and two-tone 19+20 kHz intermodulation products
+measured only -44 dB down. A ceiling must be transparent below
+its threshold and only bend peaks that approach 0 dBFS, so the
+waveshaper is now piecewise: identity for |x| <= 0.75
+(-2.5 dBFS), and above that a C1-continuous soft knee
+y = sign(x)(0.75 + 0.25 tanh((|x|-0.75)/0.25)) whose slope is 1
+at the join and whose asymptote is the 0 dBFS ceiling. Its
+antiderivative is analytic (x^2/2 below the join;
+a|x| + (1-a)^2 log cosh((|x|-a)/(1-a)) above it, a = 0.75,
+offset for continuity), so first-order ADAA (Parker, Zavalishin
+and Le Bivic, DAFx-16) applies unchanged: the output is the
+antiderivative difference over consecutive samples, computed in
+double precision because the float quotient cancels at low
+frequencies (50 Hz THD+N -86.2 dB in float versus -147.7 dB in
+double, identical to Clip off). An extrapolation compensation
+term, half the waveshaper difference between consecutive samples,
+cancels ADAA's midpoint averaging exactly in the identity region
+and fades out with a smoothstep between |x| = 0.75 and 1.25 so
+deep saturation keeps pure ADAA and its aliasing benefit.
+Measured after the fix, Mix Bus Glue defaults: 1 kHz at -6 dBFS
+THD -125.1 dB, THD+N -98.5 dB (identical to Clip off); 50 Hz
+THD+N -147.7 dB (identical to Clip off); 19+20 kHz IMD products
+-159.0/-111.9 dB; small-signal response flat at 0.00 dB from
+20 Hz to 20 kHz; silence in is exact silence out in every state.
+On programme material at preset levels the ceiling now never
+engages (Mix Bus Glue peak -2.78 dBFS on the reference excerpt,
+Clip on and off renders identical in RMS and peak), so the
+approved glue sound is preserved and only the dirt is gone.
+Driven hard (+12 dB output into the ceiling), sample peak never
+exceeds 0 dBFS (-0.01 dBFS measured) and the worst alias bin on a
+driven 10 kHz sine measures -24.4 dB relative to the fundamental
+(previous always-on tanh ADAA: -26.3 dB at a lower -0.76 dBFS
+peak; plain tanh -16.5 dB; the retired 4x-oversampled ceiling
+-99.4 dB at the cost of reported filter latency). True-peak
+(inter-sample) level of a driven 9970 Hz sine estimates
++1.52 dBTP by the ARC Bench BS.1770-style estimator: the ceiling
+is a sample-peak ceiling, honestly labelled, not a true-peak
+limiter. Oversampling to fix that would break the zero-latency
+ruling, and second-order ADAA for tanh-class shapes needs
+dilogarithm numerics and adds a half-sample delay; both were
+researched and rejected for this design (Section 2.8). This
+replaces the first beta's tanh(1.35x)/tanh(1.35), whose
+normalisation gave roughly +3.8 dB of always-on small-signal
+lift, and the short-lived 4x-oversampled tanh ceiling.
 
 ### 4.7 Smart Glue and the pattern analyzer
 
@@ -993,8 +1050,10 @@ under +12 dB of drive (peaks −0.33 dBFS at 1 kHz and −0.76 dBFS at
 response is flat at −0.02 dB from 1 to 20 kHz (the compensated ADAA
 of Section 4.6; uncompensated ADAA measured −11.75 dB at 20 kHz),
 and its strongest
-alias bin on a driven 10 kHz sine measures −26.3 dB relative
-to the fundamental, against −16.5 dB for plain tanh under identical
+alias bin on a driven 10 kHz sine measures −24.4 dB relative
+to the fundamental (transparent-below--2.5 dBFS ceiling,
+Section 4.6; the previous always-on tanh ADAA measured −26.3 dB
+at a lower peak), against −16.5 dB for plain tanh under identical
 conditions and −21.8 dB for the original un-oversampled clipper. The
 retired 4x-oversampled ceiling reached −99.4 dB on the same test but
 reported filter latency; zero latency is the ruling, and that trade is
@@ -1133,9 +1192,9 @@ Section 5 and the stress evidence above.
 | Sidechain filter | External key input | — | — | THRUST tilt | Built-in HP 20–250 Hz |
 | Stereo link | Loudest wins | Lat/vert mode | Linked | Variable 0–100 % | Fully linked, mean detector |
 | Parallel mix | — | — | — | 2500+ blend | Crossfade Mix + CRUSH parallel path |
-| Gain-reduction cap | Range in Ableton/Cytomic Glue (-70 full, 0 none) | — | — | — | Range -70 (FULL) to 0 dB, main path capped exactly, CRUSH underneath uncapped (§4.9) |
+| Gain-reduction cap | — (hardware) | — | — | — | Range -70 (FULL) to 0 dB, main path capped exactly, CRUSH underneath uncapped (§4.9) |
 | Makeup | Manual ± | Manual | Manual | Manual | Automatic, ≤ +7 dB |
-| Ceiling | — | — | Limiter section | — | Zero-latency ADAA tanh, switchable |
+| Ceiling | — | — | Limiter section | — | Zero-latency ADAA, transparent below -2.5 dBFS, switchable |
 | Pattern adaptation | Auto release | Auto timing curves | Auto recovery | — | Smart Glue bounded steering + pattern analyzer |
 | Latency | Analogue | Analogue | Analogue | Analogue | 0 samples, reported and measured |
 
@@ -1144,9 +1203,23 @@ modelling. It borrows their shared ideas — soft knee, program-dependent
 release, detector filtering, linked gain — and trades their stepped,
 expert control sets for a macro that cannot be set to a nonsensical
 combination. Against the modern software rivals researched for the Alpha
-audit (Cytomic The Glue, FabFilter Pro-C 2, SSL Native Bus Compressor 2,
-UAD API 2500, Waves SSL G-Master; prices and features as researched
-2026-12-21, not measured by us), GlueMaid Lite beats them on being free
+audit (Cytomic The Glue US$99 [19]; FabFilter Pro-C 2 US$179 list
+[20]; SSL Native Bus Compressor 2 US$149 list, frequently on sale,
+with 2x/4x oversampling that introduces delay compensation rather
+than unconditional zero latency [21]; UAD API 2500 US$199 list,
+US$49 in the December 2026 holiday sale [22]; Waves SSL G-Master
+Buss Compressor US$149 list, about US$35 on its regular sale [23];
+prices and features as researched 2026-12-21, not measured by us),
+Range conventions differ and are stated exactly: Cytomic The Glue
+Range runs 0 to Full at -82 dB [19]; Ableton Glue Compressor Range
+runs -70 dB (full, hardware-emulating around -60 to -70) to 0 dB
+(no compression), the same negative convention GlueMaid follows,
+with typed positive magnitudes also accepted in GlueMaid's editor
+[24]; FabFilter Pro-C 2's Range limits maximum gain change over a
+0-60 dB magnitude and it also offers Auto Release and
+program-dependent curves, acknowledged here as prior art for both
+ideas [20]. GlueMaid's Range is an original implementation of the
+cap behaviour, not a copy of any rival's circuit or code. GlueMaid Lite beats them on being free
 and standalone, on unconditional zero latency with no
 lookahead/oversampling trade, on Smart Glue pattern adaptation and the
 pattern analyzer, and on one-button CRUSH density first in the panel. It
@@ -1207,8 +1280,12 @@ compression, and Section 9 lists those limits plainly.
   dedicated limiter (MeterMaid's territory) for that.
 - **Latency** is 0 samples, reported and measured, with Clip on or off;
   the cost of that ruling is aliasing performance, since the ADAA
-  ceiling measures −26.3 dB of alias suppression on the driven 10 kHz
-  test where the retired oversampled ceiling measured −99.4 dB.
+  ceiling measures −24.4 dB of alias suppression on the driven 10 kHz
+  test where the retired oversampled ceiling measured −99.4 dB, and
+  its sample-peak ceiling does not bound true-peak level on driven
+  high-frequency material (+1.52 dBTP estimated at 9970 Hz). In
+  exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
+  1 kHz defaults, identical to Clip off) at zero latency.
 - **Host verification** at the time of writing is render-based
   (pedalboard) plus live editor captures and the build matrix; the
   1.0.0 Alpha is not released and not Ableton-proven yet. Ableton Live
@@ -1312,6 +1389,32 @@ https://aes.org/publications/elibrary/elibrary-page/?id=4505
 Audibility Versus Measurement," *AES UK 12th Conference: The Measure
 of Audio*, paper MOA-05, April 1997.
 https://aes.org/publications/elibrary/elibrary-page/?id=7077
+
+[19] Cytomic, *The Glue — Operation and Installation Manual*
+(Range 0 to Full, -82 dB; US$99).
+https://www.scribd.com/document/527485903/TheGlue-Manual
+
+[20] FabFilter, *FabFilter releases Pro-C 2 compressor plug-in*
+(Range limits maximum gain change, Auto Release, program-dependent
+curves, US$179 list).
+https://www.fabfilter.com/press/1440572940/fabfilter-releases-fabfilter-pro-c-2-compressor-plug-in
+
+[21] SoundShaper, *SSL Native Bus Compressor 2 Review* (US$149 list,
+sale pricing, oversampling delay compensation; checked 2026-12).
+https://www.soundshaper.org/blog/ssl-native-bus-compressor-2-review
+
+[22] Universal Audio, *API 2500 Bus Compressor* (US$199 list,
+US$49 holiday sale December 2026).
+https://www.uaudio.com/products/api-2500-bus-compressor
+
+[23] Waves, *Mix Bus Plugin Sale / SSL G-Master Buss Compressor*
+(US$149 MSRP, US$34.99 sale).
+https://www.waves.com/mix-bus-plugins
+
+[24] Ableton Glue Compressor Range behaviour as documented in
+secondary manual summaries (Range -70 to 0 dB; -60 to -70 dB
+hardware emulation; 0 dB no compression).
+https://mixlock.app/glue-guide.html
 
 Manufacturer manuals [1]–[4], [7], [8], [10] and trade press [9] are cited
 for what those documents themselves state; where a mechanism (for example

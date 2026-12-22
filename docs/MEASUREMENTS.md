@@ -15,6 +15,15 @@ complete 1.0.0 Alpha measurements (Smart Glue, CRUSH, pattern
 analyzer, presets, lock-free stress evidence) are in
 `docs/BENCHMARK.md` and Section 7 of `docs/PAPER.md`; this document
 remains the dated core-DSP measurement record it describes.
+Everything below is pre-dual-release, pre-Range and pre-Feedback
+(2026-12-20 core DSP) unless a section says otherwise: timing and
+release figures in particular predate the dual release and must not
+be read as current release behaviour. CPU alignment: the ~160x
+realtime figure at the end is 35 s through the pedalboard render
+host; BENCHMARK.md's ~90x is 14 s of music on the bench machine.
+Block-size figures below (32/512/4096, burst train) and
+BENCHMARK.md's (16/64/512/8192, settled sine/music) are different
+signals and methods, both labelled.
 
 ## The frozen-controls fault, measured on the original build
 
@@ -72,7 +81,7 @@ Glue 100 is deliberately extreme (threshold about -34 dB on sustained
 material, 4:1): it is a smash setting, not a mix-bus setting. The
 factory presets top out at Glue 85 (Parallel Smash, Mix 35 %).
 
-## Timing (level step -30 -> -3 dBFS, 1 kHz)
+## Timing (level step -30 -> -3 dBFS, 1 kHz) — pre-dual-release, dated
 
 Time to 90 % of settled gain change (an exponential with time constant
 tau reaches 90 % at 2.3*tau):
@@ -134,8 +143,10 @@ ceiling engagement on already-mastered material, as intended.
 
 ## Editor
 
-Standalone build launches and renders the editor (screenshot in README,
-`assets/editor.png`): clean white marble panel with balanced gold gloss
+Standalone build launches and renders the editor (screenshots in
+README, recaptured at final HEAD in all three colours): GLUEMAID
+LITE title, five knobs incl. Range, six buttons incl. Feedback,
+clean white marble panel with balanced gold gloss
 trim and knob bezels, boxed MAID wordmark, cyber-angle toggle box,
 knobs with unit readouts, preset selector, GR bar meter, tooltips,
 960x625 by default and resizable from 800x521 to 1440x938. Metering is
@@ -160,10 +171,13 @@ no-latency ruling. Re-measured through the rebuilt Linux VST3
   shipped ceiling adds an extrapolation compensation term (half the
   tanh difference, exact for small signals, faded out between
   |x| = 0.25 and 0.75 so deep saturation keeps pure ADAA). Measured
-  response is now flat at -0.02 dB at 1/5/10/15/20 kHz at 44.1, 48,
-  96 and 192 kHz; the -0.02 dB is tanh's own gentle compression.
+  response was flat at -0.02 dB at 1/5/10/15/20 kHz (tanh's own
+  gentle compression); after the 2026-12-21 transparent-ceiling
+  fix it measures 0.00 dB at 20 Hz-20 kHz (48 kHz harness).
 - Aliasing, 10 kHz sine under hard drive: strongest alias bin
-  -26.3 dB relative to fundamental, against -16.5 dB for plain tanh
+  -24.4 dB relative to fundamental after the transparent-ceiling
+  fix (-26.3 dB for the previous always-on tanh ADAA at a lower
+  peak), against -16.5 dB for plain tanh
   under identical conditions. The retired 4x-oversampled ceiling
   measured -99.4 dB but reported filter latency; that trade is now
   explicitly rejected in favour of zero latency.
@@ -175,3 +189,10 @@ no-latency ruling. Re-measured through the rebuilt Linux VST3
   and -28.4 dB (Iron Coronation) below dry at identical RMS. Before
   the transparency fix it measured about -17 dB, most of which was
   the unintended high-frequency dulling, not glue.
+
+## Clean-sound audit (2026-12-21)
+
+See docs/BENCHMARK.md clean-sound section and PAPER Section 4.6:
+THD 1 kHz defaults -46.0 dB before, -125.1 dB after; silence
+exact; driven alias -24.4 dB rel. fundamental; true-peak
+estimate +1.52 dBTP on driven 9970 Hz (sample-peak ceiling).

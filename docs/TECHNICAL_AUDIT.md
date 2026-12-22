@@ -13,9 +13,15 @@ structure so readers can compare plugins apples-to-apples.
   `tools/measure_gluemaid.py` — pedalboard measurement harness
 
 ## Current state (1.0.0 Alpha, 2026-12-21)
-- Editor: clean white marble panel, balanced gold gloss trim and knob
-  bezels, boxed MAID wordmark, cyber-angle toggle box; 960x625 default,
-  resizable 800x521 to 1440x938.
+- Editor: GLUEMAID LITE title (LITE translucent grey), clean white
+  marble panel, balanced gold gloss trim and knob bezels, boxed MAID
+  wordmark, cyber-angle toggle box; 960x625 default, resizable
+  800x521 to 1440x938. Five knobs (Glue, SC HP, Mix, Range, Output),
+  six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue).
+  Selected dot persists in state; Range typed entry accepts
+  FULL / -6 / -6 dB; pattern/spectrum/readouts decay when no new
+  audio arrives instead of freezing; getSmartState reads a
+  triple-buffered snapshot published by the audio thread.
 - Clip ceiling: zero-latency first-order ADAA tanh at host rate; the
   plugin reports and measures 0 samples of latency. The earlier
   4x-oversampled ceiling is retired.
@@ -29,9 +35,33 @@ structure so readers can compare plugins apples-to-apples.
   N/A when Smart Glue is off; three dots (matte white, warm, Void
   Gold) included in this first Alpha as a bonus.
 - Packaged builds are unsigned and not notarized; the Alpha is not
-  released and not Ableton-proven yet. Approved Maid pricing:
-  individual Plus $20 USD, suite $99 USD, holiday sale $50 USD;
-  GlueMaid Lite free and standalone.
+  released and not Ableton-proven yet. GlueMaid Lite free and
+  standalone, keeping Range, Feedback and dual release.
+
+Colour direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
+three colours in this first Alpha — matte white first, warm second,
+Void Gold third — as a bonus. In following releases Void Gold comes
+only with the full Maid suite. BassMaid eventually gets a full gold
+plate, and that same full gold plate treatment goes on the second
+colour for Plus GlueMaid: Plus second colour = full gold plate
+(planned, not built; there is no gold-plate artwork in this repo
+yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
+panel geometry and control layout exactly and changes only the
+second colour's plate material to the full gold plate; its visual
+design needs Gary's eye approval on stills before it is built or
+claimed. The editor title reads GLUEMAID LITE, with LITE in
+translucent grey next to the wordmark. On the full version the
+Void Gold theme treatment replaces that Lite spot: VOID GOLD in
+the original gold, no LITE. The switch is the GLUEMAID_PLUS build
+flag (CMake option, default off); today it gates only that title
+spot, and no Plus build ships until real Plus features exist.
+
+Recorded future suite terms only (Gary, 2026-12-21: the price is
+irrelevant until the suite is complete): individual Plus plugins
+$20 USD, the complete Maid suite $99 USD, and the suite on sale for
+$50 USD every holiday. Pricing, pickup and payment are not Alpha
+finish blockers; the finish order is plugin completeness, proof,
+release, then suite completion.
 
 ## Build
 `.github/workflows/build.yml` runs on any `v*` tag (or manual dispatch).

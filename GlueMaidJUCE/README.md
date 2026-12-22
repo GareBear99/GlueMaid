@@ -1,6 +1,7 @@
 GlueMaid (JUCE) — Automatic Bus Glue / Smart Compressor
 
-Controls (button panel order: CRUSH, Punch, Soft, Clip, Smart Glue):
+Controls (five knobs: Glue, SC HP, Mix, Range, Output; six buttons
+in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
 - CRUSH: parallel crushed path blended underneath the main glue
   (threshold 14 dB lower, 1.2 ms attack, ratio three times firmer
   bounded 6:1-12:1, +9 dB makeup, ~120 ms blend ramp, zero latency;
@@ -11,6 +12,15 @@ Controls (button panel order: CRUSH, Punch, Soft, Clip, Smart Glue):
 - Soft: wider knee, lower ratio, slower timing
 - SC HP (20–250 Hz): sidechain highpass to avoid low-end pumping
 - Mix (0–100 %): parallel dry/wet blend
+- Range (−70…0 dB, FULL default): ceiling on main-path gain
+  reduction; −6 dB caps reduction at 6 dB exactly, CRUSH underneath
+  uncapped, every preset FULL, typed entry accepts FULL / −6 / −6 dB
+- Feedback: switchable feedback detector topology (post-gain-
+  reduction sensing, softer effective ratio), off by default and in
+  every preset; off is the approved feedforward sound
+- Program-dependent dual release: fast recovery after isolated
+  peaks, slow release under sustained gain reduction (always on,
+  part of Lite)
 - Output (−24…+24 dB): output trim
 - Clip: zero-latency first-order ADAA tanh ceiling at 0 dBFS (unity
   small-signal gain; the plugin reports and measures 0 samples of latency)
@@ -25,16 +35,42 @@ Seven factory presets (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage) are exposed as host
 programs and in the editor preset selector.
 
-Editor: clean white marble panel with balanced gold gloss trim and knob
-bezels, boxed MAID wordmark and a cyber-angle toggle box. The editor
+Editor: GLUEMAID LITE title (LITE in translucent grey next to the
+wordmark), clean white marble panel with balanced gold gloss trim
+and knob bezels, boxed MAID wordmark and a cyber-angle toggle box.
+The selected dot persists in plugin state; meters, pattern and
+spectrum decay to rest when the host stops feeding audio. The editor
 opens at 960x625 and resizes from 800x521 to 1440x938, with three
 presentation dots under the visualizer's left corner (matte white,
 warm, Void Gold; all three included in this first Alpha as a bonus,
 Void Gold full-suite only in following releases). Version
 1.0.0 Alpha, not released and not yet Ableton-proven; packaged builds
-are unsigned. Approved Maid pricing: individual Plus plugins
-$20 USD, complete suite $99 USD, suite $50 USD on holiday sale;
-GlueMaid Lite is free and standalone.
+are unsigned. GlueMaid Lite is free and standalone.
+
+Colour direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
+three colours in this first Alpha — matte white first, warm second,
+Void Gold third — as a bonus. In following releases Void Gold comes
+only with the full Maid suite. BassMaid eventually gets a full gold
+plate, and that same full gold plate treatment goes on the second
+colour for Plus GlueMaid: Plus second colour = full gold plate
+(planned, not built; there is no gold-plate artwork in this repo
+yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
+panel geometry and control layout exactly and changes only the
+second colour's plate material to the full gold plate; its visual
+design needs Gary's eye approval on stills before it is built or
+claimed. The editor title reads GLUEMAID LITE, with LITE in
+translucent grey next to the wordmark. On the full version the
+Void Gold theme treatment replaces that Lite spot: VOID GOLD in
+the original gold, no LITE. The switch is the GLUEMAID_PLUS build
+flag (CMake option, default off); today it gates only that title
+spot, and no Plus build ships until real Plus features exist.
+
+Recorded future suite terms only (Gary, 2026-12-21: the price is
+irrelevant until the suite is complete): individual Plus plugins
+$20 USD, the complete Maid suite $99 USD, and the suite on sale for
+$50 USD every holiday. Pricing, pickup and payment are not Alpha
+finish blockers; the finish order is plugin completeness, proof,
+release, then suite completion.
 
 RT-safe:
 - No allocations, mutexes, file IO or FFT in processBlock; oversized

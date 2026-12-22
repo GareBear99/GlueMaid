@@ -12,10 +12,43 @@ released and not Ableton-proven yet**: Ableton Live proof on Gary's
 Mac stands before the first Alpha release. This first release
 includes all three dots — matte white, warm and Void Gold — as a
 bonus; in following releases Void Gold comes only with the full Maid
-suite. Approved Maid pricing: individual Plus plugins $20 USD, the
-complete Maid suite $99 USD, the suite on sale for $50 USD every
-holiday. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
+suite. Pricing ($20 individual Plus / $99 suite / $50 holiday sale)
+is recorded future suite terms only and is not an Alpha blocker:
+the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Finish pass (2026-12-21, local, not released)
+
+- Clean-sound fix (Gary: "clean clean sound, correctly done"):
+  the always-on tanh ceiling measured THD -46.0 dB at 1 kHz
+  defaults; it is now a transparent-below--2.5 dBFS ADAA ceiling
+  (identity, then C1 soft knee to 0 dBFS, double precision).
+  After: THD -125.1 dB / THD+N -98.5 dB at 1 kHz, 50 Hz THD+N
+  -147.7 dB, IMD 19+20 kHz products -159.0/-111.9 dB, silence
+  exact, programme renders at preset levels identical Clip
+  on/off. Driven alias -24.4 dB rel. fundamental; sample-peak
+  ceiling only (+1.52 dBTP estimated driven 9970 Hz).
+
+- **GLUEMAID LITE title.** LITE now sits next to the title wordmark
+  in translucent grey, readable in all three colours and never
+  competing with the gold; no panel layout change. There is no Plus
+  GLUEMAID_PLUS build flag (default off) puts the Void Gold
+  treatment in that title spot on the full version instead of
+  LITE; it gates presentation only today and no Plus build ships
+  until real Plus features land.
+- **Editor safe fixes, no sound or layout change.** The selected
+  dot persists in plugin state (old sessions restore to matte
+  white); Range typed entry accepts FULL, -6 and -6 dB and keeps
+  the current value on unparseable text; readouts, pattern meter
+  and Void Gold spectrum decay to rest when the host stops feeding
+  audio instead of freezing the last frame; getSmartState now
+  reads a triple-buffered snapshot published by the audio thread,
+  removing the verification data race.
+- **Colour direction recorded exactly.** Lite Alpha: matte white,
+  warm, Void Gold. Void Gold full-suite only in following
+  releases. BassMaid eventually gets a full gold plate; that
+  treatment goes on the second colour for Plus GlueMaid (planned,
+  not built, Gary eye approval on stills before building).
 
 ### The Alpha, complete
 
@@ -76,8 +109,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   limits; the pattern analyzer meter sits clean near the bottom in
   the footer section, off the rim, and greys out with N/A when Smart
   Glue is off.
-- **CRUSH first in the button panel**, above Punch, Soft, Clip and
-  Smart Glue, all five uniform: a parallel crushed path blended
+- **CRUSH first in the button panel**, above Punch, Soft, Clip,
+  Feedback and Smart Glue, all six uniform (historical note: CRUSH
+  landed when the panel had five buttons; Feedback became the
+  sixth later in this same Alpha): a parallel crushed path blended
   underneath the main glue, measured denser on The Final Decree
   (RMS +0.86 dB, peak +0.57 dB, crest −0.29 dB).
 - **Live spectrum equalizer in Void Gold specifically.** In the

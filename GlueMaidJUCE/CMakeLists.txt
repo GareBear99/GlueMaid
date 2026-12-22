@@ -51,7 +51,16 @@ target_sources(GlueMaid PRIVATE
     Source/LockFree.h
 )
 
+# Plus/full edition flag. Default OFF = GlueMaid Lite (grey LITE
+# title spot). ON puts the Void Gold treatment in that title spot
+# instead. It gates presentation only today: do not ship a Plus
+# build until the real Plus features (external sidechain,
+# lookahead, full sidechain EQ, AAX, gold-plate second colour)
+# exist and are proven. See docs/ROADMAP.md.
+option(GLUEMAID_PLUS "Build the Plus/full edition title treatment" OFF)
+
 target_compile_definitions(GlueMaid PRIVATE
+    GLUEMAID_PLUS=$<BOOL:${GLUEMAID_PLUS}>
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0

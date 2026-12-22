@@ -705,64 +705,99 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     const float grDbBlock = grAcc / (float) n;
     const float inRmsBlock = std::sqrt ((float) (inSq / (double) n));
 
-    // Zero-latency soft-clip ceiling: first-order ADAA tanh at host rate.
-    // y = tanh(x) has antiderivative F(x) = log(cosh(x)); ADAA evaluates
-    // (F(x) - F(xPrev)) / (x - xPrev), which antialiases the harmonics
-    // with no oversampling filter and therefore no latency. Unity
-    // small-signal gain, 0 dBFS ceiling. (The original tanh(1.35x)/
-    // tanh(1.35) added ~+3.8 dB of always-on lift; PAPER §5. The 4x
-    // oversampled version that replaced it reported filter latency;
-    // Gary's ruling is no latency, so ADAA replaces oversampling.)
+    // Zero-latency soft-clip ceiling: first-order ADAA at host rate.
+    // Clean-sound audit 2026-12-21 proved the previous always-on
+    // tanh(x) ceiling was unintended dirt at normal operating
+    // levels: 1 kHz at -6 dBFS through Mix Bus Glue defaults
+    // measured THD -46.0 dB with Clip on versus THD -125.1 dB /
+    // THD+N -98.5 dB with Clip off, because tanh saturates
+    // audibly (third harmonic ~A^2/12) long before any ceiling
+    // action is needed. A ceiling must be transparent below its
+    // threshold and only bend peaks that approach 0 dBFS, so the
+    // waveshaper is now piecewise: identity for |x| <= 0.75
+    // (-2.5 dBFS), and above that a C1-continuous soft knee
+    //   y = sign(x) * (0.75 + 0.25 * tanh((|x| - 0.75) / 0.25))
+    // whose slope is 1 at the join and whose asymptote is the
+    // 0 dBFS ceiling. Its antiderivative is analytic
+    // (x^2/2 below the join; a*x + (1-a)^2*log(cosh((x-a)/(1-a)))
+    // above it, a = 0.75, offset for continuity), so the same
+    // first-order ADAA antialiasing (Parker, Zavalishin & Le Bivic,
+    // DAFx-16) applies with no oversampling filter and therefore
+    // no latency. Unity small-signal gain, 0 dBFS ceiling.
     //
-    // Plain ADAA1 has a defect the first measurements missed: it is the
-    // average of tanh over the sample interval, i.e. an estimate of tanh
-    // at the interval midpoint. For small signals that degenerates to
-    // (x + xPrev) / 2, a two-point moving average that measured -2.0 dB
-    // at 10 kHz, -5.1 dB at 15 kHz and -11.8 dB at 20 kHz (48 kHz,
-    // -20 dBFS sine, Clip on) — the always-on ceiling was dulling every
-    // mix. The compensation term below extrapolates the midpoint estimate
-    // to the current sample by adding half the tanh difference, which is
-    // exact for small signals (response flat to 20 kHz) and is faded out
-    // between |x| = 0.25 and 0.75, so deep saturation keeps pure ADAA
-    // and its aliasing benefit where that benefit actually matters.
+    // Plain ADAA1 is the average of the waveshaper over the sample
+    // interval, i.e. an estimate at the interval midpoint; for
+    // small signals that degenerates to (x + xPrev) / 2, a
+    // two-point moving average that dulls the top octave. The
+    // compensation term below extrapolates the midpoint estimate
+    // to the current sample by adding half the waveshaper
+    // difference, which is exact in the identity region (response
+    // flat to 20 kHz) and is faded out between |x| = 0.75 and
+    // 1.25, so deep saturation keeps pure ADAA and its aliasing
+    // benefit where that benefit actually matters.
     if (clipOn)
     {
-        auto logCosh = [] (float x)
+        // Double precision throughout the ceiling: in float, the
+        // ADAA quotient (F(x)-F(prev))/(x-prev) cancels badly at
+        // low frequencies where dx is tiny -- measured THD+N
+        // -86.2 dB on a 50 Hz tone in the identity region versus
+        // -147.7 dB with Clip off. In double the quotient is exact
+        // to float output precision and the identity region is
+        // bit-transparent in practice.
+        constexpr double a = 0.75;        // identity below -2.5 dBFS
+        constexpr double kneeW = 1.0 - a; // soft-knee width to ceiling
+        auto logCosh = [] (double x)
         {
-            const float ax = std::abs (x);
+            const double ax = std::abs (x);
             // log(cosh(x)) = |x| + log1p(exp(-2|x|)) - log(2), overflow-safe.
-            return ax + std::log1p (std::exp (-2.0f * ax)) - 0.6931471805599453f;
+            return ax + std::log1p (std::exp (-2.0 * ax)) - 0.6931471805599453;
+        };
+        auto shape = [] (double x)
+        {
+            const double ax = std::abs (x);
+            if (ax <= a) return x;
+            const double y = a + kneeW * std::tanh ((ax - a) / kneeW);
+            return x < 0.0 ? -y : y;
+        };
+        auto antiderivative = [&] (double x)
+        {
+            const double ax = std::abs (x);
+            if (ax <= a) return 0.5 * x * x;
+            // Continuous at |x| = a: a^2/2 + a*(ax-a)
+            //   + kneeW^2 * log(cosh((ax-a)/kneeW)).
+            return 0.5 * a * a + a * (ax - a)
+                 + kneeW * kneeW * logCosh ((ax - a) / kneeW);
         };
 
         for (int ch = 0; ch < numCh; ++ch)
         {
             float* y = wetBuf.getWritePointer (ch);
-            float prev = clipPrev[ch];
-            float prevF = logCosh (prev);
-            float prevTanh = std::tanh (prev);
+            double prev = clipPrev[ch];
+            double prevF = antiderivative (prev);
+            double prevShape = shape (prev);
             for (int i = 0; i < n; ++i)
             {
-                const float x = y[i];
-                const float f = logCosh (x);
-                const float dx = x - prev;
-                const float tanhX = std::tanh (x);
-                float out = (std::abs (dx) > 1.0e-5f)
+                const double x = y[i];
+                const double f = antiderivative (x);
+                const double dx = x - prev;
+                const double shapeX = shape (x);
+                double out = (std::abs (dx) > 1.0e-9)
                                 ? (f - prevF) / dx
-                                : std::tanh (0.5f * (x + prev));
+                                : shape (0.5 * (x + prev));
 
-                const float mag = juce::jmax (std::abs (x), std::abs (prev));
-                float w = clamp01 ((mag - 0.25f) / 0.5f);
-                w = w * w * (3.0f - 2.0f * w); // smoothstep fade to pure ADAA
-                out += (1.0f - w) * 0.5f * (tanhX - prevTanh);
+                const double mag = juce::jmax (std::abs (x), std::abs (prev));
+                double w = juce::jlimit (0.0, 1.0, (mag - a) / 0.5);
+                w = w * w * (3.0 - 2.0 * w); // smoothstep fade to pure ADAA
+                out += (1.0 - w) * 0.5 * (shapeX - prevShape);
 
-                // The compensation can overshoot the tanh asymptote by a
-                // hair on hard steps; the clamp keeps the ceiling honest.
-                y[i] = juce::jlimit (-0.999f, 0.999f, out);
+                // The compensation can overshoot the ceiling asymptote
+                // by a hair on hard steps; the clamp keeps it honest.
+                y[i] = (float) juce::jlimit (-0.999, 0.999, out);
                 prev = x;
                 prevF = f;
-                prevTanh = tanhX;
+                prevShape = shapeX;
             }
-            clipPrev[ch] = prev;
+            clipPrev[ch] = (float) prev;
         }
     }
     else
@@ -813,6 +848,7 @@ void GlueMaidAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     state.setProperty ("currentProgram", currentProgram, nullptr);
+    state.setProperty ("editorDot", getEditorDot(), nullptr);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     copyXmlToBinary(*xml, destData);
 }
@@ -828,6 +864,7 @@ void GlueMaidAudioProcessor::setStateInformation (const void* data, int sizeInBy
         auto tree = juce::ValueTree::fromXml(*xml);
         currentProgram = juce::jlimit (0, getNumPrograms() - 1,
                                        (int) tree.getProperty ("currentProgram", 0));
+        setEditorDot ((int) tree.getProperty ("editorDot", 0));
         apvts.replaceState(tree);
         // replaceState does not reliably fire parameter listeners, so the
         // sidechain coefficients must be refreshed explicitly; mix/output

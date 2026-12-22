@@ -7,25 +7,44 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.0.0-beta.1)'
+        description: 'Release tag to build (e.g. v1.0.0-alpha)'
         required: true
 
 permissions:
   contents: write
 
+env:
+  # Versioned artefact names come from the tag being built, whether
+  # it arrived as a tag push or as the manual-dispatch input.
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout (requested tag on manual dispatch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Lock-free stress test
+        run: |
+          g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
+          /tmp/lockfree_test
+      - name: Measurement harness syntax
+        run: python3 -m py_compile tools/measure_gluemaid.py
+
   build-macos:
+    needs: test
     runs-on: macos-14
     steps:
-      - name: Checkout
+      - name: Checkout (requested tag on manual dispatch)
         uses: actions/checkout@v4
-
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Clone JUCE 8.0.0
         run: git clone --depth 1 --branch 8.0.0 https://github.com/juce-framework/JUCE.git JUCE
-
       - name: Install CMake
         run: brew install cmake
-
       - name: Configure
         run: |
           cmake -S GlueMaidJUCE -B build \
@@ -34,115 +53,114 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
             -Wno-dev
-
       - name: Build VST3 + AU + Standalone
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_AU -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
-
       - name: Verify universal binaries
         run: |
-          echo "=== VST3 ==="
-          file build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3/Contents/MacOS/GlueMaid
-          lipo -info build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3/Contents/MacOS/GlueMaid
-          echo "=== AU ==="
-          file build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid
-          lipo -info build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid
-
-      - name: Package zips
+          for f in build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3/Contents/MacOS/GlueMaid \
+                   build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid \
+                   "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
+            echo "=== $f ==="; file "$f"; lipo -info "$f"
+          done
+      - name: Package versioned zips + checksums
         run: |
           mkdir -p dist
-          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r ../../../../dist/GlueMaid-VST3-macOS-universal.zip GlueMaid.vst3)
-          (cd build/GlueMaid_artefacts/Release/AU && zip -r ../../../../dist/GlueMaid-AU-macOS-universal.zip GlueMaid.component)
-
+          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-VST3-macOS-universal.zip" GlueMaid.vst3)
+          (cd build/GlueMaid_artefacts/Release/AU && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-AU-macOS-universal.zip" GlueMaid.component)
+          (cd build/GlueMaid_artefacts/Release/Standalone && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-Standalone-macOS-universal.zip" GlueMaid.app)
+          (cd dist && shasum -a 256 *.zip > "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt" && cat "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt")
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GlueMaid-macos-universal
-          path: dist/*.zip
-
+          name: GlueMaid-${{ env.RELEASE_TAG }}-macos-universal
+          path: dist/*
       - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/*.zip
-          prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: dist/*
+          prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-linux:
+    needs: test
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
+      - name: Checkout (requested tag on manual dispatch)
         uses: actions/checkout@v4
-
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake libasound2-dev libx11-dev libxext-dev \
             libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
             libfreetype-dev libfontconfig1-dev
-
       - name: Configure (JUCE 8.0.0 via FetchContent)
         run: cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
-
       - name: Build VST3 + Standalone
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
-
-      - name: Package zip
+      - name: Package versioned zips + checksums
         run: |
           mkdir -p dist
-          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r ../../../../dist/GlueMaid-VST3-Linux-x86_64.zip GlueMaid.vst3)
-
+          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-VST3-Linux-x86_64.zip" GlueMaid.vst3)
+          (cd build/GlueMaid_artefacts/Release/Standalone && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-Standalone-Linux-x86_64.zip" GlueMaid)
+          (cd dist && sha256sum *.zip > "GlueMaid-${RELEASE_TAG}-Linux-SHA256SUMS.txt" && cat "GlueMaid-${RELEASE_TAG}-Linux-SHA256SUMS.txt")
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GlueMaid-linux-x86_64
-          path: dist/*.zip
-
+          name: GlueMaid-${{ env.RELEASE_TAG }}-linux-x86_64
+          path: dist/*
       - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/*.zip
-          prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: dist/*
+          prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-windows:
+    needs: test
     runs-on: windows-2022
     steps:
-      - name: Checkout
+      - name: Checkout (requested tag on manual dispatch)
         uses: actions/checkout@v4
-
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Configure (JUCE 8.0.0 via FetchContent)
         run: cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
-
       - name: Build VST3 + Standalone
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
-
-      - name: Package zip
+      - name: Package versioned zips + checksums
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 -DestinationPath dist/GlueMaid-VST3-Windows-x86_64.zip
-
+          Compress-Archive -Path build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 -DestinationPath "dist/GlueMaid-$env:RELEASE_TAG-VST3-Windows-x86_64.zip"
+          Compress-Archive -Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe -DestinationPath "dist/GlueMaid-$env:RELEASE_TAG-Standalone-Windows-x86_64.zip"
+          Get-ChildItem dist/*.zip | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content "dist/GlueMaid-$env:RELEASE_TAG-Windows-SHA256SUMS.txt"
+          Get-Content "dist/GlueMaid-$env:RELEASE_TAG-Windows-SHA256SUMS.txt"
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GlueMaid-windows-x86_64
-          path: dist/*.zip
-
+          name: GlueMaid-${{ env.RELEASE_TAG }}-windows-x86_64
+          path: dist/*
       - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/*.zip
-          prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: dist/*
+          prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

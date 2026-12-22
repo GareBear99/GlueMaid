@@ -1,9 +1,13 @@
 # GlueMaid — itch.io / KVR release packet (prepared, NOT published)
 
 Status: prepared 2026-12-20, updated 2026-12-21 for 1.0.0 Alpha.
-Nothing here has been submitted or published. Approved Maid pricing:
-individual Plus plugins $20 USD, complete suite $99 USD, suite
-$50 USD on holiday sale; GlueMaid Lite is free and standalone. The
+Nothing here has been submitted or published. GlueMaid Lite is free
+and standalone. Recorded future suite terms only (Gary, 2026-12-21: the price is
+irrelevant until the suite is complete): individual Plus plugins
+$20 USD, the complete Maid suite $99 USD, and the suite on sale for
+$50 USD every holiday. Pricing, pickup and payment are not Alpha
+finish blockers; the finish order is plugin completeness, proof,
+release, then suite completion. The
 current build is version 1.0.0 Alpha, unsigned and not notarized,
 not released and not Ableton-proven yet, so the macOS and Windows CI
 builds have no green run behind them yet and Ableton proof stands
@@ -14,9 +18,12 @@ before release.
 - **Title:** GlueMaid — Automatic Bus Glue
 - **Classification:** Tools / Audio plugin (closest itch category at publish time)
 - **Cover:** `assets/cover.jpg` (1260×1000, title words on cover)
-- **Description-top preview:** `assets/editor.png`, the current editor
-  screenshot (clean white marble panel, balanced gold gloss, boxed MAID
-  wordmark, cyber-angle toggle box, 960x625 default size)
+- **Description-top preview:** `assets/editor.png`, recaptured from
+  the current build (GLUEMAID LITE title, five knobs incl. Range,
+  six buttons incl. Feedback, 960x625); `assets/editor-warm.png` and
+  `assets/editor-void-gold.png` are the other two Lite Alpha colours.
+  Preview note: stills are real editor captures playing programme
+  material, not mockups; re-verify against the publish build.
 - **Tags (10):** audio-plugin, vst3, compressor, mixing, mastering,
   drum-bus, mix-bus, music-production, juce, dynamics
   (GlueMaid Lite is free and standalone, so no price tag is claimed
@@ -32,9 +39,13 @@ before release.
 
 Glue moves threshold, ratio and knee together while the detector reads
 your program's crest factor and sets attack and release from the material
-itself. Stereo-linked gain reduction (the image never shifts), sidechain
-high-pass so bass weight doesn't pump the bus, parallel Mix for New York
-style blend, automatic makeup, and a zero-latency ADAA tanh ceiling.
+itself, with program-dependent dual release. Stereo-linked gain
+reduction (the image never shifts), sidechain high-pass so bass weight
+doesn't pump the bus, parallel Mix for New York style blend, Smart
+Glue pattern adaptation, CRUSH parallel density, a Range ceiling on
+gain reduction, switchable Feedback detector topology, automatic
+makeup, and a zero-latency ADAA tanh ceiling. Lite includes all
+three colours in this first Alpha: matte white, warm and Void Gold.
 GlueMaid reports and measures 0 samples of latency, so it sits on a bus
 or a parallel chain without shifting timing against other tracks.
 
@@ -83,13 +94,13 @@ gate closes first.)
 
 ## Pre-publish checklist
 
-- [ ] Pricing decision made (free / paid / bundle)
+- [x] Pricing recorded as future suite terms only; not an Alpha blocker
 - [ ] Host gates green in Ableton Live (AU + VST3, Intel Mac mini) and Reaper
 - [ ] macOS signing/notarization decision
-- [x] Editor screenshot from the real plugin (not a mock) for README +
-      listing — `assets/editor.png` shows the current clean white marble
-      and balanced gold editor; refresh it only if the editor changes
-      again before publish
+- [x] Editor screenshots from the real plugin (not a mock) for README +
+      listing — all three colours recaptured at current HEAD with five
+      knobs, six buttons and the GLUEMAID LITE title; refresh again if
+      the editor changes before publish
 - [x] A/B listening renders made and level-matched during the
       measurement pass (recorded in `docs/MEASUREMENTS.md`)
 - [ ] Final before/after audio re-rendered from the publish build,

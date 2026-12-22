@@ -1,6 +1,9 @@
 # Release Gates
 
 A release is only green when every gate below has evidence attached.
+Version: 1.0.0 Alpha. Finish order: plugin completeness, proof,
+release, then suite completion; pricing/pickup/payment never block
+the Alpha.
 
 ## Gate 1 — Build trust
 - [ ] Universal macOS build (arm64 + x86_64) via `.github/workflows/build.yml`
@@ -20,7 +23,9 @@ A release is only green when every gate below has evidence attached.
 
 ## Gate 3 — RT / performance trust
 - [x] 32-sample buffer stable (rendered, block-size invariance measured)
-- [ ] 192 kHz stable
+- [x] 192 kHz render stable (settled within 0.001 dB RMS, latency 0;
+      BENCHMARK.md/PAPER.md) — 192 kHz in a real host session still
+      owed under Gate 2
 - [ ] 30-minute session without dropouts
 
 ## Gate 4 — UX trust
@@ -30,10 +35,18 @@ A release is only green when every gate below has evidence attached.
 - [x] Lock-free audio/UI: triple-buffered meter snapshot + SPSC GR queue, threaded stress test in tests/lockfree_test.cpp
 - [x] Tooltips + readouts polished (unit readouts %, Hz, dB; GR bar meter)
 - [x] Preset management (7 factory presets, host programs, state restore)
+- [x] Panel final: five knobs incl. Range, six buttons incl. Feedback,
+      GLUEMAID LITE title with translucent-grey LITE, eye-checked
+      stills in all three colours (matte white, warm, Void Gold)
+- [x] Editor finish fixes: selected dot persists in state, Range typed
+      entry FULL / -6 / -6 dB, pattern/spectrum decay on stopped host,
+      getSmartState triple-buffered (no audio-thread data race)
 
 ## Gate 5 — Distribution trust
 - [x] MIT LICENSE shipped
-- [ ] Pricing decision (free / paid / bundle — open, see README)
+- [x] Pricing recorded as future suite terms only ($20 individual
+      Plus / $99 suite / $50 holiday sale); not an Alpha blocker —
+      price is irrelevant until the suite is complete (Gary)
 - [ ] macOS code signing / notarization
 - [ ] Windows signing
 

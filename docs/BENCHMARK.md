@@ -3,7 +3,16 @@
 Measured 2026-12-21 against the real processor and real editor from
 this repo, playing The Final Decree on Mix Bus Glue with bypass off,
 plus processor-only bench renders at 48 kHz. Every number below is
-measured unless labelled researched or estimated. The Alpha is not
+measured unless labelled researched or estimated. Date labels:
+sections measured before the dual-release / Range / Feedback rounds
+landed later on 2026-12-21 are labelled pre-dual where their tables
+predate those features; the dedicated dual, Range and Feedback
+sections are the current truth for those behaviours, and the finish
+pass re-ran the full benchmark at final HEAD (see the finish
+report). CPU figures state their method: the ~90x figure below is
+14 s of music on this bench machine; MEASUREMENTS.md's ~160x is a
+35 s render-host pass — different material and host overhead, both
+labelled, neither a universal CPU claim. The Alpha is not
 released and not Ableton-proven yet; Ableton proof on Gary's Mac
 stands before release. Nothing on the panel is decorative-only: every
 control, button, dot, meter and preset below either changes the sound
@@ -39,7 +48,7 @@ The design follows the primary compressor literature, verified
   F. Esqueda, J. D. Parker and V. Välimäki, "Antiderivative
   Antialiasing for Memoryless Nonlinearities," *IEEE Signal
   Processing Letters*, 24(7), 1049–1053, 2017. The Clip ceiling is
-  first-order ADAA tanh from this work, with our own measured
+  first-order ADAA ceiling from this work, with our own measured
   small-signal compensation (bench result, labelled as ours).
 - P. Frindle, "Are We Measuring the Right Things? Artefact Audibility
   Versus Measurement," *AES UK 12th Conference: The Measure of
@@ -51,7 +60,7 @@ The design follows the primary compressor literature, verified
   the CRUSH recipe itself: its numbers below are our own measured
   bench results, labelled as such.
 
-## Core measurements (measured)
+## Core measurements (measured 2026-12-21, pre-dual/Range/Feedback unless stated)
 
 | Quantity | Result |
 |---|---|
@@ -59,14 +68,14 @@ The design follows the primary compressor literature, verified
 | Frequency response, small signal | −0.02 dB at 20/100/1k/5k/10k/15k/20k Hz |
 | Ceiling, +12 dB drive, 1 kHz | peak −2.56 dBFS, never above 0 dBFS |
 | Ceiling, +12 dB drive, 10 kHz | peak −3.86 dBFS |
-| Aliasing, driven 10 kHz sine | alias bin −26.3 dB rel. fundamental (plain tanh −16.5 dB; retired 4x oversampled −99.4 dB at the cost of latency) |
+| Aliasing, driven 10 kHz sine | alias bin −24.4 dB rel. fundamental, sample peak −0.01 dBFS (previous always-on tanh ADAA −26.3 dB at −0.76 dBFS peak; plain tanh −16.5 dB; retired 4x oversampled −99.4 dB at the cost of latency). ARC alias test on driven 9970 Hz: worst alias −23.9 dBFS, ASR −23.9 dB — FAIL against the −60/−40 bench bar, recorded not fudged; zero latency is Gary's ruling and oversampling is the rejected trade. True-peak estimate +1.52 dBTP on that render: sample-peak ceiling, not true-peak. |
 | Block sizes 16/64/512/8192 | settled RMS −14.564/−14.564/−14.562/−14.562 dBFS (0.002 dB spread) |
 | Mono vs stereo | max sample difference 0.000000 on identical material |
 | State save/recall (program, Glue, CRUSH, Output) | all restored; re-render max difference 0.000000 |
 | Automation step (Glue 20→90 mid-render) | max sample step 0.0684 vs 0.065 natural sine step — no click |
 | CPU | 14 s stereo music rendered in ~0.15 s (~90x realtime, this bench machine) |
 
-## Every control, measured
+## Every control, measured (2026-12-21; Range and Feedback rows point to their dedicated sections)
 
 1 kHz sine at −3 dBFS, settled RMS, Mix Bus Glue defaults −14.56 dBFS:
 
@@ -76,11 +85,13 @@ The design follows the primary compressor literature, verified
 | CRUSH (first button) | Parallel path: threshold 14 dB lower, 1.2 ms attack, ratio 3x firmer (6–12:1), +9 dB makeup, blended underneath; density without flattening the main path's transients | sine −13.79 dBFS (+0.77); music below |
 | Punch | Slower attack, detector HP +30 Hz: transients and low end pass | settled −0.08 dB; timing change is the point |
 | Soft | Wider knee, ratio x0.75, slower timing: vintage-leaning | +1.38 dB settled |
-| Clip | ADAA tanh ceiling, unity on quiet material, 0 dBFS ceiling | off: +0.15 dB settled, peak −10.99 vs −11.21; ceiling table above |
+| Clip | ADAA ceiling, transparent below −2.5 dBFS, 0 dBFS sample-peak ceiling | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |
 | Smart Glue | Continuous crest/density pattern terms steer threshold/ratio/knee/timing/makeup/CRUSH blend within bounds; the pattern meter classifies the result for display. Replaces the bypass button, bypass is host-command only | sine off +1.18 dB; music and audit matrices below |
 | SC HP 20–250 Hz | Detector-only high-pass so bass does not pump the bus | 50 Hz sine: −12.87 dBFS at 20 Hz vs −5.76 at 250 Hz (7.1 dB less GR) |
 | Mix | Parallel dry/wet blend | 0%: −6.99 dBFS (dry, makeup-free) |
 | Output | Trim after makeup/mix, before ceiling | −12 dB → −11.86 dB measured |
+| Range | Ceiling on main-path GR, FULL (−70) to 0 dB, CRUSH uncapped | Dedicated section below: −3 dB mean/max GR exactly 3.00/3.00 dB |
+| Feedback | Switchable feedback detector, off default/presets | Dedicated section below: slope 0.611 → 0.379, effective ratio 2.57 → 1.61 |
 
 Smart/CRUSH matrix, same 14 s Final Decree stretch, Mix Bus Glue
 (measured; a second stretch gave CRUSH RMS +0.86 dB, peak +0.57 dB,
@@ -350,9 +361,14 @@ character calls for it.
 ## Against the top glue compressors
 
 Researched 2026-12-21 (prices/features as researched, not measured
-by us): Cytomic The Glue (US$99), FabFilter Pro-C 2 (about
-US$179–199), SSL Native Bus Compressor 2 (US$99), UAD API 2500,
-Waves SSL G-Master (about US$35 on sale).
+by us; sources in PAPER.md references [19]-[24]): Cytomic The Glue
+(US$99, Range 0 to Full -82 dB), FabFilter Pro-C 2 (US$179 list,
+Range + Auto Release acknowledged), SSL Native Bus Compressor 2
+(US$149 list, frequently on sale, oversampling adds delay
+compensation), UAD API 2500 (US$199 list, US$49 December 2026
+sale), Waves SSL G-Master (US$149 list, about US$35 on sale),
+Ableton Glue Compressor (Range -70 to 0 dB, same negative
+convention as GlueMaid).
 
 Where GlueMaid Lite beats them: it is free and standalone; latency is
 unconditionally zero with no lookahead/oversampling trade; Smart Glue
@@ -369,7 +385,7 @@ state recall, mono support — all measured above.
 Where it still loses, honestly: no external sidechain, no lookahead,
 sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 2
 has full sidechain EQ), no AAX, no oversampled ceiling (aliasing
-−26.3 dB driven, where oversampling reaches far lower at the cost of
+−24.4 dB driven, where oversampling reaches far lower at the cost of
 latency), and no host proof yet — Ableton proof on Gary's Mac stands
 before release, and the rivals carry years of studio trust we have
 not earned yet. External sidechain, lookahead, full sidechain EQ and
@@ -387,3 +403,24 @@ not claimed here.
   to prove at the depth the core DSP is proven.
 - The pattern classification thresholds are our own bench-tuned
   values with no literature basis claimed.
+
+## Clean-sound audit (2026-12-21, finish pass, HEAD renders)
+
+Method: pedalboard renders of the Linux VST3, settled FFT
+measurement, Mix Bus Glue defaults unless stated. The audit found
+and fixed unintended dirt: the always-on tanh ceiling. Before:
+1 kHz at -6 dBFS THD -46.0 dB, 50 Hz THD -31.1 dB, 19+20 kHz IMD
+products -44 dB. After the transparent-below--2.5 dBFS ADAA
+ceiling (PAPER Section 4.6): 1 kHz THD -125.1 dB / THD+N
+-98.5 dB, 50 Hz THD+N -147.7 dB, 100 Hz THD+N -80.7 dB (gain
+ripple, identical Clip on/off — detector character, not ceiling
+dirt), 10 kHz THD+N -98.2 dB, IMD 19+20 kHz products
+-159.0/-111.9 dB, 60 Hz+7 kHz products -108.5 dB, silence in is
+exact silence out (max 0.0) in defaults/CRUSH/Glue-100 states,
+-90 dBFS tone out RMS -91.39 dB. Level-matched music states:
+Smart +0.36 dB RMS vs Smart off, CRUSH +0.86 dB RMS / +0.67 dB
+peak (ARC crush mode FAIL against its +1.0/+0.5/-1.0 density bar,
+recorded), Feedback +1.39 dB RMS shallower GR by design.
+Frequency response 0.00 dB at 20 Hz-20 kHz. CPU on the loaded
+finish-pass VM measured 44-60x realtime (140 s audio in
+2.3-3.2 s); the quieter-machine figures above stand as labelled.

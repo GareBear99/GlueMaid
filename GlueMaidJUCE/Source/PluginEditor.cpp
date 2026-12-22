@@ -647,6 +647,10 @@ juce::Font GlueMaidLookAndFeel::getPopupMenuFont()
 GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcessor& p)
     : AudioProcessorEditor (&p), audioProcessor (p)
 {
+    // Reopen on the dot the user left selected (persisted in
+    // plugin state); a fresh instance starts on matte white.
+    selectedDot = audioProcessor.getEditorDot();
+    lookAndFeel.voidGold = isVoidGold();
     setLookAndFeel (&lookAndFeel);
     setResizable (true, true);
     setResizeLimits (800, 521, 1440, 938);
@@ -734,6 +738,26 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
         return v <= -69.95 ? juce::String ("FULL")
                            : juce::String (v, 1) + " dB";
     };
+    // Typed Range entry must round-trip what the box displays:
+    // "FULL", "-6", "-6 dB" and "-6dB" all parse; a bare
+    // positive magnitude ("6") means a 6 dB cap, matching how
+    // the control is spoken about. Unparseable text keeps the
+    // current value instead of jumping to 0 (no compression).
+    range.valueFromTextFunction = [this] (const juce::String& text)
+    {
+        auto t = text.trim().toUpperCase()
+                     .replace (juce::String::charToString (0x2212), "-");
+        if (t == "FULL" || t == "FULL DB" || t.isEmpty())
+            return t.isEmpty() ? range.getValue() : -70.0;
+        if (t.endsWith ("DB"))
+            t = t.dropLastCharacters (2).trim();
+        if (! t.containsOnly ("0123456789.+-"))
+            return range.getValue();
+        double v = t.getDoubleValue();
+        if (v > 0.0)
+            v = -v;
+        return juce::jlimit (-70.0, 0.0, v);
+    };
     for (auto* s : { &glue, &scHp, &mix, &range, &output })
         s->updateText();
 
@@ -769,8 +793,10 @@ void GlueMaidAudioProcessorEditor::updateSpectrum()
 {
     // Drain the lock-free SPSC feed into the editor-side ring.
     float sample = 0.0f;
+    int freshSamples = 0;
     while (audioProcessor.spectrumQueue.pop (sample))
     {
+        ++freshSamples;
         spectrumRing[(size_t) spectrumRingWrite] = sample;
         spectrumRingWrite = (spectrumRingWrite + 1)
                             % (int) spectrumRing.size();
@@ -781,7 +807,11 @@ void GlueMaidAudioProcessorEditor::updateSpectrum()
     std::array<float, spectrumBands> targetDb;
     targetDb.fill (-72.0f);
 
-    if (spectrumRingCount >= spectrumFftSize)
+    // No new audio since the last tick (host stopped): the ring
+    // still holds old samples, and re-analysing them would freeze
+    // the bars at the last sound forever. Decay to the floor
+    // instead, exactly as silence does.
+    if (freshSamples > 0 && spectrumRingCount >= spectrumFftSize)
     {
         // Latest 4096 output samples, Hann-windowed, FFT on this
         // editor timer thread -- never on the audio thread.
@@ -978,7 +1008,15 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // Engraved footer, CARVE style.
     g.setColour (isVoidGold() ? brassHi.withAlpha (0.85f) : inkSoft);
     g.setFont (capsFont (9.5f * uiScale));
-    g.drawText ("TIZWILDIN  |  GLUEMAID  1.0.0 ALPHA",
+    g.drawText (
+       #if defined (GLUEMAID_PLUS) && GLUEMAID_PLUS
+                juce::String ("TIZWILDIN  |  GLUEMAID ")
+                    + (selectedDot == 2 ? "VOID GOLD"
+                       : selectedDot == 1 ? "GOLD PLATE" : "MATTE WHITE")
+                    + "  1.0.0 ALPHA",
+       #else
+                "TIZWILDIN  |  GLUEMAID LITE  1.0.0 ALPHA",
+       #endif
                 getLocalBounds().removeFromBottom ((int) (22.0f * uiScale)),
                 juce::Justification::centred);
 
@@ -1043,6 +1081,39 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.drawText ("MAID",
                 titleRow.withTrimmedLeft ((int) glueW + 2).toNearestInt(),
                 juce::Justification::centredLeft);
+    // Edition spot next to the title (Gary, 2026-12-21). Lite:
+    // LITE in translucent grey, smaller than the wordmark and
+    // never competing with the gold, readable on the dark plaque
+    // in all three colours. Full/Plus version: the active theme
+    // words occupy that same spot instead, in the original gold,
+    // with no LITE word -- MATTE WHITE on the first dot, GOLD
+    // PLATE on the second (the planned full gold plate treatment;
+    // the words are ready, the plate visual is not built yet),
+    // VOID GOLD on the third. The switch is the
+    // GLUEMAID_PLUS build flag (CMake option, default OFF); it
+    // changes only this title spot today and must not ship as a
+    // Plus build until the real Plus features exist
+    // (docs/ROADMAP.md).
+    {
+        const float maidW = textWidth (f, "MAID");
+        auto editionFont = capsFont (14.5f * uiScale);
+        editionFont.setExtraKerningFactor (0.24f);
+        g.setFont (editionFont);
+       #if defined (GLUEMAID_PLUS) && GLUEMAID_PLUS
+        g.setColour (amber);
+        const char* editionWord = selectedDot == 2 ? "VOID GOLD"
+                                : selectedDot == 1 ? "GOLD PLATE"
+                                                   : "MATTE WHITE";
+       #else
+        g.setColour (juce::Colour (0xffc9c9c9).withAlpha (0.62f));
+        const char* editionWord = "LITE";
+       #endif
+        auto editionRow = titleRow.withTrimmedLeft (
+                              (int) (glueW + maidW + 16.0f * uiScale))
+                              .withTrimmedTop ((int) (7.0f * uiScale));
+        g.drawText (editionWord, editionRow.toNearestInt(),
+                    juce::Justification::centredLeft);
+    }
 
     g.setColour (brassHi.withAlpha (0.9f));
     g.setFont (capsFont (9.0f * uiScale));
@@ -1404,6 +1475,7 @@ void GlueMaidAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
         if (backdropDotBounds (i).expanded (4.0f * uiScale).contains (e.position))
         {
             selectedDot = i;
+            audioProcessor.setEditorDot (i);
             lookAndFeel.voidGold = isVoidGold();
             // The live equalizer belongs to Void Gold only. Feed
             // and analysis start when the third dot is selected
@@ -1799,6 +1871,22 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         grDisplayDb = frame.grDb;
         if (frame.sampleRate > 0.0f)
             spectrumSampleRate = frame.sampleRate;
+    }
+    else
+    {
+        // No new audio block since the last tick (host stopped
+        // or bypassed at the graph level): decay every readout
+        // toward rest instead of freezing the last frame, so
+        // the trace, pattern bars and classification settle to
+        // silence rather than showing history that is not
+        // happening. Flowing silence still publishes frames and
+        // takes the branch above, unchanged.
+        inDb += 0.25f * (-120.0f - inDb);
+        outDb += 0.25f * (-120.0f - outDb);
+        grDisplayDb *= 0.75f;
+        if (grDisplayDb < 0.01f)
+            grDisplayDb = 0.0f;
+        crestVal += 0.25f * (0.0f - crestVal);
     }
     // FFT analysis runs only while Void Gold is selected; the
     // matte white and warm themes do no spectrum work at all.
