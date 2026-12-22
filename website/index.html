@@ -447,6 +447,15 @@
   .support-section-body { max-width:760px; margin:0 auto; text-align:left; }
   .support-section-body .support-form { max-width:none; }
 
+
+  .faq-item { margin-top:12px; border:1px solid rgba(216,168,78,.28); border-radius:10px; padding:0 18px; }
+  .faq-item > summary { cursor:pointer; padding:14px 0; font-weight:700; letter-spacing:.04em; color:#e9c37a; list-style:none; }
+  .faq-item > summary::-webkit-details-marker { display:none; }
+  .faq-item > summary::after { content:" +"; float:right; }
+  .faq-item[open] > summary::after { content:" \2212"; }
+  .faq-item p { margin:0 0 16px; line-height:1.65; color:rgba(242,234,216,.78); }
+  .bottom-links { margin-top:28px; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; font-size:13px; letter-spacing:.18em; }
+  .bottom-links a { color:#e9c37a; }
   .bottom-foot { margin-top:40px; font-size:12px; letter-spacing:.24em; color:rgba(242,234,216,.45); }
   /* Bottom-open animation + arrow flip stay on (Gary). */
 
@@ -828,6 +837,51 @@
         <h2 class="specs-title">PRIVACY</h2>
         <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above. The Support form sends nothing from this page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
       </div>
+
+      <div class="specs-plain" id="faq">
+        <h2 class="specs-title">FAQ</h2>
+        <details class="faq-item"><summary>Is GlueMaid Lite released yet?</summary><p>No. GlueMaid Lite 1.0.0 Alpha is built and measured, but it is not released yet. Ableton host proof stands before release, so there is no download file yet and the download buttons on this page are honest placeholders, not live links.</p></details>
+        <details class="faq-item"><summary>Is Lite really free?</summary><p>Yes. Lite is free and standalone: download it on its own when it releases, with no Maid suite pickup needed. GlueMaid+ and the full Maid suite are the paid side later; their recorded future terms are in the roadmap, and the price is irrelevant until the suite is complete.</p></details>
+        <details class="faq-item"><summary>What formats and platforms does it run on?</summary><p>VST3 and Standalone on macOS, Windows and Linux, and AU on macOS. The macOS build is universal for Apple silicon and Intel. There is no AAX in Lite; AAX is a GlueMaid+ roadmap item.</p></details>
+        <details class="faq-item"><summary>What is the latency?</summary><p>Zero samples, reported and measured, with Clip on or off. Lite uses no oversampling, lookahead or linear-phase processing, so it sits on a mix bus without shifting timing. The honest cost of that ruling is stated in the paper: hard-drive aliasing is higher than an oversampled ceiling would give.</p></details>
+        <details class="faq-item"><summary>Does it have external sidechain or lookahead?</summary><p>Not in Lite. Lite has a sidechain high-pass (20–250 Hz) so bass weight does not pump the detector. External sidechain, lookahead and full sidechain EQ are GlueMaid+ roadmap items, not hidden Lite features.</p></details>
+        <details class="faq-item"><summary>What are the three colours?</summary><p>Matte white first, warm second, and Void Gold third. All three are included in the first Alpha, with Void Gold as a first-Alpha bonus; after that, Void Gold comes only with the full Maid suite. GlueMaid+ later gets the legit gold + in its title and a full gold plate second colour, both planned, not built yet.</p></details>
+        <details class="faq-item"><summary>Why is there no bypass button?</summary><p>Smart Glue replaced it. Bypass remains your host's own command, exactly as hosts expect, and the panel shows HOST BYPASS if the host bypasses the plugin.</p></details>
+        <details class="faq-item"><summary>Will macOS warn me when I install it?</summary><p>Possibly. The macOS builds are not yet code-signed or notarized, so Gatekeeper may require right-click, then Open, on first use. That is stated plainly until signing is done; do not install builds from anywhere except the official releases.</p></details>
+        <details class="faq-item"><summary>How do I get support?</summary><p>Use the SUPPORT button at the top of this page. It opens the support section, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from this page and no email is collected.</p></details>
+      </div><!-- /faq -->
+      <div class="specs-plain" id="requirements">
+        <h2 class="specs-title">SYSTEM REQUIREMENTS &amp; FORMATS</h2>
+        <div class="bottom-features">
+          <div><span>macOS</span><span>11.0 or later · universal Apple silicon + Intel · VST3 · AU · Standalone</span></div>
+          <div><span>WINDOWS</span><span>VST3 · Standalone · minimum OS not yet stated or host-tested, no floor claimed</span></div>
+          <div><span>LINUX</span><span>VST3 · Standalone · minimum OS not yet stated or host-tested, no floor claimed</span></div>
+          <div><span>AAX</span><span>Not in Lite · GlueMaid+ roadmap</span></div>
+          <div><span>LATENCY</span><span>Zero samples, reported and measured</span></div>
+          <div><span>STATUS</span><span>1.0.0 Alpha · not released yet · Ableton host proof before release</span></div>
+        </div>
+      </div><!-- /requirements -->
+      <div class="specs-plain" id="install">
+        <h2 class="specs-title">INSTALLATION</h2>
+        <p class="lede">When the Alpha is released, download the zip for your platform from the Downloads section above, unzip it, then:</p>
+        <div class="bottom-features">
+          <div><span>macOS VST3</span><span>Copy GlueMaid.vst3 to ~/Library/Audio/Plug-Ins/VST3/</span></div>
+          <div><span>macOS AU</span><span>Copy GlueMaid.component to ~/Library/Audio/Plug-Ins/Components/</span></div>
+          <div><span>WINDOWS VST3</span><span>Copy GlueMaid.vst3 to C:\Program Files\Common Files\VST3\</span></div>
+          <div><span>LINUX VST3</span><span>Copy GlueMaid.vst3 to ~/.vst3/</span></div>
+          <div><span>THEN</span><span>Rescan plugins in your DAW</span></div>
+        </div>
+        <p class="lede">macOS builds are not yet code-signed or notarized, so Gatekeeper may require right-click, then Open, on first use.</p>
+      </div><!-- /install -->
+      <div class="specs-plain" id="licence">
+        <h2 class="specs-title">LICENCE</h2>
+        <p class="lede">GlueMaid Lite is free, and its source is MIT-licensed. In plain words: you may use, copy, modify and distribute it, including commercially, as long as the copyright and permission notice stay with it. It is provided as-is, without warranty of any kind. The full text is the LICENSE file in the repository: <a href="https://github.com/GareBear99/GlueMaid/blob/main/LICENSE" style="color:#e9c37a">read the MIT licence</a>.</p>
+      </div><!-- /licence -->
+      <div class="specs-plain" id="changelog">
+        <h2 class="specs-title">CHANGELOG</h2>
+        <p class="lede">Every notable change is recorded in the repository changelog, newest first, including the 1.0.0 Alpha entry and its honest not-released status: <a href="https://github.com/GareBear99/GlueMaid/blob/main/CHANGELOG.md" style="color:#e9c37a">read the changelog</a>. Releases themselves will line up in the Downloads section above, latest first, as they come out.</p>
+      </div><!-- /changelog -->
+      <nav class="bottom-links" aria-label="GlueMaid bottom sections"><a href="#faq">FAQ</a><a href="#requirements">REQUIREMENTS</a><a href="#install">INSTALLATION</a><a href="#licence">LICENCE</a><a href="#changelog">CHANGELOG</a><a href="#privacy">PRIVACY</a></nav>
       <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
     </div>
   </section>
