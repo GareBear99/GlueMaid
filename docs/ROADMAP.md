@@ -1,7 +1,7 @@
 # GlueMaid Roadmap
 
 Current version: **1.0.0 Alpha, not released yet** (no published
-builds). Ableton Live verification is pending. The following items
+builds). AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). The following items
 are listed in planned order.
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
@@ -25,20 +25,23 @@ feature by feature in [BENCHMARK.md](BENCHMARK.md).
 
 ### 1. Ableton Live verification
 
-Verify the AU and VST3 builds in Ableton Live, including editor
-behaviour, latency reporting, presets, automation, mono and stereo
-operation, sample rates, buffer sizes and sound quality.
+Done for load and editor: AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Remaining host breadth
+(automation, mono, sample rates, buffer sizes, other DAWs) is a
+pre-release check tracked in RELEASE_GATES.md.
 
 ### 2. Signing, licensing and release
 
 Before release:
 
-1. **Signing and notarization:** select the distribution approach
-   for macOS and Windows builds.
-2. **JUCE licence item:** confirm which JUCE terms (GPLv3/commercial
-   dual licence) applicable to the distributed binaries and state it
-   in the release notes/licence file. GlueMaid's MIT licence covers
-   its own code; it does not by itself settle JUCE obligations.
+1. **Signing and notarization:** decide Developer ID enrolment
+   versus shipping the ad-hoc-sealed Alpha with Gatekeeper
+   instructions; exact sequence in SIGNING.md. No valid signing
+   identity exists on the build Mac today.
+2. **JUCE licence item:** JUCE 8 is dual-licensed AGPLv3 or the
+   commercial JUCE 8 EULA (Starter tier free under its revenue cap).
+   Confirm the election for the distributed binaries and state it in
+   the release notes. GlueMaid's MIT licence covers its own code; it
+   does not by itself settle JUCE obligations.
 3. **Release approval:** approve the exact commit and CI build
    hashes for publication.
 4. **Push / tag / CI / Alpha release sequence:** push the branch and
@@ -98,10 +101,10 @@ Lite remains free and standalone.
 
 ## Known limits of the Alpha
 
-- Ableton Live verification is pending. Current measurements are
+- AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Current measurements are
   documented in [BENCHMARK.md](BENCHMARK.md) and
-  [MEASUREMENTS.md](MEASUREMENTS.md). Packaged builds are unsigned
-  and not notarized.
+  [MEASUREMENTS.md](MEASUREMENTS.md). Packaged builds carry only an
+  ad-hoc seal and are not Developer ID signed or notarized.
 - Lite does not include external sidechain, lookahead, full
   sidechain EQ or AAX.
 - Ceiling limitations (causal, zero latency, PAPER §4.11):

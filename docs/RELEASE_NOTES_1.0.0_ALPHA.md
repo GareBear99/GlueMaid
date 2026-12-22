@@ -1,14 +1,13 @@
 # GlueMaid Lite 1.0.0 Alpha — Release Notes
 
-**Status:** Draft — **not released yet**, pending Ableton Live
-verification and release approval. No release builds are published.
+**Status:** Draft — **not released yet**. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); pending release approval and the signing decision (see SIGNING.md). No release builds are published.
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 GlueMaid Lite is free and standalone: a stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
 latency, targeting macOS, Windows, and Linux in VST3, AU (macOS),
-and Standalone. The macOS build is configured universal with a
-macOS 10.15 Catalina deployment target on Intel; Catalina host
+and Standalone. The macOS build is universal with a macOS 10.15 Catalina deployment
+target on Intel (minimum-OS verified in CI); Catalina host
 verification is still pending.
 
 ## Highlights
@@ -35,7 +34,7 @@ BENCHMARK.md and MEASUREMENTS.md.
 
 ## Limitations
 
-Packaged builds are unsigned and not notarized. Hard-drive alias floor
+Packaged builds carry only an ad-hoc seal and are not Developer ID signed or notarized. Hard-drive alias floor
 about −22 to −26 dBFS at zero latency. First isolated driven peak
 −0.101 dBTP measured, with the causal cap still approximate. True-peak cap
 accuracy about ±0.5 dB. VCA harmonic character unmodelled. No

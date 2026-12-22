@@ -8,10 +8,10 @@ $20 USD, the complete Maid suite $99 USD, and the suite on sale for
 $50 USD every holiday. Pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion. The
-current build is version 1.0.0 Alpha, unsigned and not notarized,
-not released and not Ableton-proven yet, so the macOS and Windows CI
-builds have no green run behind them yet and Ableton host verification remains
-before release.
+current build is version 1.0.0 Alpha, ad-hoc sealed only (not
+Developer ID signed or notarized) and not released. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
+Push CI builds macOS universal and Linux; the Windows package is
+proven only by the tag workflow, and no tag has been cut.
 
 ## itch.io listing draft
 
@@ -53,7 +53,7 @@ Presets: Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage.
 
 Formats: VST3 (macOS universal, Windows, Linux), AU (macOS), Standalone.
-macOS configured universal with a 10.15 Catalina deployment target on Intel (11 or later on Apple silicon), no GPU requirement; Catalina host verification pending and not released yet. Source is MIT-licensed:
+macOS universal with a 10.15 Catalina deployment target on Intel (11 or later on Apple silicon, minimum-OS verified in CI), no GPU requirement; Catalina host verification pending and not released yet. Source is MIT-licensed:
 https://github.com/GareBear99/GlueMaid — design paper and measurements in
 `docs/PAPER.md`.
 
@@ -68,11 +68,10 @@ MixMaid, MultiMaid, MeterMaid and ChainMaid.
 - GlueMaid-VST3-Linux-x86_64.zip
 
 (All four are defined in `.github/workflows/build.yml` for a `v*` tag,
-but none of them exists yet: the push is still pending GitHub
-verification and CI has not run green, so do not attach or announce
-downloads until those artefacts are actually produced and verified.
-The macOS builds will be unsigned and not notarized unless the signing
-gate closes first.)
+but none is published yet: do not attach or announce downloads until
+the exact approved artefacts are produced and their hashes verified.
+The macOS builds carry only an ad-hoc seal unless the Developer ID
+signing decision in SIGNING.md is taken first.)
 
 ## KVR product page draft
 
@@ -95,8 +94,9 @@ gate closes first.)
 ## Pre-publish checklist
 
 - [x] Pricing recorded as future suite terms only; not an Alpha blocker
-- [ ] Host gates green in Ableton Live (AU + VST3, Intel Mac mini) and Reaper
-- [ ] macOS signing/notarization decision
+- [x] Ableton Live AU + VST3 load/editor (Intel Mac mini, macOS 15.8.1)
+- [ ] Reaper host check
+- [ ] macOS Developer ID signing/notarization decision (SIGNING.md)
 - [x] Editor screenshots from the real plugin (not a mock) for README +
       listing — all three themes recaptured at current HEAD with five
       knobs, six buttons and the GLUEMAID LITE title; refresh again if

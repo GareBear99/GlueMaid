@@ -137,9 +137,8 @@ snapshot plus a bounded lock-free SPSC ring, and every control on the
 panel is proven to move the audio by the measurement harness. The first
 beta's parameter-smoother fault — two controls frozen in a render chain —
 is documented with its root cause and fix in
-[docs/PAPER.md](docs/PAPER.md) §6. Packaged builds are unsigned and not
-notarized, and Ableton Live verification is still pending, so no
-host-tested claim is made yet.
+[docs/PAPER.md](docs/PAPER.md) §6. Packaged builds carry only an ad-hoc seal and are not Developer ID
+signed or notarized. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); no broader host claim is made.
 
 ## 📊 Benchmarks & RT-Safety
 
@@ -172,15 +171,15 @@ Real-time safety, in brief:
   non-owning buffer views, so the audio thread never grows a scratch
   buffer.
 - **Continuous integration** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
-  is defined to run the lock-free stress test, check the measurement
-  harness, and build the Linux VST3 and Standalone on every push; the
-  release workflow ([`.github/workflows/build.yml`](.github/workflows/build.yml))
-  is defined to build macOS universal (Catalina 10.15 deployment target
-  on the Intel slice, with a workflow step that checks the built
-  binary's minimum-OS field), Windows and Linux packages on a version
-  tag. No green CI run or published release artefact is claimed yet:
-  the workflows are configuration, not proof, until they have run on
-  the exact approved commit (see
+  runs the lock-free stress test, checks the measurement harness, and
+  builds Linux VST3/Standalone plus macOS universal AU/VST3/Standalone
+  on every push, verifying each bundle's code-signature seal, the VST3
+  `moduleinfo.json` manifest, and the minimum-OS field per slice
+  (x86_64 at or below 10.15, arm64 at or below 11.0). The release
+  workflow ([`.github/workflows/build.yml`](.github/workflows/build.yml))
+  builds the same macOS packages plus Windows and Linux on a version
+  tag. No published release artefact is claimed yet; CI green on the
+  exact approved commit is the proof standard (see
   [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)).
 
 ## 🆚 How GlueMaid Compares
@@ -264,9 +263,12 @@ VST3 and Standalone target macOS (universal arm64 + x86_64), Windows
 and Linux; AU targets macOS. The macOS build is configured as a
 universal binary (arm64 + x86_64) with a macOS 10.15 Catalina
 deployment target on Intel (macOS 11 or later on Apple silicon) and
-no GPU requirement. That is a build configuration, not yet a verified
-Catalina, Windows or Apple-silicon host result: no release build is
-published and host verification is pending. Minimum Windows and Linux
+no GPU requirement, verified from the built binary's minimum-OS field
+in CI; Catalina host verification is still pending because no Catalina
+machine has run it yet, and local `build-mac.sh` builds default to an
+11.0 deployment target for the host build tools and are not Catalina
+evidence. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). No release build is published, and no Windows or
+Apple-silicon host result is claimed. Minimum Windows and Linux
 versions have not been established.
 
 ## 🎛️ Controls
@@ -317,8 +319,10 @@ folder:
 
 Then rescan plugins in your DAW and insert GlueMaid on a mix bus, drum
 bus or instrument bus; the Mix Bus Glue preset is the intended starting
-point. macOS builds are unsigned and not notarized, so Gatekeeper may
-require right-click → Open on first use.
+point. macOS builds carry only an ad-hoc seal and are not Developer ID
+signed or notarized, so Gatekeeper may require right-click → Open (or
+removing the quarantine attribute) on first use; see
+[docs/SIGNING.md](docs/SIGNING.md).
 
 ## 📋 Build Instructions
 
@@ -337,7 +341,11 @@ cmake --build build --config Release --target GlueMaid_AU
 ```
 
 Artefacts land under `build/GlueMaid_artefacts/Release/` (`VST3/`,
-`Standalone/`, and `AU/` on macOS). The macOS configure defaults to a
+`Standalone/`, and `AU/` on macOS). On a Mac, `bash build-mac.sh`
+builds and installs AU + VST3 + Standalone for the host architecture,
+verifies every bundle seal and the VST3 manifest, and runs `auval`;
+its local default deployment target is 11.0, so it is a test build,
+not Catalina evidence. The macOS configure otherwise defaults to a
 universal arm64 + x86_64 build with a 10.15 deployment target; that
 configuration is not by itself a verified Catalina host result.
 
@@ -522,7 +530,7 @@ GlueMaid/
 ├── assets/                       # Editor captures for the three themes, everything-on GIF
 ├── website/                      # GitHub Pages site source
 ├── .github/workflows/
-│   ├── ci.yml                    # Push CI: stress test, harness check, Linux build
+│   ├── ci.yml                    # Push CI: stress test, harness check, Linux + macOS builds, seal/minos checks
 │   ├── build.yml                 # Tag release builds: macOS universal, Windows, Linux
 │   └── pages.yml                 # Website deployment
 ├── CHANGELOG.md
@@ -558,9 +566,9 @@ interaction between tracks.
 | **Product** | GlueMaid Lite — free, standalone bus glue compressor |
 | **Version** | 1.0.0 Alpha, **not released yet** (no published builds) |
 | **Formats** | VST3 · AU (macOS) · Standalone |
-| **Platforms** | macOS universal configured (Catalina 10.15 deployment target Intel, 11+ Apple silicon; host verification pending) · Windows · Linux |
+| **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI; Catalina host run pending) · Windows · Linux |
 | **Latency** | 0 samples, reported and measured |
-| **Host verification** | Render-based measurement complete; Ableton Live verification pending |
+| **Host verification** | Render-based measurement complete; AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22) |
 | **Licence** | MIT |
 
 **Version 1.0.0 Alpha** includes Void Gold. The full roadmap is in
@@ -585,12 +593,13 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 
 1. **Lite release preparation** — complete host verification and
    release packaging.
-2. **Ableton Live verification** — verify the AU and VST3 builds,
-   latency reporting, editor, presets, automation, mono and stereo
-   operation, sample rates, buffer sizes and sound quality.
-3. **Signing and licensing** — select the signing and notarization
-   approach and confirm the JUCE licence terms applicable to the
-   distributed binaries.
+2. **Ableton Live verification** — AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); remaining host breadth
+   (automation, mono, sample rates, buffer sizes) stays a pre-release
+   check, not an Alpha blocker.
+3. **Signing and licensing** — decide Developer ID enrolment versus
+   shipping the ad-hoc-sealed Alpha with Gatekeeper instructions, and
+   confirm the JUCE licence election for the distributed binaries
+   ([docs/SIGNING.md](docs/SIGNING.md)).
 4. **Release approval** — approve the exact commit and CI build
    hashes for publication.
 5. **Tag and Alpha release sequence** — tag `v1.0.0-alpha` on the exact
@@ -608,8 +617,10 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 
 ## 🐛 Known Issues and Limitations
 
-- **Signing and host verification:** packaged builds are unsigned
-  and not notarized. Ableton Live verification is pending.
+- **Signing:** packaged builds carry only an ad-hoc seal and are not
+  Developer ID signed or notarized; the signing decision is the
+  remaining release call ([docs/SIGNING.md](docs/SIGNING.md)).
+  AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
 - **Ceiling limits (causal, zero latency):** hard-drive alias floor
   about -22 to -26 dBFS worst bin at 9970 Hz (only oversampling or
   less drive moves it materially); first isolated driven peak

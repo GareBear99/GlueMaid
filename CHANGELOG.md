@@ -8,13 +8,44 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The first Alpha. Everything below, in the order it was built, is what
 leads to this release. The Alpha is documented and measured but **not
-released and not Ableton-proven yet**: Ableton Live host verification remains before the first Alpha release. This first release
+not released yet**: AU and VST3 load and editor verified in Ableton
+Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); the
+signing decision and release approval remain. This first release
 includes all three dots — matte white, warm and Void Gold — as a
 bonus; in following releases Void Gold comes only with the full Maid
 suite. Pricing ($20 individual Plus / $99 suite / $50 holiday sale)
 is recorded future suite terms only and is not an Alpha blocker:
 the future suite terms. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Packaging finish (2026-12-22, not released)
+
+- VST3 bundle seal fixed: JUCE writes `moduleinfo.json` after its
+  ad-hoc signing step, which broke `codesign --verify --deep
+  --strict` ("a sealed resource is missing or invalid"). The build
+  now re-seals the VST3 ad-hoc after the manifest exists and verifies
+  it; the AU and Standalone bundles, which could come out unsigned,
+  are sealed and verified the same way. Ad-hoc sealing is not
+  distribution signing (see `docs/SIGNING.md`).
+- `build-mac.sh` added: local Mac build, install, seal/minimum-OS
+  verification and `auval`, with the local 11.0 deployment-target
+  default labelled as not Catalina evidence.
+- Push CI now builds macOS universal AU/VST3/Standalone and verifies
+  bundle seals, the VST3 manifest and minimum-OS per slice
+  (x86_64 <= 10.15, arm64 <= 11.0); the release workflow runs the
+  same verification before packaging.
+- AU and VST3 load and editor verified in Ableton Live on an Intel
+  Mac mini running macOS 15.8.1, with an audible gain-reduction
+  check on a copy of a set (CRUSH and Smart Glue engaged, Range
+  -11.3 dB, Mix 0 % genuinely dry with IN equal to OUT, latency
+  0 samples) and a project state save/reopen recalling Glue
+  82.87 %, SC HP 176.42 Hz, Mix 35.72 % and Range -11.3 dB.
+  Catalina host verification remains
+  pending: no Catalina machine has run it yet.
+- `docs/SIGNING.md` records the exact Developer ID + notarization
+  sequence, that no valid signing identity exists on the build Mac,
+  and the JUCE 8 licence election still to confirm. No tag, no
+  release, no signing decision taken.
 
 ### Repository and paper finish (2026-12-22, not released)
 

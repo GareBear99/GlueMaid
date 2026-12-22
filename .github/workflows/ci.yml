@@ -40,3 +40,62 @@ jobs:
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
+
+
+  build-macos:
+    needs: test
+    runs-on: macos-14
+    env:
+      # JUCE passes the deployment target through to its juceaide
+      # host-tool bootstrap; juceaide is not shipped. The plugin
+      # floor is what the minos checks below verify.
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Clone JUCE 8.0.0
+        run: git clone --depth 1 --branch 8.0.0 https://github.com/juce-framework/JUCE.git JUCE
+      - name: Install CMake
+        run: brew install cmake
+      - name: Configure (universal, Catalina deployment target)
+        run: |
+          cmake -S GlueMaidJUCE -B build \
+            -DJUCE_PATH=$PWD/JUCE \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 \
+            -Wno-dev
+      - name: Build VST3 + AU + Standalone
+        run: |
+          cmake --build build --config Release --target GlueMaid_VST3 -j
+          cmake --build build --config Release --target GlueMaid_AU -j
+          cmake --build build --config Release --target GlueMaid_Standalone -j
+      - name: Verify universal binaries
+        run: |
+          for f in build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3/Contents/MacOS/GlueMaid \
+                   build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid \
+                   "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
+            echo "=== $f ==="; file "$f"; lipo -info "$f"
+          done
+      - name: Verify minimum macOS per slice
+        run: |
+          for f in build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3/Contents/MacOS/GlueMaid \
+                   build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid \
+                   "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
+            for spec in "x86_64 10.15" "arm64 11.0"; do
+              set -- $spec
+              minos=$(vtool -arch "$1" -show-build "$f" | awk '/minos/{print $2}')
+              echo "$f $1 minos=$minos (limit $2)"
+              python3 -c "import sys; v=tuple(map(int,'$minos'.split('.'))); lim=tuple(map(int,'$2'.split('.'))); sys.exit(0 if v<=lim else 1)" || { echo "FAIL: $f $1 requires macOS $minos, newer than $2"; exit 1; }
+            done
+          done
+      - name: Verify bundle seals and VST3 manifest
+        run: |
+          VST3=build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3
+          AU=build/GlueMaid_artefacts/Release/AU/GlueMaid.component
+          APP="build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app"
+          test -f "$VST3/Contents/Resources/moduleinfo.json"
+          for b in "$VST3" "$AU" "$APP"; do
+            echo "=== $b ==="
+            codesign --verify --deep --strict --verbose=2 "$b"
+          done

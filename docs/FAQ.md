@@ -25,8 +25,9 @@ Yes. Lite is free and standalone.
 
 VST3 and Standalone target macOS, Windows and Linux, and AU targets
 macOS. The macOS build is configured universal for Apple silicon and
-Intel, with a macOS 10.15 Catalina deployment target on Intel; that
-is a build configuration, not yet a verified Catalina host result,
+Intel, with a macOS 10.15 Catalina deployment target on Intel
+(minimum-OS verified in CI); that is not yet a verified Catalina
+host result,
 and no release build is published yet.
 
 ### What is the latency?
@@ -59,7 +60,7 @@ submission on GitHub.
 
 | Platform | Requirement |
 |---|---|
-| macOS | Configured universal binary, 10.15 Catalina deployment target on Intel (11 or later on Apple silicon), no GPU requirement, VST3, AU, Standalone; Catalina host verification pending, not released yet |
+| macOS | Universal binary, 10.15 Catalina deployment target on Intel (11 or later on Apple silicon, minimum-OS verified in CI), no GPU requirement, VST3, AU, Standalone; Catalina host verification pending, not released yet |
 | Windows | VST3, Standalone; minimum OS not established |
 | Linux | VST3, Standalone; minimum OS not established |
 | Latency | Zero samples, reported and measured |

@@ -8,17 +8,27 @@ release, then suite completion; pricing/pickup/payment never block
 the Alpha.
 
 ## Gate 1 — Build trust
-- [ ] Universal macOS build (arm64 + x86_64) via `.github/workflows/build.yml`
-      (job defined; no green CI run yet — the push is still pending
-      GitHub verification, so this is unproven, not green)
-- [ ] Windows build (CI job added 2026-12-20; first green run pending push)
+- [x] Universal macOS build (arm64 + x86_64) in push CI
+      (`.github/workflows/ci.yml` build-macos job: AU + VST3 +
+      Standalone, bundle-seal and VST3 manifest verification,
+      minimum-OS per slice x86_64 <= 10.15 / arm64 <= 11.0) and in
+      the tag release workflow `.github/workflows/build.yml` with the
+      same verification before packaging
+- [ ] Windows build (release workflow job; proven only when a tag or
+      manual dispatch runs it — no tag has been cut)
 - [x] Linux build (CI job added 2026-12-20; local VST3 + Standalone build
       verified 2026-12-20, rendered through pedalboard — see MEASUREMENTS.md)
 
 ## Gate 2 — Host trust (DAW load + state save/restore)
 - [x] Render-host load + state round-trip (pedalboard, 2026-12-20)
 - [ ] Reaper
-- [ ] Ableton Live (AU + VST3, Intel Mac mini)
+- [x] Ableton Live — AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Audible check on a copy of a set with a test loop (2026-12-22): VST3
+and AU both loaded in the chain, gain-reduction trace moving with
+IN/OUT live, CRUSH and Smart Glue engaged, Range set to -11.3 dB,
+Mix at 0 % read IN equal to OUT (genuinely dry), latency reported
+0 samples, and after saving a copy and reopening it the VST3 recalled
+Glue 82.87 %, SC HP 176.42 Hz, Mix 35.72 % and Range -11.3 dB with
+CRUSH and Smart Glue still on.
 - [ ] Logic Pro (AU)
 - [ ] FL Studio
 - [ ] Cubase
@@ -49,7 +59,9 @@ the Alpha.
 - [x] Pricing recorded as future suite terms only ($20 individual
       Plus / $99 suite / $50 holiday sale); not an Alpha blocker —
       future suite terms
-- [ ] macOS code signing / notarization
+- [ ] macOS Developer ID signing / notarization decision (no valid
+      signing identity exists on the build Mac; ad-hoc seal only —
+      see SIGNING.md)
 - [ ] Windows signing
 
 ## Release promotion rule

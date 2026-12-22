@@ -54,6 +54,36 @@ juce_add_plugin(GlueMaid
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
 
+if(APPLE)
+  # JUCE ad-hoc signs the VST3 bundle before its manifest step writes
+  # Contents/Resources/moduleinfo.json, which breaks the seal
+  # ("a sealed resource is missing or invalid"). Re-seal ad-hoc after
+  # the manifest exists and verify. This is not distribution signing:
+  # a future Developer ID signature must replace this ad-hoc seal as
+  # the final step, after the manifest, with nothing in the bundle
+  # modified afterwards.
+  add_custom_command(TARGET GlueMaid_VST3 POST_BUILD
+      COMMAND /usr/bin/codesign --force --sign -
+              "$<TARGET_BUNDLE_DIR:GlueMaid_VST3>"
+      COMMAND /usr/bin/codesign --verify --deep --strict
+              "$<TARGET_BUNDLE_DIR:GlueMaid_VST3>"
+      COMMENT "Re-sealing GlueMaid.vst3 after moduleinfo.json generation"
+      VERBATIM)
+  # The AU and Standalone bundles can come out of the build with no
+  # signature at all (observed on the Intel Mac mini build,
+  # 2026-12-22: "code object is not signed at all"), so seal and
+  # verify them the same way. Ad-hoc only, as above.
+  foreach(gluemaid_bundle_target GlueMaid_AU GlueMaid_Standalone)
+    add_custom_command(TARGET ${gluemaid_bundle_target} POST_BUILD
+        COMMAND /usr/bin/codesign --force --sign -
+                "$<TARGET_BUNDLE_DIR:${gluemaid_bundle_target}>"
+        COMMAND /usr/bin/codesign --verify --deep --strict
+                "$<TARGET_BUNDLE_DIR:${gluemaid_bundle_target}>"
+        COMMENT "Ad-hoc sealing ${gluemaid_bundle_target} bundle"
+        VERBATIM)
+  endforeach()
+endif()
+
 target_compile_features(GlueMaid PRIVATE cxx_std_20)
 
 target_sources(GlueMaid PRIVATE

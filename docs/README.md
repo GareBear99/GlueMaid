@@ -10,7 +10,7 @@ on the researched comparison set in the benchmark, which documents
 the scope and limitations. It is not a claim to be the best
 compressor overall or the best free transparent compressor.
 The 1.0.0 Alpha is **not released yet** (no published builds;
-Ableton Live verification pending).
+AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22)).
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 | Document | Contents |
@@ -27,4 +27,4 @@ Ableton Live verification pending).
 | [../CHANGELOG.md](../CHANGELOG.md) | Version history |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution rules and verification standard |
 
-Status: not released yet; Ableton Live verification and release approval are pending.
+Status: not released yet; AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); release approval and the signing decision are pending.

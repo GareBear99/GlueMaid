@@ -9,8 +9,8 @@
 > topology with feedforward as the default (Section 4.10), the CRUSH
 > parallel path, and the zero-latency ceiling (Section 4.11). The Alpha
 > is not released yet: no release builds are published, packaged builds
-> are unsigned and not notarized, and Ableton Live verification is
-> pending (Section 9). Measurements are reported in Section 7 and in
+> carry only an ad-hoc seal and are not Developer ID signed or
+> notarized, and AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22) (Section 9). Measurements are reported in Section 7 and in
 > `docs/BENCHMARK.md` and `docs/MEASUREMENTS.md`, with measured,
 > researched and estimated figures labelled as such throughout.
 > Superseded designs (the 4x-oversampled ceiling, the always-on tanh
@@ -67,7 +67,7 @@ beta that froze two controls in a render chain, how it was found, and how
 the fix was verified. Every control on the panel is proven to move the
 audio by the measurement harness in `tools/measure_gluemaid.py` and the
 feature-by-feature audit in `docs/BENCHMARK.md`. The Alpha is not
-released yet and host verification in Ableton Live is pending, so the
+released yet; AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and the
 measurements reported here are render-based; the limitations that
 follow from that are stated in Section 9.
 
@@ -1442,13 +1442,13 @@ compression, and Section 9 lists those limitations.
   whole-file on a cold-start render). In
   exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
   1 kHz defaults, identical to Clip off) at zero latency.
-- **Host verification** at the time of writing is render-based
-  (pedalboard) plus live editor captures and the build matrix; the
-  Ableton Live verification (AU validation, Live 12 Lite load, editor,
-  latency reporting, presets, automation, mono behaviour and sound in
-  the real host) remains before the first Alpha release, and packaged
-  builds are unsigned and not notarized. DAW verification is
-  tracked in `docs/RELEASE_GATES.md`.
+- **Host verification** is render-based (pedalboard) plus live editor
+  captures, the build matrix, and Ableton Live: AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Remaining
+  host breadth (automation, mono behaviour, sample rates, buffer
+  sizes, other DAWs) is a pre-release check, and packaged builds
+  carry only an ad-hoc seal and are not Developer ID signed or
+  notarized. DAW verification is tracked in
+  `docs/RELEASE_GATES.md`.
 - **ThreadSanitizer evidence is absent**, because ThreadSanitizer
   cannot run on the measurement VM (Section 7); the lock-free claim
   rests on the acquire/release design and the reproduced stress and
@@ -1473,9 +1473,9 @@ Section 9. Its first beta also demonstrated how a plugin can pass
 informal listening tests while controls remain inactive; the
 measurement harness that identified that fault is included with the
 plugin and verifies every control. The Alpha is not released yet:
-host verification in Ableton Live, signing, and approval of the exact
-release artefact remain before publication, and no host-tested claim
-is made until they are done.
+the signing decision and approval of the exact
+release artefact remain before publication; the only host claim made
+is the bounded Ableton Live load and editor verification above.
 
 ## Acknowledgments
 
@@ -1501,10 +1501,11 @@ and checks every control, the static curve, timing, ceiling
 THD/aliasing and block-size invariance; the lock-free stress harness
 (`tests/lockfree_test.cpp`) reproduces the metering evidence of
 Section 7; the push workflow is defined to run it in continuous
-integration together with a Linux VST3 and Standalone build, but no
-green CI run is claimed yet. Release builds for macOS (configured
-universal, Catalina 10.15 deployment target on the Intel slice — a
-build configuration, not yet a verified Catalina host result),
+integration together with Linux and macOS universal builds, bundle-seal
+and manifest verification, and minimum-OS checks per slice. Release
+builds for macOS (universal, Catalina 10.15 deployment target on the
+Intel slice, minimum-OS verified in CI — not yet a verified Catalina
+host result),
 Windows and Linux are defined in the tag-triggered release workflow
 but have not been published: at the time of writing there is no
 release artefact, and the figures in this paper are measurements of

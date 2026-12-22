@@ -36,6 +36,8 @@ jobs:
   build-macos:
     needs: test
     runs-on: macos-14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
     steps:
       - name: Checkout (requested tag on manual dispatch)
         uses: actions/checkout@v4
@@ -65,14 +67,27 @@ jobs:
                    "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
             echo "=== $f ==="; file "$f"; lipo -info "$f"
           done
-      - name: Verify Catalina minimum (x86_64 slice)
+      - name: Verify minimum macOS per slice
         run: |
           for f in build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3/Contents/MacOS/GlueMaid \
                    build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid \
                    "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
-            minos=$(vtool -arch x86_64 -show-build "$f" | awk '/minos/{print $2}')
-            echo "$f x86_64 minos=$minos"
-            python3 -c "import sys; v=tuple(map(int,'$minos'.split('.'))); sys.exit(0 if v<=(10,15) else 1)" || { echo "FAIL: $f requires macOS $minos, newer than Catalina 10.15"; exit 1; }
+            for spec in "x86_64 10.15" "arm64 11.0"; do
+              set -- $spec
+              minos=$(vtool -arch "$1" -show-build "$f" | awk '/minos/{print $2}')
+              echo "$f $1 minos=$minos (limit $2)"
+              python3 -c "import sys; v=tuple(map(int,'$minos'.split('.'))); lim=tuple(map(int,'$2'.split('.'))); sys.exit(0 if v<=lim else 1)" || { echo "FAIL: $f $1 requires macOS $minos, newer than $2"; exit 1; }
+            done
+          done
+      - name: Verify bundle seals and VST3 manifest
+        run: |
+          VST3=build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3
+          AU=build/GlueMaid_artefacts/Release/AU/GlueMaid.component
+          APP="build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app"
+          test -f "$VST3/Contents/Resources/moduleinfo.json"
+          for b in "$VST3" "$AU" "$APP"; do
+            echo "=== $b ==="
+            codesign --verify --deep --strict --verbose=2 "$b"
           done
       - name: Package versioned zips + checksums
         run: |

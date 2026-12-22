@@ -36,8 +36,9 @@ yet** (no published builds).
   clean near the bottom in the footer section, off the rim, greyed
   N/A when Smart Glue is off; three dots (matte white, warm, Void
   Gold) included in this first Alpha as a bonus.
-- Packaged builds are unsigned and not notarized; the Alpha is not
-  released and not Ableton-proven yet. GlueMaid Lite free and
+- Packaged builds carry only an ad-hoc seal and are not Developer ID
+  signed or notarized; the Alpha is not released. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
+  GlueMaid Lite free and
   standalone, keeping Range, Feedback and dual release.
 
 Theme direction: GlueMaid Lite comes with
@@ -65,19 +66,19 @@ finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
 ## Build
-`.github/workflows/ci.yml` is defined to run on every push to `main`
-and on pull requests: the lock-free stress test, a syntax check of
-the measurement harness, and a Linux VST3 + Standalone build; the
-README build badge reports that workflow. No green CI run is claimed
-yet. `.github/workflows/build.yml` is defined to run on any `v*` tag
-(or manual dispatch) and defines the release jobs below; until a tag
-build has run and its artefacts are verified, none of the release
-jobs must be described as green:
+.github/workflows/ci.yml` runs on every push to `main` and on pull
+requests: the lock-free stress test, a syntax check of the
+measurement harness, a Linux VST3 + Standalone build, and a macOS
+universal AU + VST3 + Standalone build that verifies every bundle's
+code-signature seal, the VST3 moduleinfo.json manifest, and the
+minimum-OS field per slice (x86_64 <= 10.15, arm64 <= 11.0); the
+README build badge reports that workflow. `.github/workflows/build.yml`
+runs on any `v*` tag (or manual dispatch) with the same macOS
+verification before packaging; until a tag build has run and its
+artefacts are verified, no published release artefact is claimed:
 - macOS (`macos-14`): universal arm64 + x86_64 VST3 + AU + Standalone,
-  with workflow steps defined to check the slices with `lipo -info`
-  and the Intel slice's minimum-OS field against Catalina 10.15, then
-  zip and attach to the GitHub Release. Those checks have not run on
-  a published artefact yet.
+  slices checked with `lipo -info`, seals and manifest verified, then
+  zipped with SHA256 checksums for the GitHub Release.
 - Linux (`ubuntu-24.04`): VST3 + Standalone, zipped. A local Linux
   VST3 + Standalone build was verified on 2026-12-20 and rendered
   through pedalboard (see `docs/MEASUREMENTS.md`).
@@ -85,9 +86,10 @@ jobs must be described as green:
 
 ## Standards
 GlueMaid is built with JUCE 8.0.0 (C++20) and targets VST3 / AU /
-Standalone on macOS (configured universal binary, 10.15 Catalina
-deployment target on Intel, 11 or later on Apple silicon, no GPU
-requirement; Catalina host verification pending), Windows and Linux. The DSP is self-contained and uses
+Standalone on macOS (universal binary, 10.15 Catalina deployment
+target on Intel, 11 or later on Apple silicon, minimum-OS verified
+in CI, no GPU requirement; Catalina host verification pending),
+Windows and Linux. The DSP is self-contained and uses
 `juce::dsp` where applicable. Parameter IDs and defaults are stable across
 versions so sessions restore identically; state is APVTS XML including the
 current factory program.

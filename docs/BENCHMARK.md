@@ -13,8 +13,9 @@ report). CPU figures state their method: the ~90x figure below is
 14 s of music on this bench machine; MEASUREMENTS.md's ~160x is a
 35 s render-host pass — different material and host overhead, both
 labelled, neither a universal CPU claim. The Alpha is **not released
-yet** and not Ableton-proven yet; Ableton host verification
-remains before release.
+yet**; AU and VST3 load and editor verified in Ableton Live on an
+Intel Mac mini running macOS 15.8.1 (2026-12-22), and the signing
+decision and release approval remain before release.
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM). Nothing on the panel is decorative-only: every
 control, button, dot, meter and preset below either changes the sound
 measurably, shows a true measured quantity, or switches a named
