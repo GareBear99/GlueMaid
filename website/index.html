@@ -457,6 +457,12 @@
   .support-submit:hover, .support-submit:focus-visible { color:#050505;
     background:#e9c37a; outline:none; }
   .support-note { font-size:13px; line-height:1.6; color:rgba(242,234,216,.62); }
+  /* Support SECTION (Gary): a dropdown like Paper. The header
+     SUPPORT button stays; this section itself expands/collapses,
+     form inside, arrow flips like Paper's. Starts closed. */
+  .support-section-dropdown { margin-top:72px; }
+  .support-section-body { max-width:760px; margin:0 auto; text-align:left; }
+  .support-section-body .support-form { max-width:none; }
 
   .bottom-foot { margin-top:40px; font-size:12px; letter-spacing:.24em; color:rgba(242,234,216,.45); }
   /* Bottom-open animation + arrow flip stay on (Gary). */
@@ -765,8 +771,9 @@
         <p><span class="pickup-btn" aria-disabled="true">MAID SUITE PICKUP — NOT RELEASED YET</span></p>
         <div id="releaseDownloads" aria-live="polite"></div>
       </div>
-      <div class="downloads" id="support">
-        <h2 class="specs-title">SUPPORT</h2>
+      <details class="paper-dropdown support-section-dropdown" id="support">
+        <summary aria-label="Toggle GlueMaid support"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></summary>
+        <div class="support-section-body">
         <p class="lede">Fill this in here and it opens a pre-filled GitHub Issue on the GlueMaid repository, ready for you to check and submit there. That is the support contact, and it keeps every report public and trackable. Nothing is sent from this page — the issue is only created when you press submit on GitHub, and you will need a GitHub account there.</p>
         <form class="support-form" id="supportForm" method="get" target="_blank" rel="noopener"
               action="https://github.com/GareBear99/GlueMaid/issues/new">
@@ -818,7 +825,8 @@
           <button class="support-submit" type="submit">OPEN PRE-FILLED ISSUE ON GITHUB →</button>
           <p class="support-note">Prefer to browse first? <a href="https://github.com/GareBear99/GlueMaid/issues" style="color:#e9c37a">All GlueMaid issues</a>. No email is collected here and nothing is tracked.</p>
         </form>
-      </div>
+        </div>
+      </details>
       <div class="downloads" id="privacy">
         <h2 class="specs-title">PRIVACY</h2>
         <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above. The Support form sends nothing from this page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
@@ -1063,10 +1071,13 @@
     // its type already set, so the pre-filled GitHub Issue carries
     // the right title prefix and label from the first keystroke.
     const dropdown = document.getElementById('supportDropdown');
+    const section = document.getElementById('support');
+    if (section) section.open = false;  // SUPPORT section starts closed, like Paper
     document.querySelectorAll('[data-support-type]').forEach(a =>
       a.addEventListener('click', () => {
         $('supportType').value = a.getAttribute('data-support-type');
         sync();
+        if (section) section.open = true;  // header item opens the support section dropdown
         if (dropdown) dropdown.open = false;
       }));
     if (dropdown) {
