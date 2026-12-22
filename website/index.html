@@ -66,8 +66,8 @@
   nav a:hover { color:#e9c37a; }
 
   .plugin-wrap {
-    opacity:1;
-    animation:pluginPop .45s linear .65s both;
+    opacity:0;
+    animation:pluginPop .45s linear .65s forwards;
     position:relative; flex:none;
     /* A little smaller than the prior 900 (Gary): 840 wide at full
        size, but capped by viewport height (reserving room for the
@@ -102,10 +102,9 @@
     position:relative; width:100%; height:100%;
   }
   .plugin-raise { transition:none; }
-  /* Slow float fallback if scripts are stripped (file preview):
-     JS takes over with integer-pixel motion when it runs. */
+  /* Slow float (Gary, v39): pure CSS, always running, whether or
+     not scripts run in the preview. JS adds hover raise + tilt. */
   .plugin-float { animation:floaty 7s ease-in-out infinite; }
-  html.js .plugin-float { animation:none; }
   @keyframes floaty {
     0%,100% { transform:translateY(0); }
     50%     { transform:translateY(-8px); }
@@ -151,11 +150,8 @@
     body { overflow:auto; }
     .plugin-wrap { width:min(840px, 94vw, calc((100dvh - 300px) * 1.5447)); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .plugin-wrap,.download-now{animation:none;opacity:1}
-    .plugin-float,.backlight{animation:none}
-    .backlight{opacity:.5}
-  }
+  /* Motion stays on (Gary): float, backlight pulse and entrance
+     pop are the site's character, not decoration to strip. */
   /* Download Now + arrow group in flow under the plugin; the stage
      gap above it equals the gap below it to the title (Gary). */
   .download-group {
@@ -171,7 +167,7 @@
     background:linear-gradient(180deg,#e9c37a,#b9822e);
     clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);
     filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(216,168,78,.28));
-    opacity:1; animation:pluginPop .45s linear .9s both;
+    opacity:0; animation:pluginPop .45s linear .9s forwards;
     transition:filter .25s ease, transform .25s ease;
   }
   .download-now::before {
@@ -198,7 +194,7 @@
     width:36px; height:24px;
     display:flex; align-items:center; justify-content:center;
     background:none; border:none; box-shadow:none;
-    opacity:1; animation:pluginPop .45s linear 1.05s both;
+    opacity:0; animation:pluginPop .45s linear 1.05s forwards;
     pointer-events:none;
   }
   .download-arrow svg {
@@ -207,10 +203,7 @@
     transform-origin:50% 50%;
     filter:drop-shadow(0 0 5px rgba(233,195,122,.65));
   }
-  @media (prefers-reduced-motion: reduce) {
-    .download-arrow{animation:none;opacity:1}
-    .download-arrow svg{transition:none}
-  }
+  /* Arrow flip transition stays on (Gary). */
   .caption {
     position:relative; z-index:5; flex:none;
     text-align:center; pointer-events:none;
@@ -239,8 +232,16 @@
   }
   .download-arrow.flipped,
   body.bottom-open .download-arrow,
+  body:has(#bottomToggle:checked) .download-arrow,
   body:has(.bottom:target) .download-arrow,
   body:has(.bottom :target) .download-arrow { --flip:180deg; }
+  /* The toggle checkbox itself is invisible; the arrow label is
+     the visible control. Pure CSS: clicking the arrow flips it
+     and opens the bottom even with scripts stripped. */
+  #bottomToggle { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+  body:has(#bottomToggle:focus-visible) .download-arrow svg {
+    filter:drop-shadow(0 0 10px rgba(255,214,130,.95));
+  }
   .download-arrow:hover, .download-arrow:focus-visible { --s:1.22; outline:none; }
   .download-arrow:hover svg, .download-arrow:focus-visible svg {
     filter:drop-shadow(0 0 10px rgba(255,214,130,.95)) drop-shadow(0 0 22px rgba(233,195,122,.65));
@@ -257,15 +258,19 @@
     position:relative; z-index:2; background:#0a0908; color:#f2ead8;
   }
   body.bottom-open .bottom,
+  body:has(#bottomToggle:checked) .bottom,
   .bottom:target,
   .bottom:has(:target) {
     display:block;
     animation:bottomIn .55s ease both;
   }
   .bottom, .bottom-card { scroll-margin-top:12px; }
+  /* Fade only, NO translate: the three colour photos are stills
+     and must not move when the bottom opens (Gary). Only the
+     hero panel floats. */
   @keyframes bottomIn {
-    from { opacity:0; transform:translateY(-12px); }
-    to   { opacity:1; transform:none; }
+    from { opacity:0; }
+    to   { opacity:1; }
   }
   .bottom-inner { max-width:980px; margin:0 auto; padding:72px 28px 84px; }
   .bottom h2 { font-size:clamp(28px,4vw,44px); letter-spacing:.14em; font-weight:800; }
@@ -346,12 +351,16 @@
   .paper-body table { border-collapse:collapse; font-size:13px; line-height:1.5; }
   .paper-body th, .paper-body td { text-align:left; padding:8px 12px 8px 0; vertical-align:top; }
   .paper-body th { color:#e9c37a; letter-spacing:.04em; }
-  @media (prefers-reduced-motion: reduce) { .paper-dropdown > summary svg { transition:none; } }
+  /* Paper arrow flip stays on (Gary). */
 
   .colour-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:36px; }
   @media (max-width:700px){ .colour-grid{grid-template-columns:1fr} }
   .colour-grid figure,.demo-figure { margin:0; }
-  .colour-grid img,.demo-figure img { width:100%; height:auto; display:block; border:1px solid rgba(216,168,78,.35); }
+  .colour-grid img,.demo-figure img { width:100%; height:auto; display:block; border:1px solid rgba(216,168,78,.35); animation:none; transform:none; }
+  /* Reserved shape so the stills never shift while images decode:
+     gallery panels are 960x625 still JPEGs, demo GIF is 960x540. */
+  .colour-grid img { aspect-ratio:960 / 625; object-fit:cover; }
+  .demo-figure img { aspect-ratio:960 / 540; object-fit:cover; }
   .colour-grid figcaption,.demo-figure figcaption { margin-top:8px; font-size:11px; letter-spacing:.24em; color:rgba(242,234,216,.62); }
   .demo-figure { margin-top:28px; }
   .demo-figure a { color:#e9c37a; }
@@ -360,11 +369,7 @@
   .downloads .specs-title { font-size:15px; letter-spacing:.26em; font-weight:800; text-align:center; }
   .downloads .bottom-features { margin-top:14px; }
   .bottom-foot { margin-top:40px; font-size:12px; letter-spacing:.24em; color:rgba(242,234,216,.45); }
-  @media (prefers-reduced-motion: reduce) {
-    html{scroll-behavior:auto}
-    .bottom{animation:none}
-    .download-arrow svg{transition:none}
-  }
+  /* Bottom-open animation + arrow flip stay on (Gary). */
 </style>
 <noscript><style>.plugin-wrap{opacity:1 !important}</style></noscript>
 </head>
@@ -389,12 +394,13 @@
     </div>
 
   <div class="download-group">
+  <input type="checkbox" id="bottomToggle" aria-label="Open GlueMaid details">
 
 
   <a class="download-now" id="downloadNow" href="#bottomSection" data-track="download-now" data-product="gluemaid" aria-label="GlueMaid Lite 1.0.0 Alpha details — download not released yet" aria-expanded="false" aria-controls="bottomSection"><span class="dl-main">DOWNLOAD NOW</span><span class="dl-sub">1.0.0 ALPHA — NOT RELEASED YET</span></a>
-  <a href="#bottomSection" class="download-arrow" id="downloadArrow" aria-label="Open GlueMaid details" aria-expanded="false" aria-controls="bottomSection">
+  <label for="bottomToggle" class="download-arrow" id="downloadArrow" role="button" tabindex="0" aria-label="Open GlueMaid details" aria-expanded="false" aria-controls="bottomSection">
     <svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg>
-  </a>
+  </label>
   </div>
 
   <div class="caption">
@@ -704,8 +710,8 @@
     // it is, so the float proceeds continuously, never repeats.
     speed += ((hovering ? 0.12 : 1) - speed) * (1 - Math.exp(-dt / 900));
     phase += dt * speed / 7000 * Math.PI * 2;
-    const floatPx = Math.round(Math.sin(phase) * 8);      // integer px
-    if (floatPx !== lastFloat) { floatEl.style.marginTop = floatPx + 'px'; lastFloat = floatPx; }
+    /* Float itself is the CSS floaty animation (always on);
+       JS only eases hover raise + cursor tilt on top of it. */
     // Hover raise eases to -14px, applied in integer steps only.
     raise += ((hovering ? -14 : 0) - raise) * (1 - Math.exp(-dt / 350));
     const raisePx = Math.round(raise);                     // integer px
@@ -730,9 +736,11 @@
   // either again flips it back up and closes the section.
   const downloadBtn = document.getElementById('downloadNow');
   const downloadArrow = document.getElementById('downloadArrow');
+  const bottomToggle = document.getElementById('bottomToggle');
   const bottomSection = document.getElementById('bottomSection');
   function bottomIsOpen() {
-    return document.body.classList.contains('bottom-open') ||
+    return bottomToggle.checked ||
+      document.body.classList.contains('bottom-open') ||
       location.hash === '#bottomSection' ||
       !!bottomSection.querySelector(':target');
   }
@@ -752,6 +760,7 @@
     setTimeout(go, 450);
   }
   function setBottom(open, target) {
+    bottomToggle.checked = open;
     document.body.classList.toggle('bottom-open', open);
     downloadArrow.classList.toggle('flipped', open);
     downloadBtn.setAttribute('aria-expanded', String(open));
@@ -797,6 +806,7 @@
     el.addEventListener('click', () => trackDownload(el)));
   // Initial state, always: arrow UP, bottom closed, at the hero.
   function resetToStart() {
+    bottomToggle.checked = false;
     document.body.classList.remove('bottom-open');
     downloadArrow.classList.remove('flipped');
     downloadBtn.setAttribute('aria-expanded', 'false');
@@ -821,7 +831,21 @@
   resetToStart();
   window.addEventListener('pageshow', () => { resetPaper(); resetToStart(); });
   downloadBtn.addEventListener('click', toggleBottom);
-  downloadArrow.addEventListener('click', toggleBottom);
+  /* Arrow is a label for #bottomToggle: the checkbox flip is pure
+     CSS (works script-stripped); JS only syncs aria + scrolls. */
+  bottomToggle.addEventListener('change', () => {
+    const open = bottomToggle.checked;
+    document.body.classList.toggle('bottom-open', open);
+    downloadArrow.classList.toggle('flipped', open);
+    downloadBtn.setAttribute('aria-expanded', String(open));
+    downloadArrow.setAttribute('aria-expanded', String(open));
+    downloadArrow.setAttribute('aria-label', open ? 'Close GlueMaid details' : 'Open GlueMaid details');
+    if (open) bringTo(bottomSection);
+    else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }
+  });
+  downloadArrow.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bottomToggle.click(); }
+  });
 </script>
 <script>
   // Downloads line up automatically from GitHub Releases, newest first.
