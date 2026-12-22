@@ -18,16 +18,12 @@ honest placeholders, not live links.
 ### Is Lite really free?
 
 Yes. Lite is free and standalone: download it on its own when it
-releases, with no Maid suite pickup needed. GlueMaid+ and the full
-Maid suite are the paid side later; their recorded future terms are
-in the [roadmap](ROADMAP.md), and the price is irrelevant until the
-suite is complete.
+releases, with no Maid suite pickup needed.
 
 ### What formats and platforms does it run on?
 
 VST3 and Standalone on macOS, Windows and Linux, and AU on macOS.
-The macOS build is universal for Apple silicon and Intel. There is
-no AAX in Lite; AAX is a GlueMaid+ roadmap item.
+The macOS build is universal for Apple silicon and Intel. 
 
 ### What is the latency?
 
@@ -37,20 +33,12 @@ on a mix bus without shifting timing. The honest cost of that
 ruling is stated in the [paper](PAPER.md): hard-drive aliasing is
 higher than an oversampled ceiling would give.
 
-### Does it have external sidechain or lookahead?
-
-Not in Lite. Lite has a sidechain high-pass (20–250 Hz) so bass
-weight does not pump the detector. External sidechain, lookahead
-and full sidechain EQ are GlueMaid+ roadmap items, not hidden Lite
-features.
 
 ### What are the three colours?
 
 Matte white first, warm second, and Void Gold third. All three are
 included in the first Alpha, with Void Gold as a first-Alpha bonus;
 after that, Void Gold comes only with the full Maid suite.
-GlueMaid+ later gets the legit gold + in its title and a full gold
-plate second colour, both planned, not built yet.
 
 ### Why is there no bypass button?
 
@@ -58,12 +46,6 @@ Smart Glue replaced it. Bypass remains your host's own command,
 exactly as hosts expect, and the panel shows HOST BYPASS if the
 host bypasses the plugin.
 
-### Will macOS warn me when I install it?
-
-Possibly. The macOS builds are not yet code-signed or notarized,
-so Gatekeeper may require right-click, then Open, on first use.
-That is stated plainly until signing is done; do not install builds
-from anywhere except the official releases.
 
 ### How do I get support?
 
@@ -79,7 +61,6 @@ the website and no email is collected.
 | macOS | 11.0 or later, universal Apple silicon + Intel, VST3, AU, Standalone |
 | Windows | VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed |
 | Linux | VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed |
-| AAX | Not in Lite; GlueMaid+ roadmap |
 | Latency | Zero samples, reported and measured |
 | Status | 1.0.0 Alpha, not released yet, Ableton host proof before release |
 
@@ -95,9 +76,7 @@ the website Downloads section, unzip it, then:
 | Windows VST3 | `C:\Program Files\Common Files\VST3\` |
 | Linux VST3 | `~/.vst3/` |
 
-Then rescan plugins in your DAW. macOS builds are not yet
-code-signed or notarized, so Gatekeeper may require right-click,
-then Open, on first use.
+Then rescan plugins in your DAW.
 
 ## Licence
 

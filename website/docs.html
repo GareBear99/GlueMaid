@@ -112,9 +112,9 @@
 <body id="top">
 <a class="skip-link" href="#faq">Skip to GlueMaid documentation</a>
 <header>
-  <a class="brand" href="index.html">GLUE<span>MAID</span> <span class="lite">LITE</span><small>MAID AUDIO SERIES</small></a>
+  <a class="brand" href="index.html#home">GLUE<span>MAID</span> <span class="lite">LITE</span><small>MAID AUDIO SERIES</small></a>
   <nav aria-label="GlueMaid docs">
-    <a href="index.html">HOME</a>
+    <a href="index.html#home">HOME</a>
     <a href="#presets">PRESETS</a>
     <a href="#paper">PAPER</a>
     <a class="docs-button" href="#top" aria-current="page">DOCS</a>
@@ -148,35 +148,27 @@
       </details>
       <details class="faq-item">
         <summary>Is Lite really free?</summary>
-        <p>Yes. Lite is free and standalone: download it on its own when it releases, with no Maid suite pickup needed. GlueMaid+ and the full Maid suite are the paid side later.</p>
+        <p>Yes. Lite is free and standalone: download it on its own when it releases, with no Maid suite pickup needed.</p>
       </details>
       <details class="faq-item">
         <summary>What formats and platforms does it run on?</summary>
-        <p>VST3 and Standalone on macOS, Windows and Linux, and AU on macOS. The macOS build is universal for Apple silicon and Intel. There is no AAX in Lite; AAX is a GlueMaid+ roadmap item.</p>
+        <p>VST3 and Standalone on macOS, Windows and Linux, and AU on macOS. The macOS build is universal for Apple silicon and Intel.</p>
       </details>
       <details class="faq-item">
         <summary>What is the latency?</summary>
         <p>Zero samples, reported and measured, with Clip on or off. Lite uses no oversampling, lookahead or linear-phase processing, so it sits on a mix bus without shifting timing. The honest cost of that ruling is stated in the <a href="#paper">paper</a>: hard-drive aliasing is higher than an oversampled ceiling would give.</p>
       </details>
       <details class="faq-item">
-        <summary>Does it have external sidechain or lookahead?</summary>
-        <p>Not in Lite. Lite has a sidechain high-pass (20–250 Hz) so bass weight does not pump the detector. External sidechain, lookahead and full sidechain EQ are GlueMaid+ roadmap items, not hidden Lite features.</p>
-      </details>
-      <details class="faq-item">
         <summary>What are the three colours?</summary>
-        <p>Matte white first, warm second, and Void Gold third. All three are included in the first Alpha, with Void Gold as a first-Alpha bonus; after that, Void Gold comes only with the full Maid suite. GlueMaid+ later gets the legit gold + in its title and a full gold plate second colour, both planned, not built yet.</p>
+        <p>Matte white first, warm second, and Void Gold third. All three are included in the first Alpha, with Void Gold as a first-Alpha bonus; after that, Void Gold comes only with the full Maid suite.</p>
       </details>
       <details class="faq-item">
         <summary>Why is there no bypass button?</summary>
         <p>Smart Glue replaced it. Bypass remains your host's own command, exactly as hosts expect, and the panel shows HOST BYPASS if the host bypasses the plugin.</p>
       </details>
       <details class="faq-item">
-        <summary>Will macOS warn me when I install it?</summary>
-        <p>Possibly. The macOS builds are not yet code-signed or notarized, so Gatekeeper may require right-click, then Open, on first use. That is stated plainly until signing is done; do not install builds from anywhere except the official releases.</p>
-      </details>
-      <details class="faq-item">
         <summary>How do I get support?</summary>
-        <p>Use the SUPPORT button at the top of this page. It opens the support section on the website, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from the website and no email is collected.</p>
+        <p>Use the SUPPORT button at the top of this page. It opens the support section on this page, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from the website and no email is collected.</p>
       </details>
     </div>
   </section>
@@ -189,7 +181,6 @@
         <tr><td>macOS</td><td>11.0 or later, universal Apple silicon + Intel, VST3, AU, Standalone</td></tr>
         <tr><td>Windows</td><td>VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed</td></tr>
         <tr><td>Linux</td><td>VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed</td></tr>
-        <tr><td>AAX</td><td>Not in Lite; GlueMaid+ roadmap</td></tr>
         <tr><td>Latency</td><td>Zero samples, reported and measured</td></tr>
         <tr><td>Status</td><td>1.0.0 Alpha, not released yet, Ableton host proof before release</td></tr>
       </table>
@@ -207,7 +198,7 @@
         <tr><td>Windows VST3</td><td><code>C:\Program Files\Common Files\VST3\</code></td></tr>
         <tr><td>Linux VST3</td><td><code>~/.vst3/</code></td></tr>
       </table>
-      <p>Then rescan plugins in your DAW. macOS builds are not yet code-signed or notarized, so Gatekeeper may require right-click, then Open, on first use.</p>
+      <p>Then rescan plugins in your DAW.</p>
     </div>
   </section>
 
