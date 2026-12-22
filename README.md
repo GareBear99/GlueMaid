@@ -78,6 +78,10 @@ no Plus build ships until real Plus features exist).
 
 *Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks going by through the backdrop in depth, a slow zap travelling along each crack like frozen lightning, fed slowly by the sound, and the live spectrum equalizer playing behind the gain-reduction trace in the meter glass, analysed from the real output audio. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the white Lite panel and its clean trace with no equalizer bars.*
 
+![GlueMaid Lite turning everything on](assets/gluemaid-lite-everything-on.gif)
+
+*GlueMaid Lite in Void Gold turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons lit and the pattern meter awake.*
+
 ### ⬇️ Download — Lite Free (**not released yet**)
 
 Version 1.0.0 Alpha is documented and measured but **not released**:
