@@ -516,12 +516,16 @@
      The incoming toggle's arrow runs the shared flip animation,
      so the swap itself flips cleanly instead of snapping. */
   .toggle-close { display:none !important; }
-  .dropdown:target > .toggle-open { display:none !important; }
-  .dropdown:target > .toggle-close { display:flex !important; }
+  .dropdown:target > .toggle-open,
+  .dropdown.open > .toggle-open { display:none !important; }
+  .dropdown:target > .toggle-close,
+  .dropdown.open > .toggle-close { display:flex !important; }
   body:has(.bottom:target) .arrow-open,
-  body:has(.bottom :target) .arrow-open { display:none !important; }
+  body:has(.bottom :target) .arrow-open,
+  body.bottom-open .arrow-open { display:none !important; }
   body:has(.bottom:target) .arrow-close,
-  body:has(.bottom :target) .arrow-close { display:flex !important; }
+  body:has(.bottom :target) .arrow-close,
+  body.bottom-open .arrow-close { display:flex !important; }
   .dropdown-body {
     display:grid; grid-template-rows:0fr;
     opacity:0; visibility:hidden;
@@ -529,7 +533,8 @@
                opacity var(--dd-dur) ease,
                visibility 0s linear var(--dd-dur);
   }
-  .dropdown:target > .dropdown-body {
+  .dropdown:target > .dropdown-body,
+  .dropdown.open > .dropdown-body {
     grid-template-rows:1fr;
     opacity:1; visibility:visible;
     transition:grid-template-rows var(--dd-dur) ease,
@@ -1039,8 +1044,23 @@
   const downloadArrowClose = document.getElementById('downloadArrowClose');
   const bottomSection = document.getElementById('bottomSection');
   function bottomIsOpen() {
-    return location.hash === '#bottomSection' ||
+    return document.body.classList.contains('bottom-open') ||
+      location.hash === '#bottomSection' ||
       !!bottomSection.querySelector(':target');
+  }
+  // Chromium does not update CSS :target when the fragment is
+  // changed with history.pushState, so the open state is also
+  // carried by classes. Without this the bottom section and the
+  // Paper/Support dropdowns never opened on click (verified live
+  // in Brave 2026-12-22: #presets set, page stayed on the hero).
+  function syncOpenClasses() {
+    const hash = location.hash;
+    const target = hash.length > 1 ? document.querySelector(hash) : null;
+    const inBottom = !!target &&
+      (target === bottomSection || bottomSection.contains(target));
+    document.body.classList.toggle('bottom-open', inBottom);
+    document.querySelectorAll('.dropdown').forEach(d =>
+      d.classList.toggle('open', !!target && d === target));
   }
   function syncAria() {
     const open = bottomIsOpen();
@@ -1062,8 +1082,10 @@
   function setHash(hash) {
     try { history.pushState(null, '', hash); }
     catch (err) { location.hash = hash; }
-    // pushState does not fire hashchange; CSS :target follows the
-    // fragment either way, aria is synced by hand.
+    // pushState does not fire hashchange and does not update
+    // CSS :target in Chromium; open classes and aria are synced
+    // by hand.
+    syncOpenClasses();
     syncAria();
   }
   // HOME: back to the start, everything reset. Moving the
@@ -1130,7 +1152,9 @@
       }
       setHash(hash); bringTo(target);
     }));
-  window.addEventListener('hashchange', syncAria);
+  window.addEventListener('hashchange', () => {
+    syncOpenClasses(); syncAria();
+  });
   // Initial state: arrow UP, bottom closed, at the hero -- unless the
   // visitor deep-linked straight to support, FAQ or paper, which stay.
   function resetToStart() {
@@ -1141,6 +1165,7 @@
     } catch (err) {}
     if (!['#support','#faq','#paper'].includes(location.hash))
       window.scrollTo(0, 0);
+    syncOpenClasses();
     syncAria();
   }
   resetToStart();
