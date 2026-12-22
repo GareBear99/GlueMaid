@@ -401,6 +401,12 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // instead of stepping from old audio when stereo returns.
         scHP[1].reset();
         clipPrev[1] = clipPrev[0];
+        // The true-peak estimator ring holds per-channel ceiling
+        // history; the returning channel's slots are stale audio
+        // from before the switch, so clear both rings and the
+        // recent-input gate instead of estimating from them.
+        for (auto& row : clipRing) for (auto& v : row) v = 0.0;
+        for (auto& v : clipRecent) v = 0.0;
         lastNumCh = numCh;
     }
 
@@ -844,8 +850,16 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             for (int ch = 0; ch < numCh; ++ch)
             {
                 double hist[12];
+                // clipRingPos is the slot the current sample will
+                // overwrite, i.e. it holds y[n-12]; the estimator
+                // history is y[n-11..n-1] plus the current sample.
+                // Reading from clipRingPos itself (audit 2026-12-21)
+                // dropped y[n-1] and gapped the waveform, so the
+                // estimator under-read driven 9970 Hz by ~1 dB and
+                // steady-state true peak measured +0.99 dBTP
+                // instead of the prototype's -0.07 dBTP.
                 for (int k = 0; k < 11; ++k)
-                    hist[k] = clipRing[ch][(clipRingPos + k) % 12];
+                    hist[k] = clipRing[ch][(clipRingPos + 1 + k) % 12];
                 hist[11] = out[ch];
                 est = juce::jmax (est, std::abs (out[ch]));
                 for (int pt = 0; pt < 9; ++pt)
@@ -878,6 +892,12 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         for (int ch = 0; ch < numCh; ++ch)
             clipPrev[ch] = wetBuf.getReadPointer (ch)[n - 1];
         clipEnv = 0.0; clipTpGain = 1.0;
+        // Estimator history must not survive a Clip-off period:
+        // stale ring samples would be read as if they preceded
+        // the first re-enabled sample. Cleared, re-enabling
+        // behaves like the measured isolated-burst start.
+        for (auto& row : clipRing) for (auto& v : row) v = 0.0;
+        for (auto& v : clipRecent) v = 0.0;
     }
 
     // Bypass copies the untouched dry signal; the wet path above ran only

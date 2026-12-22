@@ -19,7 +19,10 @@
 > terms only, not an Alpha blocker. An earlier draft described a 4x-oversampled tanh
 > ceiling; that ceiling was retired on 2026-12-20 in favour of
 > first-order ADAA ceiling at host rate (transparent below
-> -2.5 dBFS after the 2026-12-21 clean-sound audit, Section 4.6),
+> -2.5 dBFS after the 2026-12-21 clean-sound audit, Section 4.6;
+> envelope-faded ADAA compensation + causal true-peak gain after
+> the 2026-12-21 zero-latency-ceiling work, Section 4.11, with the
+> GR trace generated from audio time, one point per exact 50 ms),
 > and GlueMaid is zero-latency
 > (0 samples reported and measured). The oversampled ceiling appears
 > below only as retired history, clearly labelled as such. Current
@@ -53,7 +56,8 @@ glued signal for measured density without flattening the main path's
 transients. A Range control caps main-path gain reduction exactly
 (FULL to 0 dB, CRUSH underneath uncapped). A parallel mix control, an automatic makeup stage and a
 zero-latency first-order ADAA ceiling (transparent below
--2.5 dBFS) complete the chain, so the
+-2.5 dBFS, envelope-faded compensation plus causal true-peak gain,
+Section 4.11) complete the chain, so the
 plugin reports and measures 0 samples of latency: there is no lookahead,
 no oversampling and no linear-phase filter anywhere in the Alpha, and the
 CRUSH path is phase-coherent with the main path by construction. Metering
@@ -480,19 +484,19 @@ On programme material at preset levels the ceiling now never
 engages (Mix Bus Glue peak -2.78 dBFS on the reference excerpt,
 Clip on and off renders identical in RMS and peak), so the
 approved glue sound is preserved and only the dirt is gone.
-Driven hard (+12 dB output into the ceiling), sample peak never
-exceeds 0 dBFS (-0.01 dBFS measured) and the worst alias bin on a
-driven 10 kHz sine measures -24.4 dB relative to the fundamental
-(previous always-on tanh ADAA: -26.3 dB at a lower -0.76 dBFS
-peak; plain tanh -16.5 dB; the retired 4x-oversampled ceiling
--99.4 dB at the cost of reported filter latency). True-peak
-(inter-sample) level of a driven 9970 Hz sine estimates
-+1.52 dBTP by the ARC Bench BS.1770-style estimator: the ceiling
-is a sample-peak ceiling, honestly labelled, not a true-peak
-limiter. Oversampling to fix that would break the zero-latency
-ruling, and second-order ADAA for tanh-class shapes needs
-dilogarithm numerics and adds a half-sample delay; both were
-researched and rejected for this design (Section 2.8). This
+Driven hard, the finish-pass ceiling measured sample peak
+-0.01 dBFS, worst alias -24.4 dB relative to the fundamental, and
+true peak +1.52 dBTP estimated at 9970 Hz — a sample-peak ceiling.
+That is superseded by Section 4.11, the shipped ceiling:
+envelope-faded compensation plus causal true-peak gain, measured
+on the plugin at driven 9970 Hz as sample peak -0.62 dBFS, ARC
+true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
+hard drive (-42.7 moderate, -44.4 low), first isolated peak
++0.15 dBTP and cap accuracy about ±0.5 dB as the stated causal
+limits. Oversampling would break the zero-latency ruling, and
+second-order ADAA needs dilogarithm numerics and adds a
+half-sample delay; both were researched and rejected (Section
+2.8). This
 replaces the first beta's tanh(1.35x)/tanh(1.35), whose
 normalisation gave roughly +3.8 dB of always-on small-signal
 lift, and the short-lived 4x-oversampled tanh ceiling.
@@ -942,9 +946,15 @@ over past ceiling output only estimates the inter-sample peak
 straddling the current sample, and stereo-linked gain
 (instant attack, 20 ms release, gated on recent input above
 the knee so below-knee audio stays bit-exact) caps the
-estimate at -0.3 dBTP. Measured steady-state true peak on
-driven 9970 Hz: +1.51 to -0.07 dBTP; driven programme
-+0.90 to -0.37 dBTP at 0.06 dB RMS cost.
+estimate at -0.3 dBTP. Prototype steady-state true peak on
+driven 9970 Hz: +1.51 to -0.07 dBTP; driven programme +0.90 to
+-0.37 dBTP at 0.06 dB RMS cost. Plugin-measured after the
+2026-12-21 finish-Lite audit (which found and fixed an estimator
+ring off-by-one that had left the plugin at +0.99 dBTP by 16x
+measurement): driven 9970 Hz sample peak -0.62 dBFS, ARC
+true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
+hard drive, -42.7 dBFS moderate, -44.4 dBFS low; driven
+programme sample peak -1.10 dBFS, ARC estimate -0.43 dBTP.
 
 Honest limits, measured not hidden. At hard drive the alias
 floor is -22 to -24 dBFS for every zero-latency variant
@@ -1001,7 +1011,13 @@ slot marking it fresh, and the reader atomically swaps its stale slot
 for the published one only when fresh data exists, all with
 acquire/release ordering. Writer and reader therefore never touch the
 same slot, the reader always sees one coherent frame and never a torn
-mix of two blocks, and neither side ever blocks. This replaces four
+mix of two blocks, and neither side ever blocks. History points
+are generated from audio time, not editor tick count: each queued
+block carries its sample count and the editor emits one point per
+exact 50 ms of audio (mean GR, remainder carried); a tick with no
+new audio emits nothing, brief host gaps hold, and only a
+sustained stop decays the trace, pattern and spectrum to silence.
+This replaces four
 independent relaxed atomics, where the editor could read gain reduction
 from block N alongside levels from block N+1. A bounded lock-free SPSC
 ring (power-of-two capacity, head and tail on separate 64-byte cache
@@ -1113,10 +1129,10 @@ under +12 dB of drive (peaks −0.33 dBFS at 1 kHz and −0.76 dBFS at
 response is flat at −0.02 dB from 1 to 20 kHz (the compensated ADAA
 of Section 4.6; uncompensated ADAA measured −11.75 dB at 20 kHz),
 and its strongest
-alias bin on a driven 10 kHz sine measures −24.4 dB relative
-to the fundamental (transparent-below--2.5 dBFS ceiling,
-Section 4.6; the previous always-on tanh ADAA measured −26.3 dB
-at a lower peak), against −16.5 dB for plain tanh under identical
+alias bin on driven 9970 Hz measures −25.4 dBFS hard drive and
+−42.7 dBFS at moderate drive (envelope-faded ceiling, Section
+4.11; finish-pass instantaneous fade measured −14.1 dBFS at
+moderate drive), against −16.5 dB for plain tanh under identical
 conditions and −21.8 dB for the original un-oversampled clipper. The
 retired 4x-oversampled ceiling reached −99.4 dB on the same test but
 reported filter latency; zero latency is the ruling, and that trade is
@@ -1338,15 +1354,20 @@ compression, and Section 9 lists those limits plainly.
   envelope level depends on waveform crest in ways a true-RMS detector
   would handle differently.
 - **Makeup is not loudness matching** (Section 4.4).
-- **Clip ceiling is a soft saturator, not a true-peak limiter.** It does
-  not guarantee inter-sample peak ceilings for delivery specs; use a
-  dedicated limiter (MeterMaid's territory) for that.
+- **Clip ceiling is causal, not a delivery true-peak limiter.** The
+  causal true-peak gain caps its estimate at -0.3 dBTP with about
+  ±0.5 dB accuracy by frequency and a first isolated driven peak
+  of +0.15 dBTP; it does not guarantee inter-sample ceilings for
+  delivery specs — use a dedicated limiter (MeterMaid's territory).
+- **VCA character is unmodelled.** Original macro glue design, not
+  an SSL VCA or hardware model, and not claimed as one.
 - **Latency** is 0 samples, reported and measured, with Clip on or off;
   the cost of that ruling is aliasing performance, since the ADAA
-  ceiling measures −24.4 dB of alias suppression on the driven 10 kHz
-  test where the retired oversampled ceiling measured −99.4 dB, and
-  its sample-peak ceiling does not bound true-peak level on driven
-  high-frequency material (+1.52 dBTP estimated at 9970 Hz). In
+  ceiling's hard-drive alias floor is about −22 to −25 dBFS worst
+  bin at 9970 Hz where the retired oversampled ceiling measured
+  −99.4 dB, and its causal true-peak cap is approximate (±0.5 dB,
+  first peak +0.15 dBTP; driven 9970 Hz ARC estimate −0.07 dBTP
+  whole-file). In
   exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
   1 kHz defaults, identical to Clip off) at zero latency.
 - **Host verification** at the time of writing is render-based

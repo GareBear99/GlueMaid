@@ -130,7 +130,9 @@ full specs, and the complete paper readable inside its dropdown.
 | Lookahead | No | No | Yes | No |
 | AAX | No | Yes | Yes | Yes |
 
-GlueMaid is original, not an SSL copy: a free standalone macro compressor
+Rival prices as researched 2026-12-21; the full comparison including
+Ableton Glue Compressor, UAD and Waves, with losses stated, is in
+[docs/PAPER.md](docs/PAPER.md) §8. GlueMaid is original, not an SSL copy: a free standalone macro compressor
 that adapts the whole compression behaviour to the program material from
 crest analysis, at unconditional zero latency.
 
@@ -151,7 +153,7 @@ crest analysis, at unconditional zero latency.
 - **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
 - **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
-- Zero-latency ADAA ceiling, transparent below -2.5 dBFS, 0 dBFS sample-peak ceiling (THD -125.1 dB at 1 kHz defaults, identical to Clip off)
+- Zero-latency ceiling: envelope-faded ADAA compensation + causal true-peak gain (PAPER §4.11), transparent below -2.5 dBFS, zero latency: driven 9970 Hz sample peak -0.62 dBFS, ARC true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS hard drive / -42.7 dBFS moderate / -44.4 dBFS low; first isolated peak +0.15 dBTP and cap accuracy about ±0.5 dB are the stated causal limits — not a delivery true-peak limiter (THD -125.1 dB at 1 kHz defaults, identical to Clip off)
 - Mono-in/mono-out supported
 
 ### Visualization & UI
@@ -173,15 +175,16 @@ crest analysis, at unconditional zero latency.
 |---|---|
 | Type | Stereo-linked program-dependent macro bus compressor |
 | Latency | **0 samples**, reported and measured |
-| Frequency response | Flat, −0.02 dB at 1/5/10/15/20 kHz (44.1–192 kHz) |
-| Ceiling | ADAA, transparent below -2.5 dBFS, sample peak never exceeds 0 dBFS under +12 dB drive (-0.01 dBFS measured); not a true-peak limiter |
+| Frequency response | Flat, 0.00 dB at 20 Hz–20 kHz (clean-sound audit, BENCHMARK) |
+| Ceiling | envelope-faded ADAA compensation + causal true-peak gain (PAPER §4.11), transparent below -2.5 dBFS, zero latency: driven 9970 Hz sample peak -0.62 dBFS, ARC true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS hard drive / -42.7 dBFS moderate / -44.4 dBFS low; first isolated peak +0.15 dBTP and cap accuracy about ±0.5 dB are the stated causal limits — not a delivery true-peak limiter |
 | Sidechain HP | 20–250 Hz, double precision |
 | Block sizes | 16–8192, settled RMS spread 0.002 dB (BENCHMARK) |
 | CPU | ~90× realtime (14 s music, BENCHMARK bench) to ~160× (35 s render-host pass, MEASUREMENTS); machine/method labelled in each document |
 
 ### Compatibility
 VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
-AU on macOS. macOS 11.0 or later.
+AU on macOS. macOS 11.0 or later; Windows/Linux minimum OS is not yet
+stated or host-tested — no floor is claimed until it is proven.
 
 ## 🎛️ Controls
 
@@ -312,12 +315,61 @@ sale. Pricing, pickup and payment are not Alpha blockers; the
 finish order is plugin completeness, proof, release, then suite
 completion.
 
-## 🐛 Known Issues
+### Next steps, in order (all of them)
 
-- Packaged builds are not yet code-signed or notarized.
-- Host verification in Ableton Live, Reaper and Logic is still owed;
-  current proof is the measured Linux VST3 render path.
-- No external sidechain, lookahead, or AAX.
+1. **Lite production release ready** — the plugin is finished and
+   measured locally; what remains is proof and release execution,
+   not new Lite features.
+2. **Mac Ableton proof** — AU/VST3 in Ableton Live on Gary's Intel
+   Mac mini: load, 0-sample latency reporting, editor (three
+   colours, LITE title, pattern meter, Void Gold spectrum, GR trace
+   from audio time), presets, automation, mono/stereo, rates/buffers,
+   Gary's ear on the ceiling. No proof, no release.
+3. **Signing/notarization decision (Gary, before tagging)** — signed
+   + notarized production build, unsigned Alpha with Gatekeeper/
+   SmartScreen instructions stated plainly, or hybrid; plus the
+   **JUCE licence item**: confirm which JUCE terms (GPLv3/commercial)
+   the shipped binaries distribute under — GlueMaid's MIT licence
+   covers its own code and does not by itself settle JUCE obligations.
+4. **Gary's go on the exact artefact** — commit + CI artefact hashes
+   he has seen; approval of a plan is not approval to publish.
+5. **Push / tag / CI / Alpha release sequence** — push branch and
+   verify remote HEAD, tag `v1.0.0-alpha` on the exact commit, CI
+   builds macOS universal AU/VST3/Standalone + Windows/Linux
+   VST3/Standalone with checksums, download and verify hashes,
+   load-check the shipped universal build once, then publish the
+   pre-release and flip website/itch/KVR status in the same sitting.
+   Nothing announces a download that is not live and hash-verified.
+6. **GlueMaid+ (Full)** — external sidechain, lookahead, full
+   sidechain EQ, AAX, and the full gold plate second colour
+   (planned, not built; Gary eye approval on stills first). Void
+   Gold is a first-Alpha bonus in Lite and full-suite only in
+   following releases.
+7. **Suite completion, then pricing** — SpaceMaid and ChainMaid
+   next in the Maid family; pricing is future suite terms only
+   ($20 USD individual Plus, $99 USD complete suite, $50 USD suite
+   on holiday sale) and the price is irrelevant until the suite is
+   complete (Gary). Lite stays free and standalone.
+
+## 🐛 Known Issues / honest limits
+
+- **Unsigned, no host proof yet:** packaged builds are not yet
+  code-signed or notarized, and Ableton/Reaper/Logic verification
+  is still owed; current proof is the measured Linux render path
+  and editor captures. Signing decision and JUCE licence item are
+  step 3 above.
+- **Ceiling limits (causal, zero latency):** hard-drive alias floor
+  about -22 to -25 dBFS worst bin at 9970 Hz (only oversampling or
+  less drive moves it materially); first isolated driven peak
+  +0.15 dBTP because causal gain cannot pre-empt it; true-peak cap
+  accuracy about ±0.5 dB by frequency — use a dedicated limiter for
+  delivery true-peak specs.
+- **VCA character is unmodelled:** the detector/gain design is
+  original macro glue (mean-absolute, stereo-linked, feedforward
+  default with switchable feedback topology), not a model of an SSL
+  VCA or any hardware unit, and is not claimed as one.
+- No external sidechain, lookahead, full sidechain EQ, or AAX in
+  Lite — those are GlueMaid+ roadmap items.
 
 ## 🤝 Contributing
 

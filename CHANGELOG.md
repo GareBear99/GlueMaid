@@ -17,6 +17,26 @@ is recorded future suite terms only and is not an Alpha blocker:
 the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+### Finish-Lite audit fixes (2026-12-21, local, not released)
+
+- True-peak estimator ring off-by-one found by independent audit:
+  the estimator history dropped y[n-1] and gapped the waveform, so
+  it under-read driven 9970 Hz by about 1 dB (plugin steady-state
+  true peak +0.99 dBTP by 16x measurement instead of the
+  prototype's -0.07 dBTP ARC estimate). Fixed; plugin-measured
+  after: sample peak -0.62 dBFS, ARC true-peak estimate -0.07 dBTP
+  whole-file, worst alias -25.4 dBFS hard drive. Estimator ring
+  and recent-input gate now also clear on Clip-off and on
+  mono/stereo switch instead of reading stale history.
+- Editor now drains the GR/spectrum display queues accumulated
+  while it was closed; the reopened trace/pattern no longer
+  generates from the oldest queued blocks (1024 stale GR blocks
+  measured at reopen before the fix, 0 after).
+- README/ROADMAP now carry all next steps and honest limits;
+  stale ceiling/trace numbers swept across PAPER, BENCHMARK,
+  MEASUREMENTS and this changelog (finish-pass figures labelled
+  superseded where they remain as history).
+
 ### GR trace generation fix (2026-12-21, local, not released)
 
 - History points are now generated from audio time: one point per
@@ -24,7 +44,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   carried), instead of one point per editor tick. Tick-count
   generation fabricated the trace -- held/decayed repeats drew
   the sawtooth, then the straight line after Smart Glue. Display
-  only; audio path untouched, latency 0.
+  only; audio path untouched, latency 0. Meters, pattern and
+  spectrum also hold through brief host gaps (~200 ms) and decay
+  to silence only on a sustained stop, so a brief gap emits no
+  fabricated point and a stopped host does not freeze history.
 
 ### Zero-latency ceiling (2026-12-21, local, not released)
 
@@ -47,10 +70,12 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   exact, programme renders at preset levels identical Clip
   on/off. Driven alias -24.4 dB rel. fundamental; sample-peak
   ceiling only (+1.52 dBTP estimated driven 9970 Hz).
+  [Superseded by the zero-latency-ceiling entry above: envelope-
+  faded compensation + causal true-peak gain, PAPER 4.11.]
 
 - **GLUEMAID LITE title.** LITE now sits next to the title wordmark
   in translucent grey, readable in all three colours and never
-  competing with the gold; no panel layout change. There is no Plus
+  competing with the gold; no panel layout change. The
   GLUEMAID_PLUS build flag (default off) puts the Void Gold
   treatment in that title spot on the full version instead of
   LITE; it gates presentation only today and no Plus build ships

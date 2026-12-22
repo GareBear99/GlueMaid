@@ -22,8 +22,11 @@ in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
   peaks, slow release under sustained gain reduction (always on,
   part of Lite)
 - Output (−24…+24 dB): output trim
-- Clip: zero-latency first-order ADAA tanh ceiling at 0 dBFS (unity
-  small-signal gain; the plugin reports and measures 0 samples of latency)
+- Clip: zero-latency ceiling, transparent below -2.5 dBFS —
+  envelope-faded first-order ADAA compensation + causal true-peak
+  gain (PAPER §4.11; driven 9970 Hz ARC true-peak estimate
+  -0.07 dBTP whole-file, first isolated peak +0.15 dBTP, cap
+  accuracy about ±0.5 dB; reports and measures 0 samples latency)
 - Smart Glue: pattern-adaptive glue (crest/density pattern steers
   threshold, ratio, knee, timing and makeup within bounded limits),
   with the pattern analyzer meter clean near the bottom in the

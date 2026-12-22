@@ -11,6 +11,13 @@ clip ceiling was still the 4x-oversampled tanh; the compressor behaviour
 they describe is unchanged, but every clip and latency figure from that
 pass is superseded by the zero-latency ADAA revision section at the end
 of this document, which is the current truth for the ceiling. The
+ceiling figures in the final sections are superseded again by
+PAPER §4.11 (envelope-faded compensation + causal true-peak gain;
+plugin-measured driven 9970 Hz sample peak -0.62 dBFS, ARC
+true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
+hard drive) and the finish-Lite audit; state-size and preset/state
+figures below predate Range/Feedback/dot persistence and are dated
+history, not current values. The
 complete 1.0.0 Alpha measurements (Smart Glue, CRUSH, pattern
 analyzer, presets, lock-free stress evidence) are in
 `docs/BENCHMARK.md` and Section 7 of `docs/PAPER.md`; this document
@@ -196,3 +203,4 @@ See docs/BENCHMARK.md clean-sound section and PAPER Section 4.6:
 THD 1 kHz defaults -46.0 dB before, -125.1 dB after; silence
 exact; driven alias -24.4 dB rel. fundamental; true-peak
 estimate +1.52 dBTP on driven 9970 Hz (sample-peak ceiling).
+[Finish-pass figures, superseded by PAPER §4.11 — see scope note.]

@@ -762,6 +762,18 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
         s->updateText();
 
     grHistory.assign (240, 0.0f);
+    // Drain display queues accumulated while no editor was open.
+    // The SPSC rings drop new items when full, so without this
+    // the reopened editor would generate its trace and pattern
+    // from the OLDEST queued blocks -- history that is not
+    // happening (audit 2026-12-21: 1024 stale GR blocks queued
+    // at reopen after editor-closed playback).
+    {
+        GlueMaidAudioProcessor::GrBlock staleBlock;
+        while (audioProcessor.grHistoryQueue.pop (staleBlock)) {}
+        float staleSample = 0.0f;
+        while (audioProcessor.spectrumQueue.pop (staleSample)) {}
+    }
     spectrumLevelsDb.fill (-72.0f);
     spectrumPeaksDb.fill (-72.0f);
     spectrumPeakHold.fill (0);

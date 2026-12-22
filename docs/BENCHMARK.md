@@ -85,7 +85,7 @@ The design follows the primary compressor literature, verified
 | CRUSH (first button) | Parallel path: threshold 14 dB lower, 1.2 ms attack, ratio 3x firmer (6–12:1), +9 dB makeup, blended underneath; density without flattening the main path's transients | sine −13.79 dBFS (+0.77); music below |
 | Punch | Slower attack, detector HP +30 Hz: transients and low end pass | settled −0.08 dB; timing change is the point |
 | Soft | Wider knee, ratio x0.75, slower timing: vintage-leaning | +1.38 dB settled |
-| Clip | ADAA ceiling, transparent below −2.5 dBFS, 0 dBFS sample-peak ceiling | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |
+| Clip | Envelope-faded ADAA + causal true-peak gain, transparent below −2.5 dBFS, zero latency (PAPER §4.11) | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |
 | Smart Glue | Continuous crest/density pattern terms steer threshold/ratio/knee/timing/makeup/CRUSH blend within bounds; the pattern meter classifies the result for display. Replaces the bypass button, bypass is host-command only | sine off +1.18 dB; music and audit matrices below |
 | SC HP 20–250 Hz | Detector-only high-pass so bass does not pump the bus | 50 Hz sine: −12.87 dBFS at 20 Hz vs −5.76 at 250 Hz (7.1 dB less GR) |
 | Mix | Parallel dry/wet blend | 0%: −6.99 dBFS (dry, makeup-free) |
@@ -307,7 +307,13 @@ character calls for it.
 - Gain-reduction trace and GR AVG are true measured quantities from
   the lock-free meter stream (triple-buffered snapshot plus SPSC
   queue; the audio thread never locks). IN/CREST/OUT readouts are
-  measured per block. Nothing displayed is invented.
+  measured per block. Nothing displayed is invented. History
+  points are generated from audio time — one point per exact
+  50 ms of audio (mean GR, remainder carried), never one per
+  editor tick; brief host gaps hold, a sustained stop decays
+  trace/pattern/spectrum to silence, and display queues
+  accumulated while the editor was closed are drained on open so
+  the trace never replays stale blocks.
 - Live spectrum equalizer, Void Gold specifically: 56
   log-frequency bars (20 Hz–20 kHz) behind the gain-reduction
   trace, analysed from the real output, playing only in the Void
@@ -384,9 +390,11 @@ state recall, mono support — all measured above.
 
 Where it still loses, honestly: no external sidechain, no lookahead,
 sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 2
-has full sidechain EQ), no AAX, no oversampled ceiling (aliasing
-−24.4 dB driven, where oversampling reaches far lower at the cost of
-latency), and no host proof yet — Ableton proof on Gary's Mac stands
+has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
+alias floor −25.4 dBFS worst bin at 9970 Hz, −42.7 dBFS moderate;
+oversampling reaches far lower at the cost of latency), causal
+true-peak cap approximate (±0.5 dB, first peak +0.15 dBTP), VCA
+character unmodelled, unsigned, and no host proof yet — Ableton proof on Gary's Mac stands
 before release, and the rivals carry years of studio trust we have
 not earned yet. External sidechain, lookahead, full sidechain EQ and
 AAX are GlueMaid+ roadmap items; they do not exist in Lite and are
@@ -404,7 +412,16 @@ not claimed here.
 - The pattern classification thresholds are our own bench-tuned
   values with no literature basis claimed.
 
-## Clean-sound audit (2026-12-21, finish pass, HEAD renders)
+## Clean-sound audit (2026-12-21, finish pass; ceiling superseded by §4.11)
+
+Finish-pass record; the ceiling has since gained envelope-faded
+compensation + causal true-peak gain (PAPER §4.11, finish-Lite
+audit plugin-measured: driven 9970 Hz sample peak -0.62 dBFS,
+ARC true-peak estimate -0.07 dBTP whole-file, worst alias
+-25.4 dBFS hard / -42.7 moderate / -44.4 low). Below-knee and
+defaults figures below were re-measured identical after that
+change (1 kHz THD -125.1 dB / THD+N -98.5 dB, 50 Hz THD+N
+-147.7 dB, 100 Hz -80.7 dB).
 
 Method: pedalboard renders of the Linux VST3, settled FFT
 measurement, Mix Bus Glue defaults unless stated. The audit found
