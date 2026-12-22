@@ -10,6 +10,7 @@ overall against paid expert compressors or free transparent designs.
 
 | Document | Contents |
 |---|---|
+| [FAQ.md](FAQ.md) | FAQ, requirements, installation, licence, changelog, privacy |
 | [PAPER.md](PAPER.md) | Design, DSP mathematics, literature, comparisons, measurements |
 | [BENCHMARK.md](BENCHMARK.md) | Feature-by-feature benchmark and certain best-on-market verdict |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | Static curve, timing, ceiling THD/aliasing, response, invariance |
