@@ -562,6 +562,19 @@
   }
 
   .bottom-foot { margin-top:40px; font-size:12px; letter-spacing:.24em; color:rgba(242,234,216,.45); }
+  /* House ads (Gary): plain unboxed footer links to his own
+     products only -- no third-party ads, no tracking, nothing
+     loads until a link is clicked. Same unboxed language as
+     Specs/FAQ so the approved page is not disturbed. */
+  .house-ads { margin-top:72px; }
+  .house-ads .specs-title { font-size:15px; letter-spacing:.26em; font-weight:800; text-align:center; color:#cfa65e; }
+  .house-ads .house-note { margin-top:14px; text-align:center; font-size:13px; line-height:1.6; color:rgba(242,234,216,.55); }
+  .house-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 36px; margin-top:26px; }
+  @media (max-width:700px){ .house-grid{grid-template-columns:1fr} }
+  .house-grid a { display:block; padding:12px 0; text-decoration:none; border-top:1px solid rgba(216,168,78,.22); }
+  .house-grid a strong { display:block; font-size:13px; font-weight:800; letter-spacing:.18em; color:#e9c37a; }
+  .house-grid a > span { display:block; margin-top:5px; font-size:14px; line-height:1.55; color:rgba(242,234,216,.68); }
+  .house-grid a:hover strong, .house-grid a:focus-visible strong { color:#f2ead8; text-shadow:0 0 12px rgba(233,195,122,.45); }
   /* Dropdown open/close animation + arrow flip stay on (Gary). */
 
   /* Production: visible keyboard focus, small-screen safety. */
@@ -957,6 +970,18 @@
         <details class="faq-item"><summary>Will GlueMaid+ include more presets?</summary><p>Yes. GlueMaid+ will include more presets than Lite's seven factory presets.</p></details>
         <details class="faq-item"><summary>How do I get support?</summary><p>Use the SUPPORT button at the top of this page to open the support form. The form creates a pre-filled GitHub issue for review and submission on GitHub.</p></details>
       </div><!-- /faq -->
+      <div class="house-ads" id="moreFromTizwildin" aria-label="More from TizWildin">
+        <h2 class="specs-title">MORE FROM TIZWILDIN</h2>
+        <p class="house-note">GlueMaid Lite is free. These are Gary&rsquo;s own other releases &mdash; no third-party ads on this page.</p>
+        <div class="house-grid">
+          <a href="https://garebear99.github.io/TizWildinEntertainmentHUB/" target="_blank" rel="noopener"><strong>THE <span class="maid">MAID</span> SUITE &rarr;</strong><span>GlueMaid+, SpaceMaid, BassMaid and the rest of the Maid Audio Series, in one place.</span></a>
+          <a href="https://github.com/GareBear99/FreeEQ8" target="_blank" rel="noopener"><strong>FREEQ8 &rarr;</strong><span>Free 8-band EQ from the same bench. ProEQ8 is the 24-band version.</span></a>
+          <a href="https://garebearproductionz.itch.io/" target="_blank" rel="noopener"><strong>ITCH.IO PACKS &amp; GAMES &rarr;</strong><span>Asset packs, sample packs and games by GareBear Productionz.</span></a>
+          <a href="https://youtube.com/shorts/iydhnJxGihM" target="_blank" rel="noopener"><strong>WATCH THE SHORT &rarr;</strong><span>GlueMaid in action, in under a minute.</span></a>
+          <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>TRY MUSE &rarr;</strong><span>Join with referral code <strong style="display:inline;font-size:inherit;letter-spacing:.08em">7LU3P6</strong> in Settings within 48 hours &mdash; we both get 1B tokens.</span></a>
+          <a href="https://ko-fi.com/luciferai" target="_blank" rel="noopener"><strong>SUPPORT ON KO-FI &rarr;</strong><span>GlueMaid Lite stays free; tips keep the Maid series coming.</span></a>
+        </div>
+      </div>
       <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
     </div>
    </div>
