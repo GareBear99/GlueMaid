@@ -343,7 +343,23 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
 
     // Auto makeup: up to +6 dB from Glue amount plus a quarter of the
     // (slowly averaged) gain reduction. Smoothed per sample via makeupSm.
-    const float makeupDb = juce::jlimit(0.0f, 7.0f,
+    //
+    // Range makeup scaling (2026-12-22, PAPER 4.9): makeup exists to
+    // return level the gain reduction took away, so it must vanish
+    // when Range forbids that reduction. Before this fix the
+    // Glue-proportional term survived at Range 0 dB, where the main
+    // path does not compress at all, and simply boosted the signal
+    // (measured +1.62 dB at Mix Bus Glue, +3.60 dB at Glue 100, with
+    // zero gain reduction). The whole makeup figure is therefore
+    // scaled by clamp(cap / 3 dB, 0, 1): exactly zero at Range 0,
+    // half at a 1.5 dB cap, and exactly 1.0f at any cap of 3 dB or
+    // more -- including FULL and every factory preset, whose makeup
+    // arithmetic is bit-identical to before. The scale reads the
+    // Range parameter; makeupSm's 50 ms ramp smooths automation.
+    const float rangeCapDb = std::isfinite (rangeParam->load())
+        ? juce::jlimit (0.0f, 70.0f, -rangeParam->load()) : 70.0f;
+    const float makeupScale = juce::jlimit (0.0f, 1.0f, rangeCapDb / 3.0f);
+    const float makeupDb = makeupScale * juce::jlimit(0.0f, 7.0f,
         0.6f * glue01 * 6.0f + 0.25f * grAvgDb + smartAmt * 2.0f * steady);
     makeupSm.setTargetValue (dbToLin (makeupDb));
 
@@ -552,6 +568,9 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
 
     float* wet[2] = { wetBuf.getWritePointer(0), numCh > 1 ? wetBuf.getWritePointer(1) : nullptr };
     const float* dry[2] = { dryCopy.getReadPointer(0), numCh > 1 ? dryCopy.getReadPointer(1) : nullptr };
+    // Per-sample Mix for the ceiling fade below (chunk is capped at
+    // 512 samples in processBlock, so this never allocates).
+    float mixVals[512];
 
     for (int i=0; i<n; ++i)
     {
@@ -688,6 +707,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // Per-sample smoothed makeup, parallel mix and output gain.
         const float makeup = makeupSm.getNextValue();
         const float mix = mixSm.getNextValue();
+        mixVals[i] = mix;
         const float out = outSm.getNextValue();
         const float wetGain = gLocal * makeup * mix * out;
         const float dryGain = (1.0f - mix) * out;
@@ -797,10 +817,17 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // inter-sample peak straddling the current sample; gain
         // (instant attack, 20 ms release, stereo-linked, gated
         // on recent input above the knee so below-knee audio is
-        // bit-exact) caps the estimate at -0.3 dBTP. Measured:
-        // driven 9970 Hz +1.51 -> -0.07 dBTP steady-state. First
-        // isolated peak cannot be pre-empted causally (measured
-        // +0.15 dBTP first 5 ms); stated honestly in the paper.
+        // bit-exact) caps the estimate at -0.55 dBTP. The ceiling
+        // was -0.3 dBTP until 2026-12-22: that left the first
+        // isolated peak at +0.15 dBTP (causal gain cannot pre-empt
+        // it) and steady-state driven true peak above the nominal
+        // ceiling (estimator accuracy about +/-0.5 dB by
+        // frequency). Gary's ruling was a true-peak safety
+        // margin, so the estimator ceiling now sits 0.25 dB lower;
+        // the gain engages earlier in the first cycle and the
+        // driven steady state sits the same margin lower, at a
+        // measured driven-level cost recorded in PAPER 4.11.
+        // Below-knee audio is untouched: the gate is unchanged.
         static constexpr double tpCoeff[9][12] = {
             {0, 0, 0, 0, 0, -0.0007761559119586071, 0.0058526446914987894, -0.022564801946561006, 0.064632093628404982, -0.16737846767075673, 0.62026811142026717, 0.62026811142026717},
             {0, 0, 0, 0, 0, -0.00050187956550960095, 0.0044153505857587455, -0.017977734205871048, 0.052861991098368047, -0.13688003779178368, 0.45176444858268189, 0.77282662399267021},
@@ -813,7 +840,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             {0, 0, 0, 0, 0, 0, -0.0007761559119586071, 0.0058526446914987894, -0.022564801946561006, 0.064632093628404982, -0.16737846767075673, 0.62026811142026717}};
         const double envRel = std::exp (-1.0 / (0.010 * (double) sr));
         const double tpRel = 1.0 - std::exp (-1.0 / (0.020 * (double) sr));
-        constexpr double tpCeil = 0.9660508788529049; // -0.3 dBTP
+        constexpr double tpCeil = 0.9386420366721352; // -0.55 dBTP estimator ceiling (safety margin, PAPER 4.11)
         double prev[2], prevF[2], prevShape[2];
         for (int ch = 0; ch < 2; ++ch)
         {
@@ -879,8 +906,41 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             clipTpGain = (target < clipTpGain)
                              ? target
                              : clipTpGain + (target - clipTpGain) * tpRel;
+            // Mix 0 is genuinely dry (Gary's ruling, 2026-12-22,
+            // PAPER 4.5): the ceiling fades out over the bottom
+            // 5% of Mix with a smoothstep, so at Mix 0 the output
+            // is the untouched dry signal (times the Output trim,
+            // which is a presentation gain, not processing) even
+            // with Clip on and the dry signal driven past the
+            // knee -- before this fix Clip still bent a hot dry
+            // signal at Mix 0. At Mix 5% and above the ceiling
+            // output is written exactly as before (the branch, not
+            // a blend by 1.0, so it is bit-identical), and at
+            // Mix 0 the pre-ceiling sample is written back
+            // bit-identically. The ceiling state above keeps
+            // tracking the signal while faded out, like the warm
+            // host bypass, so raising Mix again steps from settled
+            // state through the same 5% fade instead of clicking.
+            const float mixNow = mixVals[i];
             for (int ch = 0; ch < numCh; ++ch)
-                wetBuf.getWritePointer (ch)[i] = (float) (out[ch] * clipTpGain);
+            {
+                const double ceilingOut = out[ch] * clipTpGain;
+                if (mixNow >= 0.05f)
+                {
+                    wetBuf.getWritePointer (ch)[i] = (float) ceilingOut;
+                }
+                else if (mixNow <= 0.0f)
+                {
+                    wetBuf.getWritePointer (ch)[i] = (float) x[ch];
+                }
+                else
+                {
+                    const double t = (double) mixNow / 0.05;
+                    const double amt = t * t * (3.0 - 2.0 * t);
+                    wetBuf.getWritePointer (ch)[i] =
+                        (float) (x[ch] + amt * (ceilingOut - x[ch]));
+                }
+            }
         }
         for (int ch = 0; ch < numCh; ++ch)
             clipPrev[ch] = (float) prev[ch];

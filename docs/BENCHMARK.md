@@ -68,7 +68,7 @@ The design follows the primary compressor literature, verified
 | Frequency response, small signal | 0.00 dB at 20 Hz–20 kHz after the clean-ceiling fix (supersedes the pre-fix −0.02 dB figure) |
 | Ceiling, +12 dB drive, 1 kHz | peak −2.56 dBFS, never above 0 dBFS |
 | Ceiling, +12 dB drive, 10 kHz | peak −3.86 dBFS |
-| Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True peak driven 9970 Hz -0.07 dBTP steady-state (was +1.51); first isolated peak +0.15 dBTP causal limit. Hard-drive alias floor -22 to -24 dBFS for all zero-latency variants; retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
+| Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True-peak estimator ceiling -0.55 dBTP since 2026-12-22 (safety margin, was -0.3): driven 9970 Hz cold-start ARC estimate +0.150 to -0.100 dBTP whole-file, settled +0.216 to -0.033 dBTP by 16x, first isolated peak +0.159 to -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard / -42.71 to -42.92 moderate / -44.37 low (bit-identical), driven-level cost 0.25 dB. Hard-drive alias floor -22 to -26 dBFS for all zero-latency variants; retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
 | Block sizes 16/64/512/8192 | settled RMS −14.564/−14.564/−14.562/−14.562 dBFS (0.002 dB spread) |
 | Mono vs stereo | max sample difference 0.000000 on identical material |
 | State save/recall (program, Glue, CRUSH, Output) | all restored; re-render max difference 0.000000 |
@@ -88,9 +88,9 @@ The design follows the primary compressor literature, verified
 | Clip | Envelope-faded ADAA + causal true-peak gain, transparent below −2.5 dBFS, zero latency (PAPER §4.11) | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |
 | Smart Glue | Continuous crest/density pattern terms steer threshold/ratio/knee/timing/makeup/CRUSH blend within bounds; the pattern meter classifies the result for display. | sine off +1.18 dB; music and audit matrices below |
 | SC HP 20–250 Hz | Detector-only high-pass so bass does not pump the bus | 50 Hz sine: −12.87 dBFS at 20 Hz vs −5.76 at 250 Hz (7.1 dB less GR) |
-| Mix | Parallel dry/wet blend | 0%: −6.99 dBFS (dry, makeup-free) |
+| Mix | Parallel dry/wet blend; ceiling fades out over the bottom 5% so Mix 0 is genuinely dry (2026-12-22) | 0%: −6.99 dBFS (dry, makeup-free); hot 9970 Hz 0.99 amp Clip on: max diff from dry 0.265 before, exactly 0.000e+00 after; Mix >=5% bit-identical to pre-fade ceiling |
 | Output | Trim after makeup/mix, before ceiling | −12 dB → −11.86 dB measured |
-| Range | Ceiling on main-path GR, FULL (−70) to 0 dB, CRUSH uncapped | Dedicated section below: −3 dB mean/max GR exactly 3.00/3.00 dB |
+| Range | Ceiling on main-path GR, FULL (−70) to 0 dB, CRUSH uncapped; makeup scaled to zero at Range 0, full at 3 dB cap (2026-12-22) | Dedicated section below: −3 dB mean/max GR exactly 3.00/3.00 dB; Range 0 settled gain +1.620 dB before, 0.000 dB after (Mix Bus Glue sine) |
 | Feedback | Switchable feedback detector, off default/presets | Dedicated section below: slope 0.611 → 0.379, effective ratio 2.57 → 1.61 |
 
 Smart/CRUSH matrix, same 14 s Final Decree stretch, Mix Bus Glue
@@ -246,6 +246,21 @@ Glue on:
 | -3 dB | -15.20 / -3.83 / 11.36 | -14.41 / -3.31 / 11.10 | 3.00 dB | 0.00 dB | 3.00 dB |
 | 0 dB | -13.85 / -2.88 / 10.96 | -13.22 / -2.51 / 10.71 | 0.00 dB | 0.00 dB | 0.00 dB |
 
+Makeup scaling (2026-12-22, PAPER 4.4): makeup is scaled by
+clamp(cap/3 dB, 0, 1), so the 0 dB rows above (measured before
+the scaling, when the Glue-proportional makeup term boosted the
+uncompressed signal) are superseded; every row at a cap of 3 dB
+or more is unchanged. Before/after, identical renders
+(tools/measure_dsp_fixes.py): 1 kHz -3 dBFS sine, Mix Bus Glue,
+Clip off, settled gain Range 0 +1.620 to 0.000 dB (Glue 100:
++3.600 to 0.000 dB; settled output bit-identical to dry),
+Range -1.5 +0.617 to -0.442 dB, Range -3/-6/FULL bit-identical.
+The Final Decree 60-80 s, Mix Bus Glue, CRUSH off: Range 0 RMS
+-13.510 to -15.129 dBFS (exactly the dry RMS), Range -3 and FULL
+bit-identical; five of seven presets bit-identical on the same
+excerpt, Init/Gentle Cohesion peak-only differences from the
+true-peak safety margin (PAPER 4.11).
+
 -12/-6 dB do not engage on this stretch because gain reduction
 never exceeds 5.90 dB at these settings. Punchy synthetic at
 Glue 85 (uncapped max 14.55 dB): mean/max GR 12.06/14.55 dB
@@ -391,9 +406,10 @@ state recall, mono support — all measured above.
 Where it still loses, honestly: no external sidechain, no lookahead,
 sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 3
 has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
-alias floor −25.4 dBFS worst bin at 9970 Hz, −42.7 dBFS moderate;
+alias floor −25.6 dBFS worst bin at 9970 Hz, −42.9 dBFS moderate;
 oversampling reaches far lower at the cost of latency), causal
-true-peak cap approximate (±0.5 dB, first peak +0.15 dBTP), VCA
+true-peak cap approximate (±0.5 dB, estimator ceiling -0.55 dBTP,
+first peak −0.10 dBTP measured), VCA
 character unmodelled, unsigned, and no host proof yet — Ableton proof on Gary's Mac stands
 before release, and the rivals carry years of studio trust we have
 not earned yet. External sidechain, lookahead, full sidechain EQ and
@@ -418,7 +434,9 @@ Finish-pass record; the ceiling has since gained envelope-faded
 compensation + causal true-peak gain (PAPER §4.11, finish-Lite
 audit plugin-measured: driven 9970 Hz sample peak -0.62 dBFS,
 ARC true-peak estimate -0.07 dBTP whole-file, worst alias
--25.4 dBFS hard / -42.7 moderate / -44.4 low). Below-knee and
+-25.4 dBFS hard / -42.7 moderate / -44.4 low; estimator ceiling
+lowered to -0.55 dBTP 2026-12-22, current figures in the core
+table above). Below-knee and
 defaults figures below were re-measured identical after that
 change (1 kHz THD -125.1 dB / THD+N -98.5 dB, 50 Hz THD+N
 -147.7 dB, 100 Hz -80.7 dB).

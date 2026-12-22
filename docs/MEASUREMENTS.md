@@ -15,7 +15,9 @@ ceiling figures in the final sections are superseded again by
 PAPER §4.11 (envelope-faded compensation + causal true-peak gain;
 plugin-measured driven 9970 Hz sample peak -0.62 dBFS, ARC
 true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
-hard drive) and the finish-Lite audit; state-size and preset/state
+hard drive), the finish-Lite audit, and the 2026-12-22 DSP fixes
+section at the end of this document (Range makeup scaling,
+-0.55 dBTP estimator ceiling, Mix 0 genuinely dry); state-size and preset/state
 figures below predate Range/Feedback/dot persistence and are dated
 history, not current values. The
 complete 1.0.0 Alpha measurements (Smart Glue, CRUSH, pattern
@@ -203,3 +205,51 @@ THD 1 kHz defaults -46.0 dB before, -125.1 dB after; silence
 exact; driven alias -24.4 dB rel. fundamental; true-peak
 estimate +1.52 dBTP on driven 9970 Hz (sample-peak ceiling).
 [Finish-pass figures, superseded by PAPER §4.11 — see scope note.]
+
+## DSP fixes (2026-12-22): Range makeup, true-peak margin, Mix 0 dry
+
+Method: identical cold-start renders through the before and after
+Linux VST3 builds (pedalboard, 48 kHz, buffer 512,
+`tools/measure_dsp_fixes.py`); true peak by 16x sinc interpolation
+and by the ARC Audio Bench 4x estimate on PCM16 copies; alias by
+16384 Hann FFT after 0.5 s skip (ARC alias mode agrees).
+
+- Range makeup scaling (PAPER 4.4): makeup scaled by
+  clamp(cap/3 dB, 0, 1). 1 kHz -3 dBFS sine, Mix Bus Glue, Clip
+  off, settled RMS last 1 s (input -6.010 dBFS): Range FULL
+  -13.597, -6 dB -6.905, -3 dB -5.729 dBFS bit-identical
+  before/after; Range -1.5 dB -5.393 to -6.452, -0.75 dB -4.948
+  to -6.306, 0 dB -4.390 to -6.010 dBFS (settled gain +1.620 to
+  0.000 dB; Glue 100 Range 0 +3.600 to 0.000 dB; settled output
+  bit-identical to dry, max diff 0.000e+00, was 0.145). The Final
+  Decree 60-80 s (4 s pre-roll), Mix Bus Glue CRUSH off: Range 0
+  RMS -13.510 to -15.129 dBFS, exactly dry RMS; Range -3/FULL
+  bit-identical. All seven presets bit-identical before/after
+  with Clip off and at below-knee programme level with Clip on;
+  on the Final Decree excerpt five presets are bit-identical and
+  Init/Gentle Cohesion differ only on highest peaks (true-peak
+  margin below).
+- True-peak safety margin (PAPER 4.11): estimator ceiling -0.3 to
+  -0.55 dBTP. Driven 9970 Hz (Glue 0, Smart off, Output +12 dB,
+  Clip on, 0.5 amplitude in): settled true peak +0.216 to -0.033
+  dBTP (16x), ARC whole-file estimate +0.150 to -0.100 dBTP,
+  settled sample peak -1.375 to -1.621 dBFS, worst alias -25.36
+  to -25.61 dBFS at 18091 Hz (-24.6 dB rel. fundamental both
+  ways), settled RMS cost 0.249 dB. First isolated peak (0.5 s
+  silence then burst): +0.159 to -0.101 dBTP in first 5 ms.
+  Moderate drive (0.316): settled true peak -0.331 to -0.579
+  dBTP, ARC -0.502 to -0.617, alias -42.71 to -42.92 dBFS. Low
+  drive (0.226): bit-identical (true peak -1.109 dBTP, alias
+  -44.37 dBFS). Latency 0 samples reported and measured (impulse
+  first nonzero at the input sample); silence exact; 1e20 input
+  finite, peak -0.550 dBFS.
+- Mix 0 genuinely dry (PAPER 4.5): ceiling fades out over the
+  bottom 5% of Mix (smoothstep). Hot 9970 Hz, 0.99 amplitude,
+  Mix Bus Glue, Clip on: Mix 0 peak -1.479 to -0.087 dBFS, max
+  diff from dry 0.265 to exactly 0.000e+00 (also with CRUSH +
+  Feedback at Glue 100); Mix 1% max diff from dry 0.031, 2.5%
+  0.133 (inside the fade); Mix 5/10/50/100% bit-identical
+  before/after on the same signal, and 5/35/100% bit-identical
+  on below-knee programme. Mix 0 with Output +6 dB peaks at
+  +5.913 dBFS: the Output trim still applies, the ceiling does
+  not.

@@ -400,7 +400,21 @@ gain reduction averaged with a 500 ms time constant and a, q are the
 Smart Glue amount and steadiness of Section 4.3 (both zero in effect
 when Smart Glue is off). A quarter of the average reduction is returned,
 plus a Glue-proportional term and, on steady dense material with Smart
-Glue on, up to +2 dB more, capped at +7 dB.
+Glue on, up to +2 dB more, capped at +7 dB. Since 2026-12-22 the whole
+figure is scaled by clamp(c / 3 dB, 0, 1), where c is the Range cap
+magnitude of Section 4.9: makeup returns level the gain reduction took
+away, so it must vanish when Range forbids that reduction. Before the
+scaling, the Glue-proportional term survived at Range 0 dB -- no
+main-path compression at all -- as a plain boost (measured settled
+gain +1.620 dB at Mix Bus Glue and +3.600 dB at Glue 100 on a 1 kHz
+-3 dBFS sine, Clip off, with zero gain reduction). After: exactly
+0.000 dB and bit-identical to the dry signal when settled, half makeup
+at a 1.5 dB cap (settled gain +0.617 to -0.442 dB at Range -1.5 dB on
+the same sine), and a scale of exactly 1.0 at any cap of 3 dB or more,
+so FULL, Range -3/-6 dB and every factory preset render
+bit-identically to before this fix (max sample difference 0.000e+00
+with Clip off, and with Clip on at programme level below the ceiling
+knee; tools/measure_dsp_fixes.py).
 This is a loudness convenience, not loudness matching: at high Glue on
 loud material the output can be louder than the input, which is why the
 ceiling stage exists and why Section 7 reports output levels accurately
@@ -416,6 +430,23 @@ compression behaviour described in Section 2.6, with the amount of
 transient preservation set by mix. An additive law (y = x + mix·a·x) would
 raise overall level as mix increases; the crossfade law keeps level
 roughly constant across the Mix knob, which suits a macro interface.
+Mix 0 is genuinely dry (Gary's ruling, 2026-12-22): the Clip ceiling
+of Sections 4.6/4.11 fades out over the bottom 5% of Mix with a
+smoothstep in the per-sample Mix value, so at Mix 0 the output is the
+untouched dry signal times the Output trim (a presentation gain, not
+processing), even with Clip on and the dry signal driven past the
+ceiling knee. Before the fade, Clip still bent a hot dry signal at
+Mix 0 (9970 Hz at 0.99 amplitude through Mix Bus Glue: peak -1.479
+dBFS, max difference from dry 0.265). After: peak -0.087 dBFS, max
+difference from dry exactly 0.000e+00, including with CRUSH and
+Feedback on at Glue 100; Mix 1% and 2.5% sit inside the fade (max
+difference from dry 0.031 and 0.133), and at Mix 5% and above the
+ceiling output is written by branch rather than blended by 1.0, so
+it is bit-identical to the pre-fade ceiling (verified max difference
+0.000e+00 at Mix 5/10/50/100% on the same hot signal and at
+5/35/100% on below-knee programme). The ceiling state keeps tracking
+the signal while faded out, like the warm host bypass, so raising
+Mix again steps from settled state through the same fade.
 
 CRUSH is the additive counterpart, first in the button panel above Punch,
 Soft, Clip, Feedback and Smart Glue. The same stereo-linked detector signal feeds a
@@ -479,12 +510,13 @@ Driven hard, the finish-pass ceiling measured sample peak
 -0.01 dBFS, worst alias -24.4 dB relative to the fundamental, and
 true peak +1.52 dBTP estimated at 9970 Hz — a sample-peak ceiling.
 Section 4.11 describes the current ceiling:
-envelope-faded compensation plus causal true-peak gain, measured
-on the plugin at driven 9970 Hz as sample peak -0.62 dBFS, ARC
-true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
-hard drive (-42.7 moderate, -44.4 low), first isolated peak
-+0.15 dBTP and cap accuracy about ±0.5 dB as the stated causal
-limits. Oversampling would break the zero-latency ruling, and
+envelope-faded compensation plus causal true-peak gain with a
+-0.55 dBTP estimator ceiling (safety margin added 2026-12-22),
+measured on the plugin at driven 9970 Hz as ARC true-peak estimate
+-0.10 dBTP whole-file on a cold-start render (was +0.15), worst
+alias -25.6 dBFS hard drive (-42.9 moderate, -44.4 low), first
+isolated peak -0.10 dBTP (was +0.15) and cap accuracy about
+±0.5 dB as the stated causal limits. Oversampling would break the zero-latency ruling, and
 second-order ADAA needs dilogarithm numerics and adds a
 half-sample delay; both were researched and rejected (Section
 2.8). This
@@ -753,7 +785,11 @@ all seven presets carry FULL. A limitation is that a tight
 cap flattens the gain-reduction trace at the ceiling by design
 (the pattern meter then classifies the capped pattern, which is
 what is heard), that makeup falls as the cap engages because it
-is derived from capped averaged gain reduction, so pulling
+is derived from capped averaged gain reduction and, since
+2026-12-22, is scaled to zero at Range 0 and full at a 3 dB cap
+(Section 4.4; the 0 dB rows of the table above predate that
+scaling and are superseded by it, while every row at a cap of
+3 dB or more is unchanged), so pulling
 Range in is not a loudness-matched comparison, and that CRUSH
 underneath is not bounded by Range, so total density with CRUSH
 on is not capped even though main-path gain reduction is.
@@ -933,23 +969,72 @@ over past ceiling output only estimates the inter-sample peak
 straddling the current sample, and stereo-linked gain
 (instant attack, 20 ms release, gated on recent input above
 the knee so below-knee audio stays bit-exact) caps the
-estimate at -0.3 dBTP. Prototype steady-state true peak on
-driven 9970 Hz: +1.51 to -0.07 dBTP; driven programme +0.90 to
--0.37 dBTP at 0.06 dB RMS cost. Plugin-measured after the
-2026-12-21 finish-Lite audit (which found and fixed an estimator
-ring off-by-one that had left the plugin at +0.99 dBTP by 16x
-measurement): driven 9970 Hz sample peak -0.62 dBFS, ARC
+estimate at -0.55 dBTP since 2026-12-22 (-0.3 dBTP before; see
+the safety-margin measurement below). Prototype steady-state true
+peak on driven 9970 Hz: +1.51 to -0.07 dBTP; driven programme
++0.90 to -0.37 dBTP at 0.06 dB RMS cost. Plugin-measured after
+the 2026-12-21 finish-Lite audit (which found and fixed an
+estimator ring off-by-one that had left the plugin at +0.99 dBTP
+by 16x measurement): driven 9970 Hz sample peak -0.62 dBFS, ARC
 true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
 hard drive, -42.7 dBFS moderate, -44.4 dBFS low; driven
 programme sample peak -1.10 dBFS, ARC estimate -0.43 dBTP.
 
+Safety margin (2026-12-22, Gary's ruling). The -0.3 dBTP
+estimator ceiling left two measured holes: the first isolated
+peak at +0.15 dBTP, because causal gain cannot pre-empt it, and a
+steady-state driven true peak above the nominal ceiling, because
+the estimator reads low on driven 9970 Hz. The estimator ceiling
+therefore sits 0.25 dB lower, at -0.55 dBTP; the gain engages
+earlier in the first cycle and the driven steady state sits the
+same margin lower. Measured before/after on identical cold-start
+renders (pedalboard, 48 kHz, Glue 0, Smart Glue off, Output
++12 dB, Clip on, tools/measure_dsp_fixes.py; true peak by 16x
+sinc interpolation and by the ARC Audio Bench 4x estimate):
+driven 9970 Hz (0.5 amplitude in, about +6 dBFS into the ceiling)
+settled true peak +0.216 to -0.033 dBTP by 16x, ARC whole-file
+estimate +0.150 to -0.100 dBTP, settled sample peak -1.375 to
+-1.621 dBFS, worst alias -25.36 to -25.61 dBFS at 18091 Hz
+(-24.6 dB relative to the fundamental both ways: the alias floor
+moves with level, it does not improve), at a driven-level cost of
+0.25 dB (fundamental -0.78 to -1.03 dBFS, settled RMS -3.714 to
+-3.963 dBFS). First isolated peak (0.5 s silence, then the same
+burst): +0.159 to -0.101 dBTP in the first 5 ms. Moderate drive
+(0.316 amplitude): settled true peak -0.331 to -0.579 dBTP by
+16x, ARC estimate -0.502 to -0.617 dBTP, worst alias -42.71 to
+-42.92 dBFS, same 0.24 dB level cost. Low drive (0.226
+amplitude) is bit-identical before/after (true peak -1.109 dBTP
+settled, worst alias -44.37 dBFS): the estimator never reaches
+even the lowered ceiling, so below-knee and low-drive audio,
+including every preset at programme level, is untouched. On a hot
+programme-like signal (peak -1.45 dBFS) the margin costs Init,
+Gentle Cohesion and Mix Bus Glue 0.001-0.006 dB RMS where peaks
+reach the estimator; the other four presets are bit-identical.
+On The Final Decree 60-80 s (4 s pre-roll) Mix Bus Glue, Drum Bus
+Tight, Dark / Heavy Bus, Parallel Smash and Soft Vintage are
+bit-identical before/after; Init and Gentle Cohesion differ only
+on the highest peaks (peak -1.237 to -1.374 dBFS and -1.393 to
+-1.419 dBFS, RMS unchanged at -14.413 and -14.521 dBFS). The same
+excerpt at Mix Bus Glue, Range 0, CRUSH off: RMS -13.510 to
+-15.129 dBFS after the makeup scaling, exactly the dry RMS
+(-15.129 dBFS; peak -1.994 against dry -1.978 dBFS, the ceiling
+still bending peaks past its knee at Mix 100, as it should);
+Range -3 and FULL are bit-identical before/after with CRUSH off.
+Reported and measured latency remains 0 samples (impulse first
+nonzero at the input sample), and a 1e20 input renders finite at
+-0.550 dBFS peak.
+
 Measured limitations. At hard drive the alias
-floor is -22 to -24 dBFS for every zero-latency variant
+floor is -22 to -26 dBFS for every zero-latency variant
 tested; only oversampling or less drive moves it materially,
 and no causal design guarantees -60 dB alias and 0 dBTP on an
-arbitrary first transient: the first isolated peak measures
-+0.15 dBTP in its first 5 ms because causal gain cannot
-pre-empt it. Driven high-frequency fundamental droops toward
+arbitrary first transient: the first isolated peak measured
++0.15 dBTP in its first 5 ms at the old -0.3 dBTP estimator
+ceiling and -0.10 dBTP at the current -0.55 dBTP ceiling,
+because causal gain cannot pre-empt it and the margin is what
+covers it; a hotter or differently phased first transient can
+still exceed 0 dBTP, so this is a safety margin, not a
+guarantee. Driven high-frequency fundamental droops toward
 the pure-ADAA response (-0.55 versus -0.25 dBFS at amplitude
 1.26) and the top octave stays slightly dulled for about
 10 ms after driven bursts while the envelope releases; whether that
@@ -1341,19 +1426,20 @@ compression, and Section 9 lists those limitations.
   would handle differently.
 - **Makeup is not loudness matching** (Section 4.4).
 - **Clip ceiling is causal, not a delivery true-peak limiter.** The
-  causal true-peak gain caps its estimate at -0.3 dBTP with about
-  ±0.5 dB accuracy by frequency and a first isolated driven peak
-  of +0.15 dBTP; it does not guarantee inter-sample ceilings for
-  delivery specifications; use a dedicated limiter for that purpose.
+  causal true-peak gain caps its estimate at -0.55 dBTP (safety
+  margin, Section 4.11) with about ±0.5 dB accuracy by frequency
+  and a first isolated driven peak of -0.10 dBTP measured; it does
+  not guarantee inter-sample ceilings for delivery specifications;
+  use a dedicated limiter for that purpose.
 - **VCA character is unmodelled.** Original macro glue design, not
   an SSL VCA or hardware model, and not claimed as one.
 - **Latency** is 0 samples, reported and measured, with Clip on or off;
   the cost of that ruling is aliasing performance, since the ADAA
-  ceiling's hard-drive alias floor is about −22 to −25 dBFS worst
+  ceiling's hard-drive alias floor is about −22 to −26 dBFS worst
   bin at 9970 Hz where the retired oversampled ceiling measured
   −99.4 dB, and its causal true-peak cap is approximate (±0.5 dB,
-  first peak +0.15 dBTP; driven 9970 Hz ARC estimate −0.07 dBTP
-  whole-file). In
+  first peak −0.10 dBTP; driven 9970 Hz ARC estimate −0.10 dBTP
+  whole-file on a cold-start render). In
   exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
   1 kHz defaults, identical to Clip off) at zero latency.
 - **Host verification** at the time of writing is render-based

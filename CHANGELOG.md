@@ -55,6 +55,37 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   frequency-response figure labelled, CPU range includes the
   loaded-machine figure, and the BS.1770 true-peak reference added.
 
+### DSP fixes: Range makeup, true-peak margin, Mix 0 dry (2026-12-22, local, not released)
+
+- Range 0 no longer boosts: automatic makeup is scaled by
+  clamp(cap / 3 dB, 0, 1), so it is exactly zero at Range 0 (no
+  main-path compression, no makeup), half at a 1.5 dB cap, and
+  exactly full at any cap of 3 dB or more. Measured settled gain
+  at Range 0: +1.620 dB before, 0.000 dB after at Mix Bus Glue
+  (+3.600 to 0.000 dB at Glue 100), settled output bit-identical
+  to dry; FULL, Range -3/-6 dB and every factory preset render
+  bit-identically to before (PAPER 4.4).
+- True-peak safety margin: the causal estimator ceiling drops
+  from -0.3 to -0.55 dBTP. Driven 9970 Hz cold-start ARC estimate
+  +0.150 to -0.100 dBTP whole-file, settled true peak +0.216 to
+  -0.033 dBTP by 16x measurement, first isolated peak +0.159 to
+  -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard drive
+  (relative alias unchanged), driven-level cost 0.25 dB, low
+  drive bit-identical, latency still 0 samples (PAPER 4.11).
+- Mix 0 is genuinely dry: the Clip ceiling fades out over the
+  bottom 5% of Mix (smoothstep), so a hot dry signal at Mix 0 is
+  untouched even with Clip on (max difference from dry 0.265
+  before, exactly 0 after); Mix 5% and above is bit-identical to
+  the previous ceiling. The Output trim still applies at Mix 0
+  (PAPER 4.5).
+- The host bypass parameter is unchanged and remains driven by
+  the DAW command only; there is still no bypass button or
+  user-facing bypass wording in the editor.
+- Measurement harness: `tools/measure_dsp_fixes.py` renders the
+  identical before/after conditions; full numbers in
+  docs/MEASUREMENTS.md and docs/BENCHMARK.md, ARC Audio Bench
+  ceiling/alias results re-rendered.
+
 ### Finish-Lite audit fixes (2026-12-21, local, not released)
 
 - True-peak estimator ring off-by-one found by independent audit:
