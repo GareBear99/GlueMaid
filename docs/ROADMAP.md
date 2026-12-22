@@ -22,9 +22,7 @@ history, clean near the bottom
 in the footer section, a bit lower than the previous Alpha
 placement yet off the rim with clean air below it, greyed with N/A
 when Smart Glue is off; and three dots under the visualizer's left
-corner — matte white first, warm second, Void Gold third. Bypass is a host command only; there is no bypass
-button wasting panel space. Seven factory presets ship in the Alpha.
-Everything that led here is documented in order in
+corner — matte white first, warm second, Void Gold third. Seven factory presets ship in the Alpha. Everything that led here is documented in order in
 [../CHANGELOG.md](../CHANGELOG.md), and every feature is benchmarked
 feature by feature in [BENCHMARK.md](BENCHMARK.md).
 

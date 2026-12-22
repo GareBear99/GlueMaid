@@ -72,7 +72,7 @@ no Plus build ships until real Plus features exist).
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
-*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output; bypass is a host command only, never a button. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars dance like a proper equalizer with the genuine gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars dance like a proper equalizer with the genuine gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
@@ -152,7 +152,7 @@ crest analysis, at unconditional zero latency.
 - **Punch** and **Soft** character modes
 - Sidechain high-pass, 20–250 Hz, so bass weight does not pump the bus
 - Parallel **Mix** for New York style glue
-- **Smart Glue:** pattern-adaptive glue in place of a bypass button — steady, dense material glued firmer, punchy, sparse material left alive; bypass itself is a host command only
+- **Smart Glue:** pattern-adaptive glue — steady, dense material glued firmer, punchy, sparse material left alive
 - **Feedback:** switchable feedback detector topology (detector senses post-gain-reduction signal, SSL/API OLD character, softer effective ratio); off by default and in every preset, approved feedforward sound unchanged
 - **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
 - **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
@@ -172,7 +172,7 @@ crest analysis, at unconditional zero latency.
   gain-reduction queue — the audio thread never locks or waits on the UI
 - Allocation-free sidechain coefficient updates, cached parameter pointers
 - Oversized host blocks processed in prepared-size chunks; NaN/Inf samples
-  treated as silence; warm bypass bit-identical
+  treated as silence
 
 ### DSP Specifications
 | Spec | Value |
@@ -204,7 +204,7 @@ stated or host-tested — no floor is claimed until it is proven.
 | Output | −24…+24 dB | 0 dB | Output trim |
 | Clip | on/off | on | Zero-latency ADAA ceiling, transparent below -2.5 dBFS |
 | Feedback | on/off | off | Detector senses post-gain-reduction signal: effective ratio softens (2.57 to 1.61 measured at Mix Bus Glue), shallower GR at same Glue, ~120 ms topology ramp. Off in every preset |
-| Smart Glue | on/off | on | Pattern-adaptive glue: continuous crest/density pattern terms steer threshold, ratio, knee, timing, makeup and the CRUSH blend within bounded limits; the pattern meter classifies the recent pattern for display. No bypass button — bypass is the host's own command |
+| Smart Glue | on/off | on | Pattern-adaptive glue: continuous crest/density pattern terms steer threshold, ratio, knee, timing, makeup and the CRUSH blend within bounded limits; the pattern meter classifies the recent pattern for display. |
 
 Automatic makeup gain adds up to +3.6 dB from Glue amount plus a quarter of
 the average gain reduction, plus up to +2 dB more from Smart Glue on

@@ -3,7 +3,7 @@
 
 > **Revision note (2026-12-21, 1.0.0 Alpha, finish pass):** This
 > revision brings the paper to the complete 1.0.0 Alpha: Smart Glue
-> pattern-adaptive steering replacing the bypass button, the pattern
+> pattern-adaptive steering, the pattern
 > analyzer meter, the CRUSH parallel-crush path first in the button
 > panel, program-dependent dual release (Section 4.8), the Range
 > gain-reduction cap (Section 4.9), switchable feedback detector
@@ -95,10 +95,7 @@ controls, it exposes one amount control (Glue), six uniform buttons in
 panel order — CRUSH, Punch, Soft, Clip, Feedback and Smart Glue —
 and four further knobs: sidechain high-pass frequency, parallel
 mix, Range cap and output trim (five knobs in total). The title
-panel reads GLUEMAID LITE. There is
-deliberately no bypass button wasting panel space: bypass is a standard
-host command only, warm and bit-identical (Section 5), and Smart Glue sits
-in the place a bypass button would otherwise occupy. The five compressor
+panel reads GLUEMAID LITE. Smart Glue sits in the button panel. The five compressor
 parameters are derived: threshold, ratio and knee from Glue; attack and
 release from Glue, the character switches, and a running crest-factor
 estimate of the program; and, with Smart Glue on, all five plus makeup are
@@ -505,10 +502,7 @@ lift, and the short-lived 4x-oversampled tanh ceiling.
 
 Smart Glue is the pattern analyzer acting. It is a real saved,
 automatable parameter, on by default, carried in the factory presets
-(Soft Vintage keeps it off), and it replaced the bypass button: bypass
-remains a standard host command only, warm and bit-identical, with the
-panel honestly reading HOST BYPASS if the host bypasses the plugin.
-The steering itself is specified exactly in Section 4.3: steadiness q
+(Soft Vintage keeps it off). The steering itself is specified exactly in Section 4.3: steadiness q
 and sparse punch p are derived from the crest estimate and the averaged
 gain reduction, every steered quantity is bounded, and the Smart amount
 ramps over about 120 ms so toggling never steps the sound. Steady,
@@ -983,17 +977,11 @@ program, and Smart Glue, CRUSH, Range and Feedback are saved, automatable parame
 every other control. Seven factory presets are exposed as host programs
 (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight, Dark / Heavy Bus,
 Parallel Smash, Soft Vintage); CRUSH ships on only in Dark / Heavy Bus
-and Parallel Smash. A standard host bypass parameter gives true bypass,
-and it is warm: the full detector, gain and clip path still runs into a
-scratch buffer and only the output copy is swapped for the untouched dry
-signal, so state is already settled when bypass is released, while the
-bypassed output is bit-identical to the input. There is no bypass button
-on the panel. Mono and stereo layouts are supported, and an oversized
+and Parallel Smash. Mono and stereo layouts are supported, and an oversized
 host block is processed in prepared-size chunks through non-owning buffer
 views rather than growing scratch buffers on the audio thread. The
 process callback allocates nothing in steady state, takes no locks, and
-does no file IO; NaN or infinite input produces silence while bypass
-still passes the original samples. Sidechain filter coefficients are
+does no file IO; NaN or infinite input produces silence. Sidechain filter coefficients are
 double-precision and update only when a parameter changes, using
 non-allocating array coefficients. Mix, Output, makeup and the CRUSH
 blend are smoothed per sample (20/20/50 ms ramps and a ~120 ms CRUSH
@@ -1116,7 +1104,7 @@ All measurements render the built Linux VST3 through pedalboard at
 −12 dB of trim; Mix +5.32 dB at 0 %; SC HP changes gain reduction by
 6.45 dB on a 50 Hz sine between 20 and 250 Hz; Punch slows measured
 attack from 65 to 85 ms; Soft reduces settled gain reduction from
-−6.51 to −4.69 dB; bypass passes audio exactly). The static curve at
+−6.51 to −4.69 dB). The static curve at
 Glue 40 maps −30/−20/−12/−6/−3/0 dBFS input peaks to
 −28.6/−18.8/−14.0/−10.7/−9.0/−7.4 dBFS settled output peaks, makeup
 included. Step-response attack reaches 90 % in about 85 ms and release
@@ -1143,7 +1131,7 @@ Decree", in RMS −15.20 dBFS) the output RMS is −15.82 dBFS with peak
 −3.50 dBFS: gentle cohesion, no ceiling engagement.
 
 The 1.0.0 Alpha audit (`docs/BENCHMARK.md`, measured 2026-12-21 against
-the real processor and editor, Final Decree on Mix Bus Glue, bypass off,
+the real processor and editor, Final Decree on Mix Bus Glue,
 plus processor-only bench renders at 48 kHz) extends those figures to
 the complete Alpha. Latency remains 0 samples reported with the impulse
 first-nonzero at sample 0, frequency response −0.02 dB at
@@ -1223,8 +1211,7 @@ reported as 0 at every rate; block sizes 16, 64, 512 and 8192 samples
 settled at the same −17.575 dBFS RMS, with mean gain reduction 4.83 dB
 at the three smaller sizes and 4.87 dB at 8192. All seven presets carried
 their intended Smart Glue and CRUSH states, state save and recall
-restored Smart Glue off on program 2, host bypass with Smart Glue on was
-bit-identical (maximum difference 0.000000), mono and stereo were
+restored Smart Glue off on program 2, mono and stereo were
 sample-identical with Smart Glue on, and CPU showed no Smart Glue cost:
 140 seconds of dense stereo audio rendered in 1.505 s with Smart Glue
 off and 1.496 s with it on on this bench machine, a difference inside
@@ -1397,8 +1384,7 @@ GlueMaid does one job: it makes a bus sit together with one knob, using
 program-dependent timing derived from crest factor, a soft-knee
 gain computer with switchable feedforward/feedback topology, detector high-pass filtering, linked gain,
 parallel blend and an honest ceiling. The 1.0.0 Alpha completes that
-design with Smart Glue pattern-adaptive steering in place of a bypass
-button, a pattern analyzer that shows why the glue is reacting as it
+design with Smart Glue pattern-adaptive steering, a pattern analyzer that shows why the glue is reacting as it
 is, CRUSH parallel density first in the panel, three presentation dots
 with Void Gold included in this first release as a bonus, and
 lock-free SPSC triple-buffer metering that never makes the audio thread

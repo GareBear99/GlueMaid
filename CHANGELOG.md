@@ -147,9 +147,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   impulse emerges at sample 0, measured. Frequency response measures
   flat at −0.02 dB at 1/5/10/15/20 kHz across 44.1–192 kHz, and the
   ceiling never exceeds 0 dBFS under +12 dB drive.
-- **Smart Glue replaces the bypass button.** Bypass is a host command
-  only. Smart Glue reads the pattern the glue is reacting to and
-  adapts threshold, ratio, knee, timing and makeup within bounded
+- **Smart Glue** adapts threshold, ratio, knee, timing and makeup within bounded
   limits; the pattern analyzer meter sits clean near the bottom in
   the footer section, off the rim, and greys out with N/A when Smart
   Glue is off.
@@ -236,9 +234,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   RMS −15.69 → −14.83 dBFS (+0.86 dB), peak −4.14 → −3.57 dBFS
   (+0.57 dB), crest 11.55 → 11.26 dB — denser, not merely louder,
   and nowhere near clipping.
-- **Smart Glue replaces the bypass button.** Bypass is a host
-  command only — no button wasting panel space. In its place,
-  Smart Glue is a real saved parameter (on by default, in the
+- **Smart Glue** is a real saved parameter (on by default, in the
   factory presets): the pattern analyzer under the button panel
   shows the real gain-reduction pattern of the last ~9 seconds
   and classifies it (steady, punchy, dense, sparse, silent) from
@@ -267,7 +263,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   lower, under the button boxed area, in the same column and
   width as the buttons above it with a clear gap under the box —
   never widened left into the OUTPUT readout. Smart Glue stays
-  in the button panel in place of bypass, at the same button
+  in the button panel, at the same button
   text size as Punch/Soft/Clip.
 - **Zero latency.** The 4x-oversampled clip ceiling (and its reported
   filter latency) is replaced by a compensated first-order ADAA tanh
@@ -281,8 +277,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   latency — zero latency is the ruling).
 - **Robustness.** Non-finite input samples can no longer poison the
   detector state; oversized host blocks are processed in chunks so
-  the audio thread never allocates; bypass is warm (bit-identical
-  output, no stale-state step on release); sidechain high-pass runs
+  the audio thread never allocates; sidechain high-pass runs
   in double precision so its corner holds at 192 kHz.
 - **Lock-free audio/UI, FreeEQ8 style.** Metering is a triple-buffered
   atomic snapshot (coherent frame, never torn) plus an SPSC ring carrying
@@ -334,7 +329,6 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - Seven factory presets (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus
   Tight, Dark / Heavy Bus, Parallel Smash, Soft Vintage) with host program
   support and an editor preset selector. Current program is saved in state.
-- Standard host Bypass parameter (true bypass).
 - Mono-in/mono-out support alongside stereo.
 - Parameter units (%, Hz, dB) for host automation displays.
 - Editor: resizable, gain-reduction bar meter, tooltips, unit readouts,

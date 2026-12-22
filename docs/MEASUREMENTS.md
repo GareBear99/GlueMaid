@@ -72,7 +72,6 @@ feeds the threshold/ratio/knee targets directly.
 | Output -12 dB | -11.75 dB |
 | Output +12 dB | +9.20 dB (ceiling absorbs the rest) |
 | Clip off | +0.26 dB, peak -2.71 vs -4.10 dBFS |
-| Bypass | +6.30 dB, output = input exactly (RMS -6.01, peak -3.00 dBFS) |
 
 ## Static curve (1 kHz sine, settled, makeup included, Clip off)
 

@@ -31,8 +31,7 @@ in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
   threshold, ratio, knee, timing and makeup within bounded limits),
   with the pattern analyzer meter clean near the bottom in the
   footer section, off the rim, showing the classification and
-  greyed with N/A when Smart Glue is off. There is no bypass button; bypass is the host's
-  own command (standard host bypass parameter, warm and bit-identical).
+  greyed with N/A when Smart Glue is off.
 
 Seven factory presets (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage) are exposed as host

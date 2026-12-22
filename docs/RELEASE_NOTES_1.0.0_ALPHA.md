@@ -20,15 +20,13 @@ Standalone.
   and Void Gold with live spectrum equalizer. In following releases
   Void Gold comes only with the full Maid suite.
 - GLUEMAID LITE title, LITE in translucent grey. Seven factory
-  presets, saved/automatable state, mono and stereo, host-command
-  bypass only.
+  presets, saved/automatable state, mono and stereo.
 
 ## Measured
 
 Latency exactly 0 samples. Clean ceiling THD −125 dB at defaults.
 Alias −44.4 dBFS low drive, −42.7 moderate, −25.4 hard drive.
-Driven true peak −0.065 dBTP whole-file. Range cap exact. Bypass
-bit-identical. Full tables in BENCHMARK.md and MEASUREMENTS.md.
+Driven true peak −0.065 dBTP whole-file. Range cap exact. Full tables in BENCHMARK.md and MEASUREMENTS.md.
 
 ## Honest limits
 

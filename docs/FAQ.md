@@ -40,13 +40,6 @@ Matte white first, warm second, and Void Gold third. All three are
 included in the first Alpha, with Void Gold as a first-Alpha bonus;
 after that, Void Gold comes only with the full Maid suite.
 
-### Why is there no bypass button?
-
-Smart Glue replaced it. Bypass remains your host's own command,
-exactly as hosts expect, and the panel shows HOST BYPASS if the
-host bypasses the plugin.
-
-
 ### How do I get support?
 
 Use the SUPPORT button on the website. It opens the support

@@ -28,8 +28,7 @@ structure so readers can compare plugins apples-to-apples.
 - Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
   gain-reduction queue; no locks on the audio thread.
 - Seven factory presets, exposed as host programs and in the editor.
-- Smart Glue pattern-adaptive steering replaces the bypass button
-  (host-command bypass only, warm and bit-identical); CRUSH parallel
+- Smart Glue pattern-adaptive steering; CRUSH parallel
   path is first in the button panel; pattern analyzer meter sits
   clean near the bottom in the footer section, off the rim, greyed
   N/A when Smart Glue is off; three dots (matte white, warm, Void

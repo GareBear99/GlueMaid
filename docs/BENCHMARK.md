@@ -1,7 +1,7 @@
 # GlueMaid 1.0.0 Alpha — Feature Benchmark and Top-of-the-Line Audit
 
 Measured 2026-12-21 against the real processor and real editor from
-this repo, playing The Final Decree on Mix Bus Glue with bypass off,
+this repo, playing The Final Decree on Mix Bus Glue,
 plus processor-only bench renders at 48 kHz. Every number below is
 measured unless labelled researched or estimated. Date labels:
 sections measured before the dual-release / Range / Feedback rounds
@@ -86,7 +86,7 @@ The design follows the primary compressor literature, verified
 | Punch | Slower attack, detector HP +30 Hz: transients and low end pass | settled −0.08 dB; timing change is the point |
 | Soft | Wider knee, ratio x0.75, slower timing: vintage-leaning | +1.38 dB settled |
 | Clip | Envelope-faded ADAA + causal true-peak gain, transparent below −2.5 dBFS, zero latency (PAPER §4.11) | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |
-| Smart Glue | Continuous crest/density pattern terms steer threshold/ratio/knee/timing/makeup/CRUSH blend within bounds; the pattern meter classifies the result for display. Replaces the bypass button, bypass is host-command only | sine off +1.18 dB; music and audit matrices below |
+| Smart Glue | Continuous crest/density pattern terms steer threshold/ratio/knee/timing/makeup/CRUSH blend within bounds; the pattern meter classifies the result for display. | sine off +1.18 dB; music and audit matrices below |
 | SC HP 20–250 Hz | Detector-only high-pass so bass does not pump the bus | 50 Hz sine: −12.87 dBFS at 20 Hz vs −5.76 at 250 Hz (7.1 dB less GR) |
 | Mix | Parallel dry/wet blend | 0%: −6.99 dBFS (dry, makeup-free) |
 | Output | Trim after makeup/mix, before ceiling | −12 dB → −11.86 dB measured |
@@ -172,8 +172,7 @@ mechanism itself did not worsen and the ceiling never breached 0 dBFS.
 Sample rates 44.1/48/96/192 kHz settled within 0.001 dB RMS at latency
 0; block sizes 16/64/512/8192 settled at identical RMS, mean GR 4.83 dB
 except 4.87 dB at 8192. Presets carried the intended Smart/CRUSH states,
-state recall restored Smart off, host bypass was bit-identical with
-Smart on, mono/stereo were sample-identical, and CPU for 140 s of dense
+state recall restored Smart off, mono/stereo were sample-identical, and CPU for 140 s of dense
 stereo audio was 1.505 s Smart off versus 1.496 s Smart on, no measured
 Smart Glue cost. No tested case had Smart Glue on measuring worse than
 off without the documented musical reason above.
