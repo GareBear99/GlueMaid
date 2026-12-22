@@ -112,13 +112,13 @@
 <body id="top">
 <a class="skip-link" href="#faq">Skip to GlueMaid documentation</a>
 <header>
-  <a class="brand" href="#top" data-home="index.html">GLUE<span>MAID</span> <span class="lite">LITE</span><small>MAID AUDIO SERIES</small></a>
+  <a class="brand" href="index.html">GLUE<span>MAID</span> <span class="lite">LITE</span><small>MAID AUDIO SERIES</small></a>
   <nav aria-label="GlueMaid docs">
-    <a href="#top" data-home="index.html">HOME</a>
+    <a href="index.html">HOME</a>
     <a href="#presets">PRESETS</a>
     <a href="#paper">PAPER</a>
     <a class="docs-button" href="#top" aria-current="page">DOCS</a>
-    <a class="support-button" href="#support" data-home="index.html#support">SUPPORT</a>
+    <a class="support-button" href="index.html#support">SUPPORT</a>
   </nav>
 </header>
 <main>
@@ -221,7 +221,7 @@
   <section id="changelog">
     <h2>CHANGELOG</h2>
     <div class="body">
-      <p>Every notable change is recorded in the repository <a href="https://github.com/GareBear99/GlueMaid/blob/main/CHANGELOG.md">changelog</a>, newest first, including the 1.0.0 Alpha entry and its honest not-released status. Releases themselves line up in the website <a href="#support" data-home="index.html#downloads">Downloads</a> section, latest first, as they come out.</p>
+      <p>Every notable change is recorded in the repository <a href="https://github.com/GareBear99/GlueMaid/blob/main/CHANGELOG.md">changelog</a>, newest first, including the 1.0.0 Alpha entry and its honest not-released status. Releases themselves line up in the website <a href="index.html#downloads">Downloads</a> section, latest first, as they come out.</p>
     </div>
   </section>
 
@@ -263,7 +263,7 @@
   <section id="support">
     <h2>SUPPORT</h2>
     <div class="body">
-      <p>Support is the form on the home page: fill it in there and it opens a pre-filled GitHub Issue on the GlueMaid repository, ready for you to check and submit there. Nothing is sent from the website, no email is collected, and you will need a GitHub account to submit. Prefer to browse first? <a href="https://github.com/GareBear99/GlueMaid/issues">All GlueMaid issues</a>.</p>
+      <p>Support is the <a href="index.html#support">form on the home page</a>: fill it in there and it opens a pre-filled GitHub Issue on the GlueMaid repository, ready for you to check and submit there. Nothing is sent from the website, no email is collected, and you will need a GitHub account to submit. Prefer to browse first? <a href="https://github.com/GareBear99/GlueMaid/issues">All GlueMaid issues</a>.</p>
     </div>
   </section>
   <nav class="doc-buttons" aria-label="Documentation sections">
@@ -278,11 +278,5 @@
   </nav>
   <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
 </main>
-<script>
-  // On the live site HOME/SUPPORT go to the home page; in the
-  // script-stripped preview the in-page anchors above still work.
-  if (/^https?:$/.test(location.protocol))
-    document.querySelectorAll('a[data-home]').forEach(a => { a.href = a.dataset.home; });
-</script>
 </body>
 </html>
