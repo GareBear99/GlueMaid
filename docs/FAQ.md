@@ -2,15 +2,14 @@
 
 GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
-latency. Status: **releasing now**, with Void Gold included as a first-Alpha bonus. The download lands on the website when the release goes live.
+latency. Void Gold is included as a first-Alpha bonus. The download is in the website Downloads section at release.
 
 ## FAQ
 
-### When does GlueMaid Lite release?
+### What is GlueMaid Lite 1.0.0 Alpha?
 
-GlueMaid Lite 1.0.0 Alpha is releasing now, with Void Gold
-included as a first-Alpha bonus. The download lands on the website
-when the release goes live.
+GlueMaid Lite 1.0.0 Alpha includes Void Gold as a first-Alpha
+bonus. The download is in the website Downloads section at release.
 
 ### Is Lite really free?
 
@@ -56,7 +55,7 @@ the website and no email is collected.
 | Windows | VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed |
 | Linux | VST3, Standalone; minimum OS not yet stated or host-tested, no floor claimed |
 | Latency | Zero samples, reported and measured |
-| Status | 1.0.0 Alpha releasing now, Void Gold first-Alpha bonus included |
+| Status | 1.0.0 Alpha, Void Gold first-Alpha bonus included |
 
 ## Installation
 
