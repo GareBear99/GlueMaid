@@ -365,12 +365,13 @@ character calls for it.
 
 ## Against the top glue compressors
 
-Researched 2026-12-21 (prices/features as researched, not measured
-by us; sources in PAPER.md references [19]-[24]): Cytomic The Glue
-(US$99, Range 0 to Full -82 dB), FabFilter Pro-C 2 (US$179 list; Pro-C 3, released January 2026 at US$199, is the current flagship and is not the unit measured here),
-Range + Auto Release acknowledged), SSL Native Bus Compressor 2
-(US$149 list, frequently on sale, oversampling adds delay
-compensation), UAD API 2500 (US$199 list, US$49 December 2026
+Researched 2026-12-22 from the makers' own pages (prices/features as
+researched, not measured by us; sources in PAPER.md references
+[17]-[22]): Cytomic The Glue (US$99, Range 0 to Full -82 dB),
+FabFilter Pro-C 3 (US$199, current flagship; Range + Auto Release
+acknowledged), SSL Native Bus Compressor 2 (US$99 at the SSL store in
+December 2026, US$149 list and frequently on sale; oversampling adds
+delay compensation), UAD API 2500 (US$199 list, US$49 December 2026
 sale), Waves SSL G-Master (US$149 list, about US$35 on sale),
 Ableton Glue Compressor (Range -70 to 0 dB, same negative
 convention as GlueMaid).
@@ -388,7 +389,7 @@ static curve, sidechain high-pass, parallel mix, presets, automation,
 state recall, mono support — all measured above.
 
 Where it still loses, honestly: no external sidechain, no lookahead,
-sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 2
+sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 3
 has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
 alias floor −25.4 dBFS worst bin at 9970 Hz, −42.7 dBFS moderate;
 oversampling reaches far lower at the cost of latency), causal
@@ -441,4 +442,9 @@ Frequency response 0.00 dB at 20 Hz-20 kHz. CPU on the loaded
 finish-pass VM measured 44-60x realtime (140 s audio in
 2.3-3.2 s); the quieter-machine figures above stand as labelled.
 
-Free rival acknowledged 2026-12-21: TDR Kotelnikov (free, dual peak/RMS release, delta-oversampled, AAX; external sidechain is paid GE). GlueMaid Lite is not best on market overall; narrow feature-combination claim is best-in-class free standalone zero-latency Smart-adaptive glue with CRUSH/Range/feedback in one macro panel. Full verdict: workspace gluemaid-best-on-market-2026-12-21/VERDICT.md.
+Free rival acknowledged 2026-12-21: TDR Kotelnikov (free, dual
+peak/RMS release, delta-oversampled, AAX; external sidechain is paid
+GE). GlueMaid Lite is not the best compressor on the market overall;
+the narrow claim is the feature combination — free, standalone,
+zero-latency, Smart-adaptive glue with CRUSH, Range and switchable
+feedback in one macro panel — stated with its limitations above.

@@ -22,9 +22,11 @@ structure so readers can compare plugins apples-to-apples.
   FULL / -6 / -6 dB; pattern/spectrum/readouts decay when no new
   audio arrives instead of freezing; getSmartState reads a
   triple-buffered snapshot published by the audio thread.
-- Clip ceiling: zero-latency first-order ADAA tanh at host rate; the
-  plugin reports and measures 0 samples of latency. The earlier
-  4x-oversampled ceiling is retired.
+- Clip ceiling: zero-latency first-order ADAA waveshaper at host rate,
+  transparent below -2.5 dBFS, with envelope-faded compensation and a
+  causal true-peak gain stage (PAPER section 4.11); the plugin reports
+  and measures 0 samples of latency. The earlier 4x-oversampled
+  ceiling is retired.
 - Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
   gain-reduction queue; no locks on the audio thread.
 - Seven factory presets, exposed as host programs and in the editor.
@@ -63,10 +65,13 @@ finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
 ## Build
-`.github/workflows/build.yml` runs on any `v*` tag (or manual dispatch).
-The jobs below are defined in the workflow; until the push lands and CI
-runs, only the local Linux build is verified, and the macOS and Windows
-jobs must not be described as green:
+`.github/workflows/ci.yml` runs on every push to `main` and on pull
+requests: the lock-free stress test, a syntax check of the measurement
+harness, and a Linux VST3 + Standalone build; the README build badge
+reports that workflow. `.github/workflows/build.yml` runs on any `v*`
+tag (or manual dispatch) and defines the release jobs below; until a
+tag build has run and its artefacts are verified, the macOS and
+Windows release jobs must not be described as green:
 - macOS (`macos-14`): universal arm64 + x86_64 VST3 + AU + Standalone,
   verified with `lipo -info`, zipped, attached to the GitHub Release.
 - Linux (`ubuntu-24.04`): VST3 + Standalone, zipped. A local Linux

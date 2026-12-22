@@ -17,6 +17,26 @@ is recorded future suite terms only and is not an Alpha blocker:
 the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+### Repository and paper finish (2026-12-22, not released)
+
+- README brought to the FreeEQ8 repository standard: build-status
+  badge backed by a new push CI workflow (lock-free stress test,
+  measurement-harness check, Linux VST3 + Standalone build), Code
+  Audit and Benchmarks & RT-Safety sections, Usage Guide with exact
+  factory-preset example settings, Technical Details with architecture
+  and project structure, Tips & Tricks, Acknowledgments, Tester Call
+  and a Legal Notice. Download badges that pointed at the empty
+  Releases page now state plainly that the Alpha is not released yet
+  and link to the build-from-source instructions; no host-tested badge
+  is claimed while Ableton Live verification is pending.
+- Paper finished: concise status note, keywords, Acknowledgments,
+  Reproducibility and availability, and Further reading sections;
+  stale rival prices corrected from the makers' own pages (FabFilter
+  Pro-C 3 US$199 as the current flagship, SSL Bus Compressor 2 US$99
+  at the SSL store), weak secondary citations replaced with official
+  product and manual sources, references renumbered without gaps, and
+  superseded figures labelled where they appear.
+
 ### Certainty audit fixes (2026-12-22, local, not released)
 
 - Crash fixed: a NaN Glue value or a huge finite input (1e20)
