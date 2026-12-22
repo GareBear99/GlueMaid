@@ -888,9 +888,8 @@
         <h2 class="specs-title">PRIVACY</h2>
         <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above. The Support form sends nothing from this page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
       </div>
-      <div class="downloads dropdown faq-section" id="faq"><span id="faqClosed"></span>
-        <a class="dropdown-toggle toggle-open" href="#faq" aria-label="Open GlueMaid faq" aria-expanded="false" aria-controls="faqBody"><span class="specs-label">FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="dropdown-toggle toggle-close" href="#faqClosed" aria-label="Close GlueMaid faq" aria-expanded="true" aria-controls="faqBody"><span class="specs-label">FAQ</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
-        <div class="dropdown-body" id="faqBody"><div class="dropdown-inner">
+      <div class="downloads faq-section" id="faq">
+        <h2 class="specs-title">FAQ</h2>
         <div class="faq-body">
           <div class="faq-item">
             <h3>When does GlueMaid Lite release?</h3>
@@ -921,7 +920,6 @@
             <p>Use the SUPPORT button at the top of this page. It opens the support section on this page, where the form pre-fills a GitHub Issue on the GlueMaid repository for you to check and submit there. Nothing is sent from this page and no email is collected.</p>
           </div>
         </div>
-        </div></div>
       </div>
       <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
     </div>
@@ -1000,8 +998,8 @@
   requestAnimationFrame(tick);
   // Flow state is the fragment alone, pure CSS :target, so it
   // works script-stripped and on GitHub Pages alike. Paper,
-  // Support, FAQ and the hero arrow are the same dropdown
-  // mechanism. HOME takes you back to the start with everything
+  // Support and the hero arrow are the same dropdown
+  // mechanism; Paper uses it too. HOME takes you back to the start with everything
   // reset: bottom closed, every dropdown closed, arrow up. JS
   // only adds smooth scroll, focus handoff between the toggle
   // pair and aria sync on top of that CSS state.
@@ -1085,7 +1083,7 @@
         return; // handled above
       e.preventDefault();
       if (hash === '#home') { goHome(); return; }
-      // Dropdown toggles (Paper, Support, FAQ) open and close in
+      // Dropdown toggles (Paper, Support) open and close in
       // place: no scroll jump while the body animates, and focus
       // hands to the incoming toggle so keyboard flow stays clean.
       if (a.classList.contains('toggle-open') ||
@@ -1103,7 +1101,7 @@
     }));
   window.addEventListener('hashchange', syncAria);
   // Initial state: arrow UP, bottom closed, at the hero -- unless the
-  // visitor deep-linked straight to support or FAQ, which stay.
+  // visitor deep-linked straight to support, FAQ or paper, which stay.
   function resetToStart() {
     document.body.classList.remove('bottom-open');
     try {
