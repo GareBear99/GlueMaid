@@ -1,5 +1,8 @@
 # GlueMaid — Measurements (core DSP 2026-12-20; 1.0.0 Alpha audit in BENCHMARK.md)
 
+Status: 1.0.0 Alpha, **not released yet** (no published builds).
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
+
 Method: Linux VST3 built from this repo (JUCE 8.0.5 local checkout for the
 measurement build; CMake pins JUCE 8.0.0 via FetchContent), rendered
 through pedalboard at 48 kHz with `tools/measure_gluemaid.py`. The
@@ -165,7 +168,7 @@ outstanding — see RELEASE_GATES.md.
 
 ## Zero-latency ADAA revision (2026-12-20, later)
 
-The oversampled ceiling above was replaced the same day under Gary's
+The oversampled ceiling above was replaced the same day under the
 no-latency ruling. Re-measured through the rebuilt Linux VST3
 (pedalboard, 48 kHz):
 

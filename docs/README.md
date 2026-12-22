@@ -2,10 +2,16 @@
 
 GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
-latency. Best-in-class free standalone mix-bus glue with Smart
-pattern adaptation and analyzer, one-button adaptive parallel CRUSH,
-exact Range cap, and switchable feedback in one macro panel. The
-benchmark documents the scope and limitations of this claim.
+latency. The bounded claim is best-in-class only for that specific
+free, standalone, zero-latency mix-bus-glue feature combination —
+Smart pattern adaptation and analyzer, one-button adaptive parallel
+CRUSH, exact Range cap, and switchable feedback in one macro panel —
+on the researched comparison set in the benchmark, which documents
+the scope and limitations. It is not a claim to be the best
+compressor overall or the best free transparent compressor.
+The 1.0.0 Alpha is **not released yet** (no published builds;
+Ableton Live verification pending).
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 | Document | Contents |
 |---|---|
@@ -21,4 +27,4 @@ benchmark documents the scope and limitations of this claim.
 | [../CHANGELOG.md](../CHANGELOG.md) | Version history |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution rules and verification standard |
 
-Status: Ableton Live verification and release approval are pending.
+Status: not released yet; Ableton Live verification and release approval are pending.

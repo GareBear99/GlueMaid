@@ -12,9 +12,10 @@ pass re-ran the full benchmark at final HEAD (see the finish
 report). CPU figures state their method: the ~90x figure below is
 14 s of music on this bench machine; MEASUREMENTS.md's ~160x is a
 35 s render-host pass — different material and host overhead, both
-labelled, neither a universal CPU claim. The Alpha is not
-released and not Ableton-proven yet; Ableton proof on Gary's Mac
-stands before release. Nothing on the panel is decorative-only: every
+labelled, neither a universal CPU claim. The Alpha is **not released
+yet** and not Ableton-proven yet; Ableton host verification
+remains before release.
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM). Nothing on the panel is decorative-only: every
 control, button, dot, meter and preset below either changes the sound
 measurably, shows a true measured quantity, or switches a named
 presentation state.
@@ -409,9 +410,8 @@ has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
 alias floor −25.6 dBFS worst bin at 9970 Hz, −42.9 dBFS moderate;
 oversampling reaches far lower at the cost of latency), causal
 true-peak cap approximate (±0.5 dB, estimator ceiling -0.55 dBTP,
-first peak −0.10 dBTP measured), VCA
-character unmodelled, unsigned, and no host proof yet — Ableton proof on Gary's Mac stands
-before release, and the rivals carry years of studio trust we have
+first peak −0.101 dBTP measured), VCA
+character unmodelled, unsigned, and no host proof yet — Ableton host verification remains before release, and the rivals carry years of studio trust we have
 not earned yet. External sidechain, lookahead, full sidechain EQ and
 AAX are GlueMaid+ roadmap items; they do not exist in Lite and are
 not claimed here.

@@ -807,8 +807,8 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // now driven by a peak-hold envelope (instant attack,
         // 10 ms release, stereo-linked), constant across a cycle:
         // measured -42.3 dBFS at amp 1.26, -44.4 at 0.90, bit-
-        // exact below the knee, no latency. Mechanism from Gary's
-        // own dual-release/Range work: a held state, not an
+        // exact below the knee, no latency. Mechanism from the
+        // dual-release/Range design: a held state, not an
         // instantaneous one, steers the transition.
         //
         // Causal true-peak gain: a 12-tap Kaiser windowed-sinc
@@ -822,8 +822,8 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // isolated peak at +0.15 dBTP (causal gain cannot pre-empt
         // it) and steady-state driven true peak above the nominal
         // ceiling (estimator accuracy about +/-0.5 dB by
-        // frequency). Gary's ruling was a true-peak safety
-        // margin, so the estimator ceiling now sits 0.25 dB lower;
+        // frequency). The fix is a true-peak safety margin, so
+        // the estimator ceiling now sits 0.25 dB lower;
         // the gain engages earlier in the first cycle and the
         // driven steady state sits the same margin lower, at a
         // measured driven-level cost recorded in PAPER 4.11.
@@ -906,8 +906,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             clipTpGain = (target < clipTpGain)
                              ? target
                              : clipTpGain + (target - clipTpGain) * tpRel;
-            // Mix 0 is genuinely dry (Gary's ruling, 2026-12-22,
-            // PAPER 4.5): the ceiling fades out over the bottom
+            // Mix 0 is genuinely dry (PAPER 4.5): the ceiling fades out over the bottom
             // 5% of Mix with a smoothstep, so at Mix 0 the output
             // is the untouched dry signal (times the Output trim,
             // which is a presentation gain, not processing) even

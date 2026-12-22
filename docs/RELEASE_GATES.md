@@ -1,7 +1,9 @@
 # Release Gates
 
 A release is only green when every gate below has evidence attached.
-Version: 1.0.0 Alpha. Finish order: plugin completeness, proof,
+Version: 1.0.0 Alpha, **not released yet** (no published builds).
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
+Finish order: plugin completeness, proof,
 release, then suite completion; pricing/pickup/payment never block
 the Alpha.
 
@@ -46,7 +48,7 @@ the Alpha.
 - [x] MIT LICENSE shipped
 - [x] Pricing recorded as future suite terms only ($20 individual
       Plus / $99 suite / $50 holiday sale); not an Alpha blocker —
-      price is irrelevant until the suite is complete (Gary)
+      future suite terms
 - [ ] macOS code signing / notarization
 - [ ] Windows signing
 

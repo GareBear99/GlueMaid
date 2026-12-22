@@ -135,7 +135,7 @@ namespace
         return img;
     }
 
-    // VOID GOLD (third dot, finished theme Gary approved): the original
+    // VOID GOLD (third dot, finished theme): the original
     // four depth layers of gold cracks GOING BY through the black
     // void at parallax speeds, wrapping around the panel. That
     // travelling-crack motion is the design and is kept exactly:
@@ -689,9 +689,9 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
                  "signal (SSL/API OLD topology) -- softer effective "
                  "ratio, program-dependent grab. Off is the approved "
                  "feedforward detector.");
-    // Smart Glue replaces the old bypass button. Bypass itself is
-    // a host command only (the DAW's own bypass), never a button
-    // taking panel space from the sound.
+    // Smart Glue occupies this panel position. The standard host
+    // parameter remains available to the DAW only: no button and no
+    // panel indicator for it.
     setupToggle (smartGlue, "Smart Glue",
                  "Smart Glue: reads the pattern the glue is reacting to "
                  "(crest, density, gain-reduction rhythm) and adapts the "
@@ -1038,22 +1038,6 @@ void GlueMaidAudioProcessorEditor::paint (juce::Graphics& g)
                 getLocalBounds().removeFromBottom ((int) (22.0f * uiScale)),
                 juce::Justification::centred);
 
-    // Host-command bypass has no button, but if the DAW bypasses
-    // the plugin the panel still says so honestly.
-    if (audioProcessor.apvts.getRawParameterValue (
-            GlueMaidAudioProcessor::IDs::bypass)->load() > 0.5f)
-    {
-        // Dim with black, never cream marble: a cream wash turns
-        // the black display flat grey and reads as broken rendering.
-        g.setColour (juce::Colours::black.withAlpha (0.45f));
-        g.fillRect (getLocalBounds().withTrimmedTop (headerBounds.getBottom()));
-        g.setColour (crimson);
-        g.setFont (capsFont (13.0f * uiScale));
-        g.drawText ("HOST BYPASS",
-                    juce::Rectangle<int> (0, headerBounds.getBottom(),
-                                          getWidth(), (int) (18.0f * uiScale)),
-                    juce::Justification::centred);
-    }
 }
 
 void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
@@ -1099,7 +1083,7 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     g.drawText ("MAID",
                 titleRow.withTrimmedLeft ((int) glueW + 2).toNearestInt(),
                 juce::Justification::centredLeft);
-    // Edition spot next to the title (Gary, 2026-12-21). Lite:
+    // Edition spot next to the title. Lite:
     // LITE in translucent grey, smaller than the wordmark and
     // never competing with the gold, readable on the dark plaque
     // in all three themes. Full/Plus version: the active theme
@@ -1841,7 +1825,7 @@ void GlueMaidAudioProcessorEditor::resized()
     // Pattern analyzer meter near the bottom in the footer
     // section, clean under the button boxed area: same column
     // and width as the buttons above it (never widened left
-    // into the OUTPUT readout). Gary asked for it a bit lower:
+    // into the OUTPUT readout), set a bit lower:
     // its base sits 12 design units above the panel foot, four
     // units lower than before, still with clean air between
     // the meter and the brass frame rim below it, and the

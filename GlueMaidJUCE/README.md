@@ -17,7 +17,7 @@ in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
   uncapped, every preset FULL, typed entry accepts FULL / −6 / −6 dB
 - Feedback: switchable feedback detector topology (post-gain-
   reduction sensing, softer effective ratio), off by default and in
-  every preset; off is the approved feedforward sound
+  every preset; off is the default feedforward sound
 - Program-dependent dual release: fast recovery after isolated
   peaks, slow release under sustained gain reduction (always on,
   part of Lite)
@@ -25,7 +25,7 @@ in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
 - Clip: zero-latency ceiling, transparent below -2.5 dBFS —
   envelope-faded first-order ADAA compensation + causal true-peak
   gain (PAPER §4.11; driven 9970 Hz ARC true-peak estimate
-  -0.07 dBTP whole-file, first isolated peak +0.15 dBTP, cap
+  -0.100 dBTP whole-file, first isolated peak -0.101 dBTP, cap
   accuracy about ±0.5 dB; reports and measures 0 samples latency)
 - Smart Glue: pattern-adaptive glue (crest/density pattern steers
   threshold, ratio, knee, timing and makeup within bounded limits),
@@ -49,7 +49,7 @@ Void Gold full-suite only in following releases). Version
 1.0.0 Alpha, not released and not yet Ableton-proven; packaged builds
 are unsigned. GlueMaid Lite is free and standalone.
 
-Theme direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
+Theme direction: GlueMaid Lite comes with
 three themes in this first Alpha — matte white first, warm second,
 Void Gold third — as a bonus. In following releases Void Gold comes
 only with the full Maid suite. BassMaid eventually gets a full gold
@@ -59,16 +59,14 @@ theme for Plus GlueMaid: Plus second theme = full gold plate
 yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
 panel geometry and control layout exactly and changes only the
 second theme's plate material to the full gold plate; its visual
-design needs Gary's eye approval on stills before it is built or
-claimed. The editor title reads GLUEMAID LITE, with LITE in
+design needs approval on stills before it is built or claimed. The editor title reads GLUEMAID LITE, with LITE in
 translucent grey next to the wordmark. On the full version the
 Void Gold theme treatment replaces that Lite spot: VOID GOLD in
 the original gold, no LITE. The switch is the GLUEMAID_PLUS build
 flag (CMake option, default off); today it gates only that title
 spot, and no Plus build ships until real Plus features exist.
 
-Recorded future suite terms only (Gary, 2026-12-21: the price is
-irrelevant until the suite is complete): individual Plus plugins
+Future suite terms: individual Plus plugins
 $20 USD, the complete Maid suite $99 USD, and the suite on sale for
 $50 USD every holiday. Pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
@@ -83,12 +81,20 @@ RT-safe:
 - Sidechain HP coefficients update only on parameter changes.
 - Crest-factor analysis is time-based, so behaviour is block-size invariant.
 
-Build (CMake, JUCE 8.0.0 pinned via FetchContent):
+Build (CMake 3.22+, C++20 compiler; JUCE 8.0.0 pinned via
+FetchContent, which needs network access on first configure):
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target GlueMaid_VST3
+cmake --build build --config Release --target GlueMaid_Standalone
+# macOS only: cmake --build build --config Release --target GlueMaid_AU
+# Artefacts: build/GlueMaid_artefacts/Release/{VST3,Standalone,AU}/
 
-Or with a local JUCE checkout:
+Or offline with a local JUCE 8.0.0 checkout:
 cmake -S . -B build -DJUCE_PATH=/path/to/JUCE -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target GlueMaid_VST3
+
+Full instructions, Linux dependencies and test commands are in
+../README.md (Build Instructions).
 
 Formats: VST3 + Standalone (macOS/Windows/Linux), AU (macOS).
 Design paper: ../docs/PAPER.md · Measurements: ../docs/MEASUREMENTS.md

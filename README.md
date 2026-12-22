@@ -154,7 +154,7 @@ method, conditions and machine labels are in
 | Latency | 0 samples reported; impulse first-nonzero at sample 0 |
 | Frequency response, small signal | Flat, 0.00 dB at 20 Hz–20 kHz |
 | Ceiling transparency | THD −125.1 dB at 1 kHz defaults, identical with Clip on or off; transparent below −2.5 dBFS |
-| Ceiling, driven 9970 Hz | Sample peak −0.62 dBFS; true-peak estimate −0.07 dBTP whole-file (estimate, causal cap accuracy about ±0.5 dB) |
+| Ceiling, driven 9970 Hz | Sample peak −0.62 dBFS; true-peak estimate −0.100 dBTP whole-file; first isolated peak −0.101 dBTP (estimate, causal cap accuracy about ±0.5 dB) |
 | Block sizes 16–8192 | Settled RMS spread 0.002 dB |
 | Mono vs stereo | Sample-identical on identical material |
 | State save/recall | Re-render difference 0.000000, including CRUSH, Range and Feedback |
@@ -172,11 +172,16 @@ Real-time safety, in brief:
   non-owning buffer views, so the audio thread never grows a scratch
   buffer.
 - **Continuous integration** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
-  runs the lock-free stress test, checks the measurement harness, and
-  builds the Linux VST3 and Standalone on every push; the release
-  workflow ([`.github/workflows/build.yml`](.github/workflows/build.yml))
-  builds macOS universal (Catalina 10.15 minimum on the Intel slice,
-  verified in CI), Windows and Linux packages on a version tag.
+  is defined to run the lock-free stress test, check the measurement
+  harness, and build the Linux VST3 and Standalone on every push; the
+  release workflow ([`.github/workflows/build.yml`](.github/workflows/build.yml))
+  is defined to build macOS universal (Catalina 10.15 deployment target
+  on the Intel slice, with a workflow step that checks the built
+  binary's minimum-OS field), Windows and Linux packages on a version
+  tag. No green CI run or published release artefact is claimed yet:
+  the workflows are configuration, not proof, until they have run on
+  the exact approved commit (see
+  [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)).
 
 ## 🆚 How GlueMaid Compares
 
@@ -192,6 +197,11 @@ Real-time safety, in brief:
 | Lookahead | No | No | Yes | No |
 | AAX | No | Yes | Yes | Yes |
 
+The bounded claim is best-in-class only for that specific free,
+standalone, zero-latency mix-bus-glue feature combination, on the
+researched comparison set and with the limitations above and in
+[docs/BENCHMARK.md](docs/BENCHMARK.md); it is not a claim to be the
+best compressor overall or the best free transparent compressor.
 Rival prices as researched 2026-12-22 from the makers' own pages; the full comparison including
 Ableton Glue Compressor, UAD and Waves, with limitations documented, is in
 [docs/PAPER.md](docs/PAPER.md) §8. GlueMaid is original, not an SSL copy: a free standalone macro compressor
@@ -219,7 +229,7 @@ crest analysis, at unconditional zero latency.
   true-peak gain ([PAPER §4.11](docs/PAPER.md)), transparent below
   −2.5 dBFS (THD −125.1 dB at 1 kHz defaults, identical with Clip on or
   off). Driven hard it holds a −0.62 dBFS sample peak at 9970 Hz with a
-  −0.07 dBTP true-peak estimate; the first isolated peak (+0.15 dBTP) and
+  −0.100 dBTP true-peak estimate; the first isolated peak (−0.101 dBTP) and
   the roughly ±0.5 dB cap accuracy are stated causal limits, so it is not
   a delivery true-peak limiter
 - Mono-in/mono-out supported
@@ -250,11 +260,14 @@ crest analysis, at unconditional zero latency.
 | CPU | About 90× realtime on the benchmark machine; 44×–160× across labelled machines and methods (BENCHMARK, MEASUREMENTS) |
 
 ### Compatibility
-VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
-AU on macOS. The macOS build is a universal binary (arm64 + x86_64) for
-macOS 10.15 Catalina or later on Intel and macOS 11 or later on Apple
-silicon, with no GPU requirement. Minimum Windows and Linux versions
-have not been established.
+VST3 and Standalone target macOS (universal arm64 + x86_64), Windows
+and Linux; AU targets macOS. The macOS build is configured as a
+universal binary (arm64 + x86_64) with a macOS 10.15 Catalina
+deployment target on Intel (macOS 11 or later on Apple silicon) and
+no GPU requirement. That is a build configuration, not yet a verified
+Catalina, Windows or Apple-silicon host result: no release build is
+published and host verification is pending. Minimum Windows and Linux
+versions have not been established.
 
 ## 🎛️ Controls
 
@@ -309,21 +322,39 @@ require right-click → Open on first use.
 
 ## 📋 Build Instructions
 
-JUCE 8.0.0 is pinned and fetched automatically; a local JUCE checkout can
-be supplied instead with `-DJUCE_PATH=/path/to/JUCE`.
+Prerequisites: CMake 3.22 or later and a C++20 compiler (Xcode on
+macOS, Visual Studio 2022 on Windows, GCC/Clang on Linux). JUCE 8.0.0
+is pinned and fetched automatically, which needs network access on
+first configure; offline, supply a local JUCE 8.0.0 checkout instead
+with `-DJUCE_PATH=/path/to/JUCE`.
 
 ```sh
 cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target GlueMaid_VST3
+cmake --build build --config Release --target GlueMaid_Standalone
+# macOS only:
+cmake --build build --config Release --target GlueMaid_AU
 ```
 
-Linux build dependencies: `libasound2-dev libx11-dev libxext-dev
-libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev
-libfreetype-dev libfontconfig1-dev`.
+Artefacts land under `build/GlueMaid_artefacts/Release/` (`VST3/`,
+`Standalone/`, and `AU/` on macOS). The macOS configure defaults to a
+universal arm64 + x86_64 build with a 10.15 deployment target; that
+configuration is not by itself a verified Catalina host result.
+
+Linux build dependencies (Debian/Ubuntu package names):
+`libasound2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev
+libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev`.
+
+Lock-free stress test (no JUCE needed):
+
+```sh
+g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
+/tmp/lockfree_test
+```
 
 Measurement harness (renders the built VST3 through pedalboard and checks
 every control, the static curve, timing, clip THD/aliasing and block-size
-invariance):
+invariance; needs Python 3 with `numpy` and `pedalboard` installed):
 
 ```sh
 python3 tools/measure_gluemaid.py build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3
@@ -395,7 +426,7 @@ with Range at FULL (−70 dB) and Feedback off.
 - **Clip is a ceiling, not a delivery limiter.** It is transparent below
   −2.5 dBFS and holds driven peaks at zero latency, but its causal
   true-peak cap is approximate (about ±0.5 dB, first isolated peak
-  +0.15 dBTP measured). Use a dedicated limiter for delivery true-peak
+  −0.101 dBTP measured). Use a dedicated limiter for delivery true-peak
   specifications.
 
 ## 🔧 Technical Details
@@ -462,8 +493,9 @@ and the CRUSH path is phase-coherent with the main path by construction.
   are stable across versions and state is stored as APVTS XML including
   the current factory program.
 - **Platforms:** VST3 and Standalone on macOS, Windows and Linux; AU on
-  macOS. The macOS build is universal (arm64 + x86_64) with a Catalina
-  10.15 minimum on the Intel slice and no GPU requirement.
+  macOS. The macOS build is configured universal (arm64 + x86_64) with
+  a Catalina 10.15 deployment target on the Intel slice and no GPU
+  requirement; that target is not yet a verified Catalina host result.
 
 ### Project structure
 
@@ -526,7 +558,7 @@ interaction between tracks.
 | **Product** | GlueMaid Lite — free, standalone bus glue compressor |
 | **Version** | 1.0.0 Alpha, **not released yet** (no published builds) |
 | **Formats** | VST3 · AU (macOS) · Standalone |
-| **Platforms** | macOS universal (Catalina 10.15+ Intel, 11+ Apple silicon) · Windows · Linux |
+| **Platforms** | macOS universal configured (Catalina 10.15 deployment target Intel, 11+ Apple silicon; host verification pending) · Windows · Linux |
 | **Latency** | 0 samples, reported and measured |
 | **Host verification** | Render-based measurement complete; Ableton Live verification pending |
 | **Licence** | MIT |
@@ -579,9 +611,10 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 - **Signing and host verification:** packaged builds are unsigned
   and not notarized. Ableton Live verification is pending.
 - **Ceiling limits (causal, zero latency):** hard-drive alias floor
-  about -22 to -25 dBFS worst bin at 9970 Hz (only oversampling or
+  about -22 to -26 dBFS worst bin at 9970 Hz (only oversampling or
   less drive moves it materially); first isolated driven peak
-  +0.15 dBTP because causal gain cannot pre-empt it; true-peak cap
+  −0.101 dBTP on the measured cold-start burst, with the causal cap
+  still approximate by frequency; true-peak cap
   accuracy about ±0.5 dB by frequency — use a dedicated limiter for
   delivery true-peak specs.
 - **VCA character is unmodelled:** the detector/gain design is

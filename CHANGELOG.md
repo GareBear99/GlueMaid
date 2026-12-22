@@ -8,13 +8,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The first Alpha. Everything below, in the order it was built, is what
 leads to this release. The Alpha is documented and measured but **not
-released and not Ableton-proven yet**: Ableton Live proof on Gary's
-Mac stands before the first Alpha release. This first release
+released and not Ableton-proven yet**: Ableton Live host verification remains before the first Alpha release. This first release
 includes all three dots — matte white, warm and Void Gold — as a
 bonus; in following releases Void Gold comes only with the full Maid
 suite. Pricing ($20 individual Plus / $99 suite / $50 holiday sale)
 is recorded future suite terms only and is not an Alpha blocker:
-the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
+the future suite terms. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ### Repository and paper finish (2026-12-22, not released)
@@ -36,6 +35,40 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   at the SSL store), weak secondary citations replaced with official
   product and manual sources, references renumbered without gaps, and
   superseded figures labelled where they appear.
+
+### Consistency pass (2026-12-22, local, not released)
+
+- Editor: removed the panel indicator for the standard host
+  parameter (dimming plus label). The parameter itself is unchanged
+  and remains driven by the DAW command only; there is now no
+  button, indicator or user-facing wording for it in the editor.
+- Current true-peak figures (-0.100 dBTP whole-file estimate,
+  -0.101 dBTP first isolated peak) swept into the README, the JUCE
+  README, the roadmap and the draft release notes, replacing the
+  superseded -0.07 / +0.15 dBTP figures outside dated history.
+- FAQ and website Downloads/FAQ now state plainly that the Alpha
+  is not released yet and no release builds are published, instead
+  of implying builds are listed; every document carries the Short
+  link and the not-released status.
+- Website paper re-synced from `docs/PAPER.md`: section 4.11,
+  FabFilter Pro-C 3 as the current flagship with Range/Auto Release
+  acknowledged as prior art, Acknowledgments, Reproducibility and
+  availability, and Further reading are now on the site.
+- Everything-on caption now states Range -2.0 dB with all six
+  buttons lit in Void Gold, matching the animation's final frame.
+- The best-in-class claim is bounded everywhere it appears: only
+  for the specific free, standalone, zero-latency mix-bus-glue
+  feature combination, on the researched comparison set, with the
+  benchmark's limitations; not best overall and not the best free
+  transparent compressor.
+- Catalina and CI wording qualified: 10.15 is a deployment target
+  and the workflows are defined configuration, not yet a verified
+  Catalina host result or a green CI run on a published artefact.
+- Internal process language removed from public docs, website
+  comments and source comments (author attribution unchanged).
+- Build instructions completed: prerequisites, offline JUCE,
+  Standalone/AU targets, artefact paths, Linux dependencies,
+  lock-free test and harness dependencies.
 
 ### Certainty audit fixes (2026-12-22, local, not released)
 
@@ -79,8 +112,9 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   the previous ceiling. The Output trim still applies at Mix 0
   (PAPER 4.5).
 - The host bypass parameter is unchanged and remains driven by
-  the DAW command only; there is still no bypass button or
-  user-facing bypass wording in the editor.
+  the DAW command only, with no bypass button in the editor. (A
+  panel indicator for that host state still existed at this point;
+  it was removed in the consistency pass below.)
 - Measurement harness: `tools/measure_dsp_fixes.py` renders the
   identical before/after conditions; full numbers in
   docs/MEASUREMENTS.md and docs/BENCHMARK.md, ARC Audio Bench
@@ -130,7 +164,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ### Finish pass (2026-12-21, local, not released)
 
-- Clean-sound fix (Gary: "clean clean sound, correctly done"):
+- Clean-sound fix:
   the always-on tanh ceiling measured THD -46.0 dB at 1 kHz
   defaults; it is now a transparent-below--2.5 dBFS ADAA ceiling
   (identity, then C1 soft knee to 0 dBFS, double precision).
@@ -161,7 +195,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   warm, Void Gold. Void Gold full-suite only in following
   releases. BassMaid eventually gets a full gold plate; that
   treatment goes on the second theme for Plus GlueMaid (planned,
-  not built, Gary eye approval on stills before building).
+  not built, approval on stills before building).
 
 ### The Alpha, complete
 

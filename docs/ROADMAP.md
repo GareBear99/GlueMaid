@@ -1,7 +1,9 @@
 # GlueMaid Roadmap
 
-Current version: **1.0.0 Alpha**. Ableton Live verification is
-pending. The following items are listed in planned order.
+Current version: **1.0.0 Alpha, not released yet** (no published
+builds). Ableton Live verification is pending. The following items
+are listed in planned order.
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 ## Where 1.0.0 Alpha stands
 
@@ -103,10 +105,11 @@ Lite remains free and standalone.
 - Lite does not include external sidechain, lookahead, full
   sidechain EQ or AAX.
 - Ceiling limitations (causal, zero latency, PAPER §4.11):
-  hard-drive alias floor about -22 to -25 dBFS worst bin at
+  hard-drive alias floor about -22 to -26 dBFS worst bin at
   9970 Hz — only oversampling or less drive moves it materially;
-  first isolated driven peak +0.15 dBTP because causal gain cannot
-  pre-empt it; true-peak cap accuracy about ±0.5 dB by frequency,
+  first isolated driven peak -0.101 dBTP on the measured cold-start
+  burst (whole-file ARC estimate -0.100 dBTP), with the causal
+  true-peak cap accuracy about ±0.5 dB by frequency,
   so it is not a delivery true-peak limiter.
 - VCA character is unmodelled: original macro glue design, not an
   SSL VCA or hardware model, and not claimed as one.

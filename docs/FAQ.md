@@ -2,14 +2,20 @@
 
 GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
-latency. Void Gold is included in the first Alpha.
+latency. Void Gold is included in the first Alpha. The Alpha is
+**not released yet**: no release builds are published, and Ableton
+Live verification is pending. Until then it can be built from source
+(see the build instructions in the [README](../README.md)).
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 ## FAQ
 
 ### What is GlueMaid Lite 1.0.0 Alpha?
 
-GlueMaid Lite 1.0.0 Alpha includes Void Gold. Release builds are
-listed in the website Downloads section.
+GlueMaid Lite 1.0.0 Alpha includes Void Gold. It is not released
+yet: no release builds are published, so the website Downloads
+section lists nothing until the Alpha passes host verification and
+is approved for publication.
 
 ### Is Lite free?
 
@@ -17,8 +23,11 @@ Yes. Lite is free and standalone.
 
 ### What formats and platforms does it run on?
 
-VST3 and Standalone on macOS, Windows and Linux, and AU on macOS.
-The macOS build is universal for Apple silicon and Intel. 
+VST3 and Standalone target macOS, Windows and Linux, and AU targets
+macOS. The macOS build is configured universal for Apple silicon and
+Intel, with a macOS 10.15 Catalina deployment target on Intel; that
+is a build configuration, not yet a verified Catalina host result,
+and no release build is published yet.
 
 ### What is the latency?
 
@@ -50,16 +59,18 @@ submission on GitHub.
 
 | Platform | Requirement |
 |---|---|
-| macOS | 10.15 Catalina or later on Intel, 11 or later on Apple silicon, universal binary, no GPU requirement, VST3, AU, Standalone |
+| macOS | Configured universal binary, 10.15 Catalina deployment target on Intel (11 or later on Apple silicon), no GPU requirement, VST3, AU, Standalone; Catalina host verification pending, not released yet |
 | Windows | VST3, Standalone; minimum OS not established |
 | Linux | VST3, Standalone; minimum OS not established |
 | Latency | Zero samples, reported and measured |
-| Version | 1.0.0 Alpha, Void Gold included |
+| Version | 1.0.0 Alpha, not released yet, Void Gold included |
 
 ## Installation
 
-Download the archive for your platform from the website Downloads
-section, extract it, then:
+No release archive is published yet. Build from source (see the
+[README](../README.md) build instructions), or, once the Alpha is
+published, download the archive for your platform from the website
+Downloads section and extract it. Then:
 
 | Format | Copy to |
 |---|---|
@@ -81,8 +92,9 @@ the [LICENSE](../LICENSE) file.
 ## Changelog
 
 Changes are recorded in the [changelog](../CHANGELOG.md), newest
-first. Release builds are listed in the website Downloads section,
-newest first.
+first. No release builds are published yet; once the Alpha is
+released, its builds will be listed in the website Downloads
+section, newest first.
 
 ## Privacy
 

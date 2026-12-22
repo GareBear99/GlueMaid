@@ -430,7 +430,7 @@ compression behaviour described in Section 2.6, with the amount of
 transient preservation set by mix. An additive law (y = x + mix·a·x) would
 raise overall level as mix increases; the crossfade law keeps level
 roughly constant across the Mix knob, which suits a macro interface.
-Mix 0 is genuinely dry (Gary's ruling, 2026-12-22): the Clip ceiling
+Mix 0 is genuinely dry: the Clip ceiling
 of Sections 4.6/4.11 fades out over the bottom 5% of Mix with a
 smoothstep in the per-sample Mix value, so at Mix 0 the output is the
 untouched dry signal times the Output trim (a presentation gain, not
@@ -445,7 +445,7 @@ ceiling output is written by branch rather than blended by 1.0, so
 it is bit-identical to the pre-fade ceiling (verified max difference
 0.000e+00 at Mix 5/10/50/100% on the same hot signal and at
 5/35/100% on below-knee programme). The ceiling state keeps tracking
-the signal while faded out, like the warm host bypass, so raising
+the signal while faded out, like the warm host-command state, so raising
 Mix again steps from settled state through the same fade.
 
 CRUSH is the additive counterpart, first in the button panel above Punch,
@@ -513,9 +513,9 @@ Section 4.11 describes the current ceiling:
 envelope-faded compensation plus causal true-peak gain with a
 -0.55 dBTP estimator ceiling (safety margin added 2026-12-22),
 measured on the plugin at driven 9970 Hz as ARC true-peak estimate
--0.10 dBTP whole-file on a cold-start render (was +0.15), worst
+-0.100 dBTP whole-file on a cold-start render (was +0.150), worst
 alias -25.6 dBFS hard drive (-42.9 moderate, -44.4 low), first
-isolated peak -0.10 dBTP (was +0.15) and cap accuracy about
+isolated peak -0.101 dBTP (was +0.159) and cap accuracy about
 ±0.5 dB as the stated causal limits. Oversampling would break the zero-latency ruling, and
 second-order ADAA needs dilogarithm numerics and adds a
 half-sample delay; both were researched and rejected (Section
@@ -980,7 +980,7 @@ true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
 hard drive, -42.7 dBFS moderate, -44.4 dBFS low; driven
 programme sample peak -1.10 dBFS, ARC estimate -0.43 dBTP.
 
-Safety margin (2026-12-22, Gary's ruling). The -0.3 dBTP
+Safety margin (2026-12-22). The -0.3 dBTP
 estimator ceiling left two measured holes: the first isolated
 peak at +0.15 dBTP, because causal gain cannot pre-empt it, and a
 steady-state driven true peak above the nominal ceiling, because
@@ -1428,7 +1428,7 @@ compression, and Section 9 lists those limitations.
 - **Clip ceiling is causal, not a delivery true-peak limiter.** The
   causal true-peak gain caps its estimate at -0.55 dBTP (safety
   margin, Section 4.11) with about ±0.5 dB accuracy by frequency
-  and a first isolated driven peak of -0.10 dBTP measured; it does
+  and a first isolated driven peak of -0.101 dBTP measured; it does
   not guarantee inter-sample ceilings for delivery specifications;
   use a dedicated limiter for that purpose.
 - **VCA character is unmodelled.** Original macro glue design, not
@@ -1438,7 +1438,7 @@ compression, and Section 9 lists those limitations.
   ceiling's hard-drive alias floor is about −22 to −26 dBFS worst
   bin at 9970 Hz where the retired oversampled ceiling measured
   −99.4 dB, and its causal true-peak cap is approximate (±0.5 dB,
-  first peak −0.10 dBTP; driven 9970 Hz ARC estimate −0.10 dBTP
+  first peak −0.101 dBTP; driven 9970 Hz ARC estimate −0.100 dBTP
   whole-file on a cold-start render). In
   exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
   1 kHz defaults, identical to Clip off) at zero latency.
@@ -1446,7 +1446,7 @@ compression, and Section 9 lists those limitations.
   (pedalboard) plus live editor captures and the build matrix; the
   Ableton Live verification (AU validation, Live 12 Lite load, editor,
   latency reporting, presets, automation, mono behaviour and sound in
-  the real host) stands before the first Alpha release, and packaged
+  the real host) remains before the first Alpha release, and packaged
   builds are unsigned and not notarized. DAW verification is
   tracked in `docs/RELEASE_GATES.md`.
 - **ThreadSanitizer evidence is absent**, because ThreadSanitizer
@@ -1494,18 +1494,22 @@ Product names in Section 8 are trademarks of their respective owners.
 The source, this paper, the measurement documents and the harnesses
 are in the GlueMaid repository
 (https://github.com/GareBear99/GlueMaid), with the website at
-https://garebear99.github.io/GlueMaid/. The measurement harness
+https://garebear99.github.io/GlueMaid/, with a short demonstration
+video at https://youtube.com/shorts/iydhnJxGihM. The measurement harness
 (`tools/measure_gluemaid.py`) renders the built VST3 through pedalboard
 and checks every control, the static curve, timing, ceiling
 THD/aliasing and block-size invariance; the lock-free stress harness
 (`tests/lockfree_test.cpp`) reproduces the metering evidence of
-Section 7 and runs in continuous integration on every push, together
-with a Linux VST3 and Standalone build. Release builds for macOS
-(universal, Catalina 10.15 minimum on the Intel slice), Windows and
-Linux are defined in the tag-triggered release workflow but have not
-been published: at the time of writing there is no release artefact,
-and the figures in this paper are measurements of local and CI builds,
-labelled with their machine and method where they appear. Rival prices
+Section 7; the push workflow is defined to run it in continuous
+integration together with a Linux VST3 and Standalone build, but no
+green CI run is claimed yet. Release builds for macOS (configured
+universal, Catalina 10.15 deployment target on the Intel slice — a
+build configuration, not yet a verified Catalina host result),
+Windows and Linux are defined in the tag-triggered release workflow
+but have not been published: at the time of writing there is no
+release artefact, and the figures in this paper are measurements of
+local builds, labelled with their machine and method where they
+appear. Rival prices
 and features in Section 8 are researched from the makers' own pages
 on the date stated, not measured.
 

@@ -1,12 +1,15 @@
 # GlueMaid Lite 1.0.0 Alpha — Release Notes
 
-**Status:** Draft pending Ableton Live verification and release
-approval.
+**Status:** Draft — **not released yet**, pending Ableton Live
+verification and release approval. No release builds are published.
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 GlueMaid Lite is free and standalone: a stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
-latency, for macOS, Windows, and Linux in VST3, AU (macOS), and
-Standalone.
+latency, targeting macOS, Windows, and Linux in VST3, AU (macOS),
+and Standalone. The macOS build is configured universal with a
+macOS 10.15 Catalina deployment target on Intel; Catalina host
+verification is still pending.
 
 ## Highlights
 
@@ -24,15 +27,17 @@ Standalone.
 
 ## Measured
 
-Latency exactly 0 samples. Clean ceiling THD −125 dB at defaults.
-Alias −44.4 dBFS low drive, −42.7 moderate, −25.4 hard drive.
-Driven true peak −0.065 dBTP whole-file. Range cap exact. Full tables in BENCHMARK.md and MEASUREMENTS.md.
+Latency exactly 0 samples. Clean ceiling THD −125.1 dB at defaults.
+Alias −44.4 dBFS low drive, −42.9 moderate, −25.6 hard drive.
+Driven 9970 Hz true-peak estimate −0.100 dBTP whole-file, first
+isolated peak −0.101 dBTP. Range cap exact. Full tables in
+BENCHMARK.md and MEASUREMENTS.md.
 
 ## Limitations
 
 Packaged builds are unsigned and not notarized. Hard-drive alias floor
-about −22 to −25 dBFS at zero latency. First isolated driven peak
-+0.15 dBTP because causal gain cannot pre-empt it. True-peak cap
+about −22 to −26 dBFS at zero latency. First isolated driven peak
+−0.101 dBTP measured, with the causal cap still approximate. True-peak cap
 accuracy about ±0.5 dB. VCA harmonic character unmodelled. No
 external sidechain, lookahead, full sidechain EQ or AAX. These
 features are planned for GlueMaid+, whose title + is rendered in

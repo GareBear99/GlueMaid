@@ -1,16 +1,16 @@
 # GlueMaid — itch.io / KVR release packet (prepared, NOT published)
 
-Status: prepared 2026-12-20, updated 2026-12-21 for 1.0.0 Alpha.
-Nothing here has been submitted or published. GlueMaid Lite is free
-and standalone. Recorded future suite terms only (Gary, 2026-12-21: the price is
-irrelevant until the suite is complete): individual Plus plugins
+Status: prepared 2026-12-20, updated 2026-12-21 for 1.0.0 Alpha,
+**not released yet**. Nothing here has been submitted or published.
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM). GlueMaid Lite is free
+and standalone. Future suite terms: individual Plus plugins
 $20 USD, the complete Maid suite $99 USD, and the suite on sale for
 $50 USD every holiday. Pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion. The
 current build is version 1.0.0 Alpha, unsigned and not notarized,
 not released and not Ableton-proven yet, so the macOS and Windows CI
-builds have no green run behind them yet and Ableton proof stands
+builds have no green run behind them yet and Ableton host verification remains
 before release.
 
 ## itch.io listing draft
@@ -53,7 +53,7 @@ Presets: Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight,
 Dark / Heavy Bus, Parallel Smash, Soft Vintage.
 
 Formats: VST3 (macOS universal, Windows, Linux), AU (macOS), Standalone.
-macOS 10.15 Catalina or later on Intel, 11 or later on Apple silicon, universal, no GPU requirement. Source is MIT-licensed:
+macOS configured universal with a 10.15 Catalina deployment target on Intel (11 or later on Apple silicon), no GPU requirement; Catalina host verification pending and not released yet. Source is MIT-licensed:
 https://github.com/GareBear99/GlueMaid — design paper and measurements in
 `docs/PAPER.md`.
 

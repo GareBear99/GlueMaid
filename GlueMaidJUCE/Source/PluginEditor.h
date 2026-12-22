@@ -89,14 +89,14 @@ private:
     GlueMaidLookAndFeel lookAndFeel;
 
     juce::Slider glue, scHp, mix, range, output;
-    // Smart Glue sits where the bypass button used to be: bypass
-    // is a host command only, never a button on the panel. Smart
+    // Smart Glue occupies this panel position; the standard host
+    // parameter has no button and no panel indicator. Smart
     // Glue is a real saved parameter -- the pattern analyzer
     // acting on the DSP (steady/dense patterns glued firmer,
     // punchy/sparse patterns left alive) and classifying the
     // pattern on the meter under the button panel.
     // CRUSH is first in the stack, above Punch, Soft, Clip,
-    // Feedback and Smart Glue (Gary's placement). All six uniform.
+    // Feedback and Smart Glue. All six uniform.
     juce::ToggleButton crush, punch, soft, clip, feedback, smartGlue;
     juce::ComboBox presetBox;
     juce::TooltipWindow tooltipWindow { this, 600 };
@@ -113,7 +113,7 @@ private:
     // tick, UI hitch) and must hold, not decay: decaying on every
     // missed tick and pushing that value into the history made
     // the trace alternate real/decayed point by point -- the
-    // regular sawtooth Gary flagged as spiky/broken. Decay to
+    // regular sawtooth that read as spiky/broken. Decay to
     // rest only after a sustained gap (host genuinely stopped).
     int meterMissedTicks = 0;
     int spectrumMissedTicks = 0;

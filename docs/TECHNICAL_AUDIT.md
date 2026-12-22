@@ -1,7 +1,8 @@
 # GlueMaid — Technical Audit
 
-Scope: GlueMaid release baseline. This audit mirrors the FreeEQ8 / MeterMaid
-structure so readers can compare plugins apples-to-apples.
+Scope: GlueMaid release baseline. The 1.0.0 Alpha is **not released
+yet** (no published builds).
+[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 ## Source layout
 - `GlueMaidJUCE/Source/PluginProcessor.{h,cpp}` — audio processor, parameter
@@ -39,7 +40,7 @@ structure so readers can compare plugins apples-to-apples.
   released and not Ableton-proven yet. GlueMaid Lite free and
   standalone, keeping Range, Feedback and dual release.
 
-Theme direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
+Theme direction: GlueMaid Lite comes with
 three themes in this first Alpha — matte white first, warm second,
 Void Gold third — as a bonus. In following releases Void Gold comes
 only with the full Maid suite. BassMaid eventually gets a full gold
@@ -49,7 +50,7 @@ theme for Plus GlueMaid: Plus second theme = full gold plate
 yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
 panel geometry and control layout exactly and changes only the
 second theme's plate material to the full gold plate; its visual
-design needs Gary's eye approval on stills before it is built or
+design needs approval on stills before it is built or
 claimed. The editor title reads GLUEMAID LITE, with LITE in
 translucent grey next to the wordmark. On the full version the
 Void Gold theme treatment replaces that Lite spot: VOID GOLD in
@@ -57,31 +58,36 @@ the original gold, no LITE. The switch is the GLUEMAID_PLUS build
 flag (CMake option, default off); today it gates only that title
 spot, and no Plus build ships until real Plus features exist.
 
-Recorded future suite terms only (Gary, 2026-12-21: the price is
-irrelevant until the suite is complete): individual Plus plugins
+Future suite terms: individual Plus plugins
 $20 USD, the complete Maid suite $99 USD, and the suite on sale for
 $50 USD every holiday. Pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
 ## Build
-`.github/workflows/ci.yml` runs on every push to `main` and on pull
-requests: the lock-free stress test, a syntax check of the measurement
-harness, and a Linux VST3 + Standalone build; the README build badge
-reports that workflow. `.github/workflows/build.yml` runs on any `v*`
-tag (or manual dispatch) and defines the release jobs below; until a
-tag build has run and its artefacts are verified, the macOS and
-Windows release jobs must not be described as green:
+`.github/workflows/ci.yml` is defined to run on every push to `main`
+and on pull requests: the lock-free stress test, a syntax check of
+the measurement harness, and a Linux VST3 + Standalone build; the
+README build badge reports that workflow. No green CI run is claimed
+yet. `.github/workflows/build.yml` is defined to run on any `v*` tag
+(or manual dispatch) and defines the release jobs below; until a tag
+build has run and its artefacts are verified, none of the release
+jobs must be described as green:
 - macOS (`macos-14`): universal arm64 + x86_64 VST3 + AU + Standalone,
-  verified with `lipo -info`, zipped, attached to the GitHub Release.
+  with workflow steps defined to check the slices with `lipo -info`
+  and the Intel slice's minimum-OS field against Catalina 10.15, then
+  zip and attach to the GitHub Release. Those checks have not run on
+  a published artefact yet.
 - Linux (`ubuntu-24.04`): VST3 + Standalone, zipped. A local Linux
   VST3 + Standalone build was verified on 2026-12-20 and rendered
   through pedalboard (see `docs/MEASUREMENTS.md`).
 - Windows (`windows-2022`): VST3 + Standalone, zipped.
 
 ## Standards
-GlueMaid is built with JUCE 8.0.0 (C++20) and targets VST3 / AU / Standalone
-on macOS 10.15 Catalina or later on Intel (11 or later on Apple silicon, universal binary, no GPU requirement), Windows and Linux. The DSP is self-contained and uses
+GlueMaid is built with JUCE 8.0.0 (C++20) and targets VST3 / AU /
+Standalone on macOS (configured universal binary, 10.15 Catalina
+deployment target on Intel, 11 or later on Apple silicon, no GPU
+requirement; Catalina host verification pending), Windows and Linux. The DSP is self-contained and uses
 `juce::dsp` where applicable. Parameter IDs and defaults are stable across
 versions so sessions restore identically; state is APVTS XML including the
 current factory program.
