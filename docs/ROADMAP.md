@@ -49,11 +49,11 @@ Before release:
    listings. Gates are
    tracked in [RELEASE_GATES.md](RELEASE_GATES.md).
 
-### 3. First Alpha colours
+### 3. First Alpha themes
 
 The first Alpha includes matte white, warm and Void Gold. In later
 releases, Void Gold will be available only with the full Maid suite.
-A full gold plate treatment is planned for the second colour of
+A full gold plate treatment is planned for the second theme of
 GlueMaid+ and for BassMaid, retaining the existing panel geometry
 and control layout. The + in the GlueMaid+ title is rendered in
 gold. In the full version, VOID GOLD occupies the title position
@@ -76,7 +76,7 @@ in Lite:
 Lite keeps everything that makes it immediately usable and recognizably
 GlueMaid: the core glue, Smart Glue, CRUSH, Range, Feedback, the
 program-dependent dual release, the pattern analyzer, presets, zero
-latency and the three-colour presentation.
+latency and the three-theme presentation.
 Range, Feedback and dual release remain in Lite.
 
 ### 5. SpaceMaid and ChainMaid next in the Maid family

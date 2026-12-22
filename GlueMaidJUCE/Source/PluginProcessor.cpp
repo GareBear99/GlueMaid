@@ -349,7 +349,7 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
 
     if (dirty.exchange(false, std::memory_order_acq_rel))
     {
-        float scHpHz = scHpParam->load();
+        float scHpHz = std::isfinite (scHpParam->load()) ? juce::jlimit (20.0f, 250.0f, scHpParam->load()) : 90.0f;
         // Punch bias: protect low-end by raising detector HP a bit.
         if (punch) scHpHz = juce::jlimit(20.0f, 250.0f, scHpHz + 30.0f);
 
@@ -382,7 +382,7 @@ void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
         wetBuf.setSize (2, 1024, false, false, true);
     }
 
-    const int chunkSize = dryCopy.getNumSamples();
+    const int chunkSize = juce::jmin (dryCopy.getNumSamples(), 512); // fixed internal chunk: host block size must not change the sound
     for (int offset = 0; offset < n; offset += chunkSize)
     {
         const int chunk = juce::jmin (chunkSize, n - offset);
@@ -427,7 +427,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     // clicks or steps; the target is the fixed recipe, or the
     // Smart-adapted bounded blend when Smart Glue is on.
     crushSm.setTargetValue (crushParam->load() > 0.5f ? crushBlendTarget : 0.0f);
-    rangeSm.setTargetValue (juce::jlimit (0.0f, 70.0f, -rangeParam->load()));
+    rangeSm.setTargetValue (std::isfinite (rangeParam->load()) ? juce::jlimit (0.0f, 70.0f, -rangeParam->load()) : 70.0f);
     feedbackSm.setTargetValue (feedbackParam->load() > 0.5f ? 1.0f : 0.0f);
     outSm.setTargetValue (dbToLin (outputParam->load()));
     const bool clipOn = clipParam->load() > 0.5f;
@@ -562,8 +562,8 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // samples untouched because it copies dryCopy, not these values.
         const float lRaw = dry[0][i];
         const float rRaw = numCh > 1 ? dry[1][i] : lRaw;
-        const float l = std::isfinite (lRaw) ? lRaw : 0.0f;
-        const float r = std::isfinite (rRaw) ? rRaw : 0.0f;
+        const float l = std::isfinite (lRaw) ? juce::jlimit (-64.0f, 64.0f, lRaw) : 0.0f; // magnitude bound: huge finite input must not overflow crest state to NaN
+        const float r = std::isfinite (rRaw) ? juce::jlimit (-64.0f, 64.0f, rRaw) : 0.0f;
 
         // Time-based crest analysis on the dry input.
         const float peak = juce::jmax (std::abs (l), std::abs (r));
@@ -582,7 +582,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // Release charge from the memory state as it stood at
         // the end of the previous sample: q = clamp(m/2 dB).
         relChargeLocal = clamp01 (grMemoryLocal / 2.0f);
-        const float envRelC = envRelTable[(int) (relChargeLocal * 511.0f)];
+        const float envRelC = envRelTable[juce::jlimit (0, 511, (int) (relChargeLocal * 511.0f))];
         // Feedback topology (PAPER 4.10): with amount a in [0,1]
         // the main detector senses d scaled by the previous
         // sample's applied gain reduction, d_det = d *

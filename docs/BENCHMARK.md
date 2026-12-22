@@ -65,7 +65,7 @@ The design follows the primary compressor literature, verified
 | Quantity | Result |
 |---|---|
 | Latency | 0 samples reported; impulse first-nonzero at sample 0 |
-| Frequency response, small signal | −0.02 dB at 20/100/1k/5k/10k/15k/20k Hz |
+| Frequency response, small signal | 0.00 dB at 20 Hz–20 kHz after the clean-ceiling fix (supersedes the pre-fix −0.02 dB figure) |
 | Ceiling, +12 dB drive, 1 kHz | peak −2.56 dBFS, never above 0 dBFS |
 | Ceiling, +12 dB drive, 10 kHz | peak −3.86 dBFS |
 | Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True peak driven 9970 Hz -0.07 dBTP steady-state (was +1.51); first isolated peak +0.15 dBTP causal limit. Hard-drive alias floor -22 to -24 dBFS for all zero-latency variants; retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
@@ -367,7 +367,7 @@ character calls for it.
 
 Researched 2026-12-21 (prices/features as researched, not measured
 by us; sources in PAPER.md references [19]-[24]): Cytomic The Glue
-(US$99, Range 0 to Full -82 dB), FabFilter Pro-C 2 (US$179 list,
+(US$99, Range 0 to Full -82 dB), FabFilter Pro-C 2 (US$179 list; Pro-C 3, released January 2026 at US$199, is the current flagship and is not the unit measured here),
 Range + Auto Release acknowledged), SSL Native Bus Compressor 2
 (US$149 list, frequently on sale, oversampling adds delay
 compensation), UAD API 2500 (US$199 list, US$49 December 2026
@@ -377,7 +377,7 @@ convention as GlueMaid).
 
 Where GlueMaid Lite beats them: it is free and standalone; latency is
 unconditionally zero with no lookahead/oversampling trade; Smart Glue
-pattern adaptation and the pattern analyzer have no equivalent in the
+pattern adaptation and the pattern analyzer have no direct equivalent found in the
 SSL-style rivals; CRUSH parallel density is one button, first in the
 panel, where rivals need a parallel routing setup; the macro Glue
 control reaches a measured, musical result faster than a full
@@ -441,4 +441,4 @@ Frequency response 0.00 dB at 20 Hz-20 kHz. CPU on the loaded
 finish-pass VM measured 44-60x realtime (140 s audio in
 2.3-3.2 s); the quieter-machine figures above stand as labelled.
 
-Free rival acknowledged 2026-12-21: TDR Kotelnikov (free, dual peak/RMS release, delta-oversampled, AAX; external sidechain is paid GE). GlueMaid Lite is not best on market overall; certain claim is best-in-class free standalone zero-latency Smart-adaptive glue with CRUSH/Range/feedback in one macro panel. Full verdict: workspace gluemaid-best-on-market-2026-12-21/VERDICT.md.
+Free rival acknowledged 2026-12-21: TDR Kotelnikov (free, dual peak/RMS release, delta-oversampled, AAX; external sidechain is paid GE). GlueMaid Lite is not best on market overall; narrow feature-combination claim is best-in-class free standalone zero-latency Smart-adaptive glue with CRUSH/Range/feedback in one macro panel. Full verdict: workspace gluemaid-best-on-market-2026-12-21/VERDICT.md.

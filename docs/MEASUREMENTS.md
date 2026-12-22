@@ -150,7 +150,7 @@ ceiling engagement on already-mastered material, as intended.
 ## Editor
 
 Standalone build launches and renders the editor (screenshots in
-README, recaptured at final HEAD in all three colours): GLUEMAID
+README, recaptured at final HEAD in all three themes): GLUEMAID
 LITE title, five knobs incl. Range, six buttons incl. Feedback,
 clean white marble panel with balanced gold gloss
 trim and knob bezels, boxed MAID wordmark, cyber-angle toggle box,

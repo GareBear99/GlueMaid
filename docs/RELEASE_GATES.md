@@ -37,7 +37,7 @@ the Alpha.
 - [x] Preset management (7 factory presets, host programs, state restore)
 - [x] Panel final: five knobs incl. Range, six buttons incl. Feedback,
       GLUEMAID LITE title with translucent-grey LITE, eye-checked
-      stills in all three colours (matte white, warm, Void Gold)
+      stills in all three themes (matte white, warm, Void Gold)
 - [x] Editor finish fixes: selected dot persists in state, Range typed
       entry FULL / -6 / -6 dB, pattern/spectrum decay on stopped host,
       getSmartState triple-buffered (no audio-thread data race)

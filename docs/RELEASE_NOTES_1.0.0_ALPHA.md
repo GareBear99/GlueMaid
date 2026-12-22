@@ -16,7 +16,7 @@ Standalone.
 - CRUSH one-button adaptive parallel crush, first in the button panel.
 - Range exact gain-reduction cap, switchable Feedback topology,
   Punch, Soft, and clean Clip ceiling with causal true-peak stage.
-- Three colours: matte white, warm and Void Gold with live spectrum
+- Three themes: matte white, warm and Void Gold with live spectrum
   equalizer. In later releases, Void Gold will be available only
   with the full Maid suite.
 - GLUEMAID LITE title, LITE in translucent grey. Seven factory

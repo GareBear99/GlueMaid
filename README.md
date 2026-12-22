@@ -1,4 +1,4 @@
-> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 20+ free audio plugins, creator tools, lists, and release surfaces.
+> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 20 named audio plugin projects, creator tools, lists, and release surfaces.
 >
 > [FreeEQ8](https://github.com/GareBear99/FreeEQ8) · [FreeVox8](https://github.com/GareBear99/FreeVox8) · [XyloCore](https://github.com/GareBear99/XyloCore) · [Instrudio](https://github.com/GareBear99/Instrudio) · [Therum](https://github.com/GareBear99/Therum_JUCE-Plugin) · [BassMaid](https://github.com/GareBear99/BassMaid) · [SpaceMaid](https://github.com/GareBear99/SpaceMaid) · [GlueMaid](https://github.com/GareBear99/GlueMaid) · [MixMaid](https://github.com/GareBear99/MixMaid) · [MultiMaid](https://github.com/GareBear99/MultiMaid) · [MeterMaid](https://github.com/GareBear99/MeterMaid) · [ChainMaid](https://github.com/GareBear99/ChainMaid) · [PaintMask](https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin) · [WURP](https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE) · [AETHER](https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer) · [WhisperGate](https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin) · [RiftWave](https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite) · [FreeSampler](https://github.com/GareBear99/FreeSampler_v0.3) · [VF-PlexLab](https://github.com/GareBear99/VF-PlexLab) · [PAP-Forge-Audio](https://github.com/GareBear99/PAP-Forge-Audio)
 >
@@ -51,10 +51,10 @@ three dots under the visualizer's left corner: matte white, warm, and Void Gold.
 The title panel reads GLUEMAID LITE, with LITE in translucent grey
 next to the wordmark. The full version will be available through the Maid suite.
 
-**Colours:** The first Alpha includes matte white, warm and Void
+**Themes:** The first Alpha includes matte white, warm and Void
 Gold. In later releases, Void Gold will be available only with the
 full Maid suite. A full gold plate treatment is planned for the
-second colour of GlueMaid+ and for BassMaid. The + in the GlueMaid+
+second theme of GlueMaid+ and for BassMaid. The + in the GlueMaid+
 title is rendered in gold. In the full version, VOID GOLD occupies
 the title position used by LITE in the Lite edition.
 
@@ -171,7 +171,7 @@ crest analysis, at unconditional zero latency.
 | Ceiling | envelope-faded ADAA compensation + causal true-peak gain (PAPER §4.11), transparent below -2.5 dBFS, zero latency: driven 9970 Hz sample peak -0.62 dBFS, ARC true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS hard drive / -42.7 dBFS moderate / -44.4 dBFS low; first isolated peak +0.15 dBTP and cap accuracy about ±0.5 dB are the stated causal limits — not a delivery true-peak limiter |
 | Sidechain HP | 20–250 Hz, double precision |
 | Block sizes | 16–8192, settled RMS spread 0.002 dB (BENCHMARK) |
-| CPU | ~90× realtime (14 s music, BENCHMARK bench) to ~160× (35 s render-host pass, MEASUREMENTS); machine/method labelled in each document |
+| CPU | 44× realtime on the loaded finish-pass VM to ~160× (35 s render-host pass, MEASUREMENTS), with ~90× on the BENCHMARK bench; machine/method labelled in each document |
 
 ### Compatibility
 VST3 and Standalone on macOS (universal arm64 + x86_64), Windows and Linux;
@@ -257,7 +257,7 @@ the Maid suite.
 - **MeterMaid** — ITU-R BS.1770-4 / EBU R128 mastering + metering suite · [https://github.com/GareBear99/MeterMaid](https://github.com/GareBear99/MeterMaid)
 - **ChainMaid** — sidechain ducking, pumping, and trigger routing · [https://github.com/GareBear99/ChainMaid](https://github.com/GareBear99/ChainMaid)
 
-Together, the Maid Audio suite is a complete, practical mixing + mastering
+Together, the Maid Audio suite is designed as a practical mixing + mastering
 toolkit: FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places
 sources in space, GlueMaid bonds the bus, MixMaid corrects spectral
 balance, MultiMaid tames multiband dynamics, MeterMaid verifies the result
@@ -276,17 +276,17 @@ interaction between tracks.
   release, Smart Glue and CRUSH. Opens on matte white; warm and
   Void Gold on the other two dots.
 
-**Colours:** The first Alpha includes matte white, warm and Void
+**Themes:** The first Alpha includes matte white, warm and Void
 Gold. In later releases, Void Gold will be available only with the
 full Maid suite. A full gold plate treatment is planned for the
-second colour of GlueMaid+ and for BassMaid. The + in the GlueMaid+
+second theme of GlueMaid+ and for BassMaid. The + in the GlueMaid+
 title is rendered in gold. In the full version, VOID GOLD occupies
 the title position used by LITE in the Lite edition.
 
 - **GlueMaid+ / Full** — available through the Maid suite.
   GlueMaid+ will add external sidechain,
   lookahead, full sidechain EQ and AAX. A full gold plate treatment
-  is planned for its second colour.
+  is planned for its second theme.
 
 **Suite pricing:** individual Plus plugins are $20 USD, the complete
 Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
@@ -311,7 +311,7 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
    the website and store listings.
 6. **GlueMaid+ (Full)** — add external sidechain, lookahead, full
    sidechain EQ and AAX. A full gold plate treatment is planned
-   for the second colour.
+   for the second theme.
    Void Gold is included in the first Alpha and will be available
    only with the full suite in later releases.
 7. **Suite completion** — SpaceMaid and ChainMaid are the next Maid

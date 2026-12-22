@@ -1102,7 +1102,7 @@ void GlueMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
     // Edition spot next to the title (Gary, 2026-12-21). Lite:
     // LITE in translucent grey, smaller than the wordmark and
     // never competing with the gold, readable on the dark plaque
-    // in all three colours. Full/Plus version: the active theme
+    // in all three themes. Full/Plus version: the active theme
     // words occupy that same spot instead, in the original gold,
     // with no LITE word -- MATTE WHITE on the first dot, GOLD
     // PLATE on the second (the planned full gold plate treatment;

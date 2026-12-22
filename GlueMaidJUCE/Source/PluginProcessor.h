@@ -155,9 +155,9 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParams();
     void parameterChanged (const juce::String& parameterID, float newValue) override;
 
-    static inline float clamp01(float x) { return juce::jlimit(0.0f, 1.0f, x); }
-    static inline float dbToLin(float db) { return std::pow(10.0f, db / 20.0f); }
-    static inline float linToDb(float lin) { return 20.0f * std::log10(std::max(lin, 1.0e-12f)); }
+    static inline float clamp01(float x) { return std::isfinite (x) ? juce::jlimit(0.0f, 1.0f, x) : 0.0f; }
+    static inline float dbToLin(float db) { return std::pow(10.0f, (std::isfinite (db) ? juce::jlimit(-120.0f, 120.0f, db) : 0.0f) / 20.0f); }
+    static inline float linToDb(float lin) { return 20.0f * std::log10(std::max(std::isfinite (lin) ? lin : 0.0f, 1.0e-12f)); }
 
     void updateTargets (int numSamples);
     void applyPreset (int index);

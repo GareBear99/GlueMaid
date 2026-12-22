@@ -21,7 +21,7 @@ before release.
 - **Description-top preview:** `assets/editor.png`, recaptured from
   the current build (GLUEMAID LITE title, five knobs incl. Range,
   six buttons incl. Feedback, 960x625); `assets/editor-warm.png` and
-  `assets/editor-void-gold.png` are the other two Lite Alpha colours.
+  `assets/editor-void-gold.png` are the other two Lite Alpha themes.
   Preview note: stills are real editor captures playing programme
   material, not mockups; re-verify against the publish build.
 - **Tags (10):** audio-plugin, vst3, compressor, mixing, mastering,
@@ -45,7 +45,7 @@ doesn't pump the bus, parallel Mix for New York style blend, Smart
 Glue pattern adaptation, CRUSH parallel density, a Range ceiling on
 gain reduction, switchable Feedback detector topology, automatic
 makeup, and a zero-latency ADAA tanh ceiling. Lite includes all
-three colours in this first Alpha: matte white, warm and Void Gold.
+three themes in this first Alpha: matte white, warm and Void Gold.
 GlueMaid reports and measures 0 samples of latency, so it sits on a bus
 or a parallel chain without shifting timing against other tracks.
 
@@ -98,7 +98,7 @@ gate closes first.)
 - [ ] Host gates green in Ableton Live (AU + VST3, Intel Mac mini) and Reaper
 - [ ] macOS signing/notarization decision
 - [x] Editor screenshots from the real plugin (not a mock) for README +
-      listing — all three colours recaptured at current HEAD with five
+      listing — all three themes recaptured at current HEAD with five
       knobs, six buttons and the GLUEMAID LITE title; refresh again if
       the editor changes before publish
 - [x] A/B listening renders made and level-matched during the

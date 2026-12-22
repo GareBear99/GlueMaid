@@ -17,6 +17,24 @@ is recorded future suite terms only and is not an Alpha blocker:
 the price is irrelevant until the suite is complete (Gary). The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+### Certainty audit fixes (2026-12-22, local, not released)
+
+- Crash fixed: a NaN Glue value or a huge finite input (1e20)
+  segfaulted through a NaN table index in the dual-release charge.
+  Parameter helpers are now finite-guarded, processing input is
+  magnitude-bounded at ±64, and the table index is clamped.
+  Verified after the fix: NaN Glue/Mix/Output and 1e20/1e30 inputs
+  render finite audio, peak 0.966 on huge input.
+- Host block size no longer changes the sound: internal chunk is
+  capped at 512 samples, so 4096/8192/16384-sample host blocks now
+  render sample-identically to 512 (before: -0.24 dB RMS shift at
+  16384 on burst material).
+- Themes wording corrected throughout (they are themes, not
+  colours), competitor comparison dated (FabFilter Pro-C 3 is the
+  current flagship; Pro-C 2 is the unit compared), superseded
+  frequency-response figure labelled, CPU range includes the
+  loaded-machine figure, and the BS.1770 true-peak reference added.
+
 ### Finish-Lite audit fixes (2026-12-21, local, not released)
 
 - True-peak estimator ring off-by-one found by independent audit:
@@ -74,7 +92,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   faded compensation + causal true-peak gain, PAPER 4.11.]
 
 - **GLUEMAID LITE title.** LITE now sits next to the title wordmark
-  in translucent grey, readable in all three colours and never
+  in translucent grey, readable in all three themes and never
   competing with the gold; no panel layout change. The
   GLUEMAID_PLUS build flag (default off) puts the Void Gold
   treatment in that title spot on the full version instead of
@@ -88,10 +106,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   audio instead of freezing the last frame; getSmartState now
   reads a triple-buffered snapshot published by the audio thread,
   removing the verification data race.
-- **Colour direction recorded exactly.** Lite Alpha: matte white,
+- **Theme direction recorded exactly.** Lite Alpha: matte white,
   warm, Void Gold. Void Gold full-suite only in following
   releases. BassMaid eventually gets a full gold plate; that
-  treatment goes on the second colour for Plus GlueMaid (planned,
+  treatment goes on the second theme for Plus GlueMaid (planned,
   not built, Gary eye approval on stills before building).
 
 ### The Alpha, complete

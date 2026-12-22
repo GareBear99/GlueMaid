@@ -49,16 +49,16 @@ Void Gold full-suite only in following releases). Version
 1.0.0 Alpha, not released and not yet Ableton-proven; packaged builds
 are unsigned. GlueMaid Lite is free and standalone.
 
-Colour direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
-three colours in this first Alpha — matte white first, warm second,
+Theme direction (Gary, 2026-12-21, exact): GlueMaid Lite comes with
+three themes in this first Alpha — matte white first, warm second,
 Void Gold third — as a bonus. In following releases Void Gold comes
 only with the full Maid suite. BassMaid eventually gets a full gold
 plate, and that same full gold plate treatment goes on the second
-colour for Plus GlueMaid: Plus second colour = full gold plate
+theme for Plus GlueMaid: Plus second theme = full gold plate
 (planned, not built; there is no gold-plate artwork in this repo
 yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
 panel geometry and control layout exactly and changes only the
-second colour's plate material to the full gold plate; its visual
+second theme's plate material to the full gold plate; its visual
 design needs Gary's eye approval on stills before it is built or
 claimed. The editor title reads GLUEMAID LITE, with LITE in
 translucent grey next to the wordmark. On the full version the

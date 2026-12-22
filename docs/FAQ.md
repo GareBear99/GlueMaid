@@ -29,7 +29,7 @@ is documented in the [paper](PAPER.md): hard-drive aliasing is
 higher than with an oversampled ceiling.
 
 
-### What are the three colours?
+### What are the three themes?
 
 Matte white first, warm second, and Void Gold third. All three are
 included in the first Alpha. In later releases, Void Gold will be

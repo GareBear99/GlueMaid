@@ -9,11 +9,11 @@
 > gain-reduction cap (Section 4.9), switchable feedback detector
 > topology with feedforward as the approved default (Section 4.10),
 > five knobs and six buttons, the GLUEMAID LITE title with
-> translucent-grey LITE, the three Lite colours (matte white, warm,
+> translucent-grey LITE, the three Lite themes (matte white, warm,
 > Void Gold — included in the first Alpha; Void Gold will be
 > available only with the full suite in later releases; a full gold
-> plate treatment is planned for the GlueMaid+ second colour and
-> for BassMaid; the + in the GlueMaid+ title is rendered in gold, distinct from the gold plate second colour), and the lock-free
+> plate treatment is planned for the GlueMaid+ second theme and
+> for BassMaid; the + in the GlueMaid+ title is rendered in gold, distinct from the gold plate second theme), and the lock-free
 > SPSC triple-buffer metering architecture with reproduced stress
 > evidence. Suite pricing is $20 per Plus plugin, $99 for the complete
 > suite and $50 during holiday sales. An earlier draft described a 4x-oversampled tanh
@@ -904,7 +904,7 @@ IEEE SPL 2017) is the host-rate kernel; the held-state steering
 is the dual-release/Range mechanism (a state that holds
 across the cycle, not an instantaneous value); the detector
 ballistics follow Giannoulis, Massberg and Reiss (JAES 2012);
-the true-peak estimator follows the ITU-R BS.1770 Annex 2
+the true-peak estimator follows the ITU-R BS.1770 Annex 2 [26]
 interpolation principle moved detector-side; FreeEQ8's harness
 discipline (measure the real artefact, label measured versus
 estimate) governs every number below.
@@ -1107,7 +1107,7 @@ recovery are accounted for. The ADAA clip ceiling never exceeds 0 dBFS
 under +12 dB of drive (peaks −0.33 dBFS at 1 kHz and −0.76 dBFS at
 10 kHz), reported latency is
 0 samples with an impulse emerging at sample 0, its small-signal
-response is flat at −0.02 dB from 1 to 20 kHz (the compensated ADAA
+response was flat at −0.02 dB from 1 to 20 kHz in that pre-clean-ceiling core build (the compensated ADAA
 of Section 4.6; uncompensated ADAA measured −11.75 dB at 20 kHz),
 and its strongest
 alias bin on driven 9970 Hz measures −25.4 dBFS hard drive and
@@ -1127,7 +1127,7 @@ The 1.0.0 Alpha audit (`docs/BENCHMARK.md`, measured 2026-12-21 against
 the real processor and editor, Final Decree on Mix Bus Glue,
 plus processor-only bench renders at 48 kHz) extends those figures to
 the complete Alpha. Latency remains 0 samples reported with the impulse
-first-nonzero at sample 0, frequency response −0.02 dB at
+first-nonzero at sample 0, frequency response −0.02 dB in that pre-clean-ceiling build at
 20/100/1k/5k/10k/15k/20k Hz, block sizes 16/64/512/8192 settle within
 0.002 dB, mono and stereo renders are sample-identical, state
 save/recall including CRUSH re-renders with zero difference, an
@@ -1243,7 +1243,7 @@ Section 5 and the stress evidence above.
 
 | | SSL G-series [1] | Fairchild 670 [2] | Neve 33609 [3] | API 2500 [4] | GlueMaid |
 |---|---|---|---|---|---|
-| Topology | VCA, detector from stereo sum | Variable-mu tube | Diode bridge | VCA, feedforward/feedback switchable | Feedforward default, switchable feedback (§4.10), mean-absolute detector |
+| Topology | VCA, detector: loudest channel wins | Variable-mu tube | Diode bridge | VCA, feedforward/feedback switchable | Feedforward default, switchable feedback (§4.10), mean-absolute detector |
 | Ratio | 2/4/10:1 stepped | Level-dependent | Stepped + limiter section | Stepped | 1.4–4:1 from Glue macro |
 | Knee | Shifts with ratio | Soft, level-dependent | — | Soft/medium/hard | 4–8 dB (10–16 Soft), from macro |
 | Attack | 0.1–30 ms stepped | Fixed curves | Fast/slow | Stepped | 10–56 ms program-dependent |
@@ -1262,7 +1262,7 @@ modelling. It borrows their shared ideas — soft knee, program-dependent
 release, detector filtering, linked gain — and trades their stepped,
 expert control sets for a macro that constrains parameter
 combinations to a measured trajectory. Against the modern software rivals researched for the Alpha
-audit (Cytomic The Glue US$99 [19]; FabFilter Pro-C 2 US$179 list
+audit (Cytomic The Glue US$99 [19]; FabFilter Pro-C 2 US$179 list (Pro-C 3, January 2026, US$199, is the current flagship; Pro-C 2 is the unit compared here)
 [20]; SSL Native Bus Compressor 2 US$149 list, frequently on sale,
 with 2x/4x oversampling that introduces delay compensation rather
 than unconditional zero latency [21]; UAD API 2500 US$199 list,
@@ -1293,7 +1293,7 @@ Lite and are not claimed here. Against the free field, TDR Kotelnikov
 [25] is acknowledged as the best free transparent compressor (dual
 peak/RMS release, delta oversampling, AAX; external sidechain is paid
 GE). GlueMaid Lite is not best on the market overall. The certain,
-claim is best-in-class free standalone mix-bus glue with
+narrow feature-combination claim is best-in-class free standalone mix-bus glue with
 unconditional zero latency, Smart pattern adaptation and analyzer,
 one-button adaptive parallel CRUSH, exact Range cap, and switchable
 feedback in one macro panel; Kotelnikov does not do those glue
@@ -1376,7 +1376,7 @@ GlueMaid provides bus compression through one macro control, using
 program-dependent timing derived from crest factor, a soft-knee
 gain computer with switchable feedforward/feedback topology, detector high-pass filtering, linked gain,
 parallel blend and a zero-latency ceiling. The 1.0.0 Alpha completes that
-design with Smart Glue pattern-adaptive steering, a pattern analyzer, CRUSH parallel density first in the panel, three presentation colours
+design with Smart Glue pattern-adaptive steering, a pattern analyzer, CRUSH parallel density first in the panel, three presentation themes
 with Void Gold included in the first Alpha, and
 lock-free SPSC triple-buffer metering that never makes the audio thread
 wait for the UI, program-dependent dual release, the exact Range
@@ -1393,7 +1393,7 @@ plugin and verifies every control, and host verification in Ableton Live remains
 
 [1] Solid State Logic, *XLogic G Series Stereo Compressor Owner's Manual*
 82S6XL051A, 2005.
-https://support.download.solidstatelogic.com/G-Series Bus Comp/G-Series Bus Compressor User Guide.pdf
+https://support.download.solidstatelogic.com/G-Series%20Bus%20Comp/G-Series%20Bus%20Compressor%20User%20Guide.pdf
 
 [2] Fairchild Recording Equipment, *Fairchild Model 670 Instruction
 Manual*. https://fairchildusa.com/wp-content/uploads/2023/12/Fairchild-Model-670-Manual.pdf
@@ -1402,7 +1402,7 @@ Manual*. https://fairchildusa.com/wp-content/uploads/2023/12/Fairchild-Model-670
 Issue 1.0, 2015.
 https://www.ams-neve.com/wp-content/uploads/2022/01/33609N1.0usermanual.pdf
 
-[4] API, *2500 / 2500+ Manual* (THRUST detector filtering, feedforward/
+[4] API, *2500+ Manual* (Blend is a 2500+ feature) (THRUST detector filtering, feedforward/
 feedback selection, variable link, mix/blend). Manufacturer text via
 ManualsLib: https://www.manualslib.com/guide/3614561/api-2500-manual.html
 
@@ -1470,7 +1470,7 @@ https://www.scribd.com/document/527485903/TheGlue-Manual
 curves, US$179 list).
 https://www.fabfilter.com/press/1440572940/fabfilter-releases-fabfilter-pro-c-2-compressor-plug-in
 
-[21] SoundShaper, *SSL Native Bus Compressor 2 Review* (US$149 list,
+[21] SoundShaper, *SSL Native Bus Compressor 2 Review* (US$149 retailer list price in that review; SSL official store US$99 excluding tax in December 2026 sources,
 sale pricing, oversampling delay compensation; checked 2026-12).
 https://www.soundshaper.org/blog/ssl-native-bus-compressor-2-review
 
@@ -1491,6 +1491,8 @@ https://mixlock.app/glue-guide.html
 dual peak/RMS release, delta oversampling, AAX; external sidechain in
 paid GE edition; checked 2026-12-21).
 https://www.tokyodawn.net/tdr-kotelnikov/
+
+[26] International Telecommunication Union, *Recommendation ITU-R BS.1770*, Annex 2 true-peak measurement. https://www.itu.int/rec/R-REC-BS.1770
 
 Manufacturer manuals [1]–[4], [7], [8], [10] and trade press [9] are cited
 for what those documents themselves state; where a mechanism (for example
