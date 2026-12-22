@@ -92,6 +92,8 @@ GlueMaid Lite 1.0.0 Alpha includes Void Gold. Release builds are published on Gi
 
 ## 🌐 Website
 
+**[garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)**
+
 The GlueMaid website presents the Lite panel against a studio-room
 backdrop, with backlight, float and cursor-tilt effects. **Download
 Now** and its arrow open the description section below, including the
