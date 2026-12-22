@@ -105,6 +105,9 @@ Lite today:
   20–250 Hz sidechain high-pass.
 - AAX for Pro Tools, if pursued, with its signing, testing and
   support obligations.
+- More presets than Lite's seven factory presets (Gary,
+  2026-12-22); no count or names are recorded yet, and none are
+  claimed until they exist.
 
 Lite keeps everything that makes it immediately usable and recognizably
 GlueMaid: the core glue, Smart Glue, CRUSH, Range, Feedback, the

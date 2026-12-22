@@ -36,6 +36,11 @@ Matte white first, warm second, and Void Gold third. All three are
 included in the first Alpha, with Void Gold as a first-Alpha bonus;
 after that, Void Gold comes only with the full Maid suite.
 
+### Does GlueMaid+ come with more presets?
+
+Yes. GlueMaid+ will come with more presets than Lite's seven
+factory presets.
+
 ### How do I get support?
 
 Use the SUPPORT button on the website. It opens the support
