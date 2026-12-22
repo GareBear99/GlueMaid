@@ -36,7 +36,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'self'; form-action https://github.com; object-src 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"GlueMaid Lite 1.0.0 Alpha","url":"https://garebear99.github.io/GlueMaid/","description":"GlueMaid Lite 1.0.0 Alpha bus glue compressor. Not released yet.","author":{"@type":"Person","name":"Gary Richard Doman"},"publisher":{"@type":"Organization","name":"TizWildin Entertainment"}}</script>
 <!-- Self-contained: room photo + plugin photo inline. Room loads first
      and dark; light plugin floats on the centre wall with pulsing
@@ -389,6 +389,32 @@
   .downloads { margin-top:72px; }
   .downloads .specs-title { font-size:15px; letter-spacing:.26em; font-weight:800; text-align:center; }
   .downloads .bottom-features { margin-top:14px; }
+
+  /* Support form (Gary): fill it in on this site, it pre-fills a
+     GitHub Issue on the GlueMaid repo, ready to submit there.
+     Nothing is sent anywhere until the user submits on GitHub. */
+  .support-form { margin-top:26px; max-width:760px; display:grid; gap:16px; }
+  .support-form .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px){ .support-form .row{grid-template-columns:1fr} }
+  .support-form label { display:grid; gap:7px; font-size:11px; font-weight:800;
+    letter-spacing:.22em; color:#e9c37a; }
+  .support-form input, .support-form select, .support-form textarea {
+    width:100%; background:rgba(242,234,216,.05); color:#f2ead8;
+    border:1px solid rgba(216,168,78,.4); border-radius:0;
+    padding:12px 14px; font:15px/1.5 Arial, Helvetica, sans-serif;
+    letter-spacing:normal; font-weight:400; }
+  .support-form textarea { min-height:120px; resize:vertical; }
+  .support-form input:focus, .support-form select:focus,
+  .support-form textarea:focus { outline:2px solid #e9c37a; outline-offset:2px;
+    border-color:#e9c37a; }
+  .support-form select option { background:#111; color:#f2ead8; }
+  .support-submit { justify-self:start; cursor:pointer; background:none;
+    border:1px solid rgba(216,168,78,.65); color:#e9c37a; padding:14px 22px;
+    font-size:12px; font-weight:800; letter-spacing:.18em; }
+  .support-submit:hover, .support-submit:focus-visible { color:#050505;
+    background:#e9c37a; outline:none; }
+  .support-note { font-size:13px; line-height:1.6; color:rgba(242,234,216,.62); }
+
   .bottom-foot { margin-top:40px; font-size:12px; letter-spacing:.24em; color:rgba(242,234,216,.45); }
   /* Bottom-open animation + arrow flip stay on (Gary). */
 
@@ -698,12 +724,61 @@
       </div>
       <div class="downloads" id="support">
         <h2 class="specs-title">SUPPORT</h2>
-        <p class="lede">Questions, bug reports and feature requests go through GitHub Issues on the GlueMaid repository — that is the support contact, and it keeps every report public and trackable. Please include your DAW, operating system and the GlueMaid version.</p>
-        <p><a class="pickup-btn" href="https://github.com/GareBear99/GlueMaid/issues">SUPPORT — GITHUB ISSUES</a></p>
+        <p class="lede">Fill this in here and it opens a pre-filled GitHub Issue on the GlueMaid repository, ready for you to check and submit there. That is the support contact, and it keeps every report public and trackable. Nothing is sent from this page — the issue is only created when you press submit on GitHub, and you will need a GitHub account there.</p>
+        <form class="support-form" id="supportForm" method="get" target="_blank" rel="noopener"
+              action="https://github.com/GareBear99/GlueMaid/issues/new">
+          <input type="hidden" name="title" id="issueTitle" value="[Support] ">
+          <input type="hidden" name="labels" id="issueLabels" value="bug">
+          <input type="hidden" name="body" id="issueBody" value="">
+          <div class="row">
+            <label>TYPE
+              <select id="supportType">
+                <option value="bug" selected>Bug report</option>
+                <option value="question">Question</option>
+                <option value="enhancement">Feature request</option>
+              </select>
+            </label>
+            <label>SUMMARY *
+              <input id="supportSummary" type="text" maxlength="120" required
+                     placeholder="One line: what happens?">
+            </label>
+          </div>
+          <div class="row">
+            <label>DAW
+              <input id="supportDaw" type="text" maxlength="80" placeholder="e.g. Ableton Live 12">
+            </label>
+            <label>OPERATING SYSTEM
+              <input id="supportOs" type="text" maxlength="80" placeholder="e.g. macOS 15 / Windows 11">
+            </label>
+          </div>
+          <div class="row">
+            <label>GLUEMAID VERSION
+              <input id="supportVersion" type="text" maxlength="40" value="1.0.0 Alpha">
+            </label>
+            <label>FORMAT
+              <select id="supportFormat">
+                <option value="" selected>Not sure / not applicable</option>
+                <option>VST3</option>
+                <option>AU</option>
+                <option>Standalone</option>
+              </select>
+            </label>
+          </div>
+          <label>PROBLEM / REQUEST *
+            <textarea id="supportProblem" required maxlength="4000"
+              placeholder="What happens, and what did you expect instead?"></textarea>
+          </label>
+          <label>STEPS TO REPRODUCE
+            <textarea id="supportSteps" maxlength="2000" style="min-height:84px"
+              placeholder="1. … 2. … 3. …"></textarea>
+          </label>
+          <button class="support-submit" type="submit">OPEN PRE-FILLED ISSUE ON GITHUB →</button>
+          <p class="support-note">Prefer to browse first? <a href="https://github.com/GareBear99/GlueMaid/issues" style="color:#e9c37a">All GlueMaid issues</a>. No email is collected here and nothing is tracked.</p>
+        </form>
       </div>
       <div class="downloads" id="privacy">
         <h2 class="specs-title">PRIVACY</h2>
-        <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above; no personal data is collected, stored or shared.</p>
+        <p class="lede">This site sets no cookies and runs no analytics or tracking of any kind. The only network request beyond this page is to the GitHub API to list releases in the Downloads section above. The Support form sends nothing from this page: it only builds a pre-filled GitHub Issue link in your browser, and the issue exists only if you submit it on GitHub. No personal data is collected, stored or shared here.</p>
       </div>
       <p class="bottom-foot">TIZWILDIN &nbsp;|&nbsp; <span class="maid">MAID</span> AUDIO SERIES</p>
     </div>
@@ -901,6 +976,46 @@
           esc((rel.published_at || '').slice(0, 10)) + '</span></div>' + assets + '</div>';
       }).join('');
     } catch (e) { /* offline/API limit: placeholders remain */ }
+  })();
+</script>
+
+<script>
+  // Support form: builds the pre-filled GitHub Issue (title, body,
+  // label) in the browser as the user types. No request is made and
+  // nothing is stored; submitting just opens github.com/.../issues/new
+  // with the fields carried in the URL, ready to submit there.
+  (() => {
+    const form = document.getElementById('supportForm');
+    if (!form) return;
+    const $ = id => document.getElementById(id);
+    const fields = ['supportType','supportSummary','supportDaw','supportOs',
+      'supportVersion','supportFormat','supportProblem','supportSteps'];
+    function sync() {
+      const type = $('supportType');
+      const typeName = type.options[type.selectedIndex].text;
+      const v = id => $(id).value.trim();
+      $('issueTitle').value = '[' + typeName + '] ' + v('supportSummary');
+      $('issueLabels').value = type.value;
+      $('issueBody').value = [
+        '**Type:** ' + typeName,
+        '**DAW:** ' + (v('supportDaw') || '—'),
+        '**Operating system:** ' + (v('supportOs') || '—'),
+        '**GlueMaid version:** ' + (v('supportVersion') || '—'),
+        '**Format:** ' + (v('supportFormat') || '—'),
+        '',
+        '### Problem / request',
+        v('supportProblem') || '—',
+        '',
+        '### Steps to reproduce',
+        v('supportSteps') || '—',
+        '',
+        '_Filed from the GlueMaid website support form._'
+      ].join('\n');
+    }
+    fields.forEach(id => { $(id).addEventListener('input', sync);
+                           $(id).addEventListener('change', sync); });
+    form.addEventListener('submit', sync);
+    sync();
   })();
 </script>
 </body>
