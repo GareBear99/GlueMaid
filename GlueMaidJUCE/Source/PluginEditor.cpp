@@ -807,10 +807,16 @@ void GlueMaidAudioProcessorEditor::updateSpectrum()
     std::array<float, spectrumBands> targetDb;
     targetDb.fill (-72.0f);
 
-    // No new audio since the last tick (host stopped): the ring
-    // still holds old samples, and re-analysing them would freeze
-    // the bars at the last sound forever. Decay to the floor
-    // instead, exactly as silence does.
+    // No new audio since the last tick: a brief gap (host block
+    // longer than the UI tick) holds the bars; only a sustained
+    // gap (host stopped, over ~200 ms) decays to the floor,
+    // exactly as silence does, instead of freezing at the last
+    // sound forever. Decaying on every missed tick made the
+    // bars dip and jump back alternately.
+    if (freshSamples > 0)
+        spectrumMissedTicks = 0;
+    else if (++spectrumMissedTicks <= 4)
+        targetDb = spectrumLevelsDb;
     if (freshSamples > 0 && spectrumRingCount >= spectrumFftSize)
     {
         // Latest 4096 output samples, Hann-windowed, FFT on this
@@ -1493,6 +1499,7 @@ void GlueMaidAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
             spectrumLevelsDb.fill (-72.0f);
             spectrumPeaksDb.fill (-72.0f);
             spectrumPeakHold.fill (0);
+            spectrumMissedTicks = 0;
             repaint();
             return;
         }
@@ -1863,8 +1870,10 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     // Triple-buffered coherent snapshot: all four readouts come from the
     // same audio block, never a torn mix.
     GlueMaidAudioProcessor::MeterFrame frame;
-    if (audioProcessor.meters.acquire (frame))
+    const bool haveFrame = audioProcessor.meters.acquire (frame);
+    if (haveFrame)
     {
+        meterMissedTicks = 0;
         inDb = toDb (frame.inRms);
         outDb = toDb (frame.outRms);
         crestVal = frame.crest;
@@ -1872,15 +1881,21 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         if (frame.sampleRate > 0.0f)
             spectrumSampleRate = frame.sampleRate;
     }
-    else
+    else if (++meterMissedTicks > 4)
     {
-        // No new audio block since the last tick (host stopped
-        // or bypassed at the graph level): decay every readout
+        // No new audio block for over ~200 ms (host stopped or
+        // bypassed at the graph level): decay every readout
         // toward rest instead of freezing the last frame, so
         // the trace, pattern bars and classification settle to
         // silence rather than showing history that is not
-        // happening. Flowing silence still publishes frames and
-        // takes the branch above, unchanged.
+        // happening. A brief gap (host block longer than the
+        // 50 ms UI tick, a UI hitch) holds the last frame
+        // instead: decaying on every single missed tick made
+        // the trace alternate real/decayed point by point, a
+        // regular sawtooth that read as spiky and broken even
+        // though the gain reduction itself was smooth. Flowing
+        // silence still publishes frames and takes the branch
+        // above, unchanged.
         inDb += 0.25f * (-120.0f - inDb);
         outDb += 0.25f * (-120.0f - outDb);
         grDisplayDb *= 0.75f;
@@ -1907,8 +1922,19 @@ void GlueMaidAudioProcessorEditor::timerCallback()
 
     float grPeak = grDisplayDb;
     float grSample = 0.0f;
+    bool haveGrSamples = false;
     while (audioProcessor.grHistoryQueue.pop (grSample))
+    {
+        haveGrSamples = true;
         grPeak = std::max (grPeak, grSample);
+    }
+    // Brief meter gap: hold the last history point rather than
+    // pushing a decayed/stale value, so the trace never
+    // alternates real/held-down points. Sustained stop still
+    // pushes the decaying value and settles to silence.
+    if (! haveFrame && ! haveGrSamples && meterMissedTicks <= 4
+        && ! grHistory.empty())
+        grPeak = grHistory.back();
 
     grHistory.pop_front();
     grHistory.push_back (grPeak);

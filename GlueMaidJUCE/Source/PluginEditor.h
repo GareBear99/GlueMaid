@@ -108,6 +108,15 @@ private:
     float uiScale = 1.0f;
     float inDb = -120.0f, outDb = -120.0f, crestVal = 0.0f;
     std::deque<float> grHistory;
+    // Consecutive editor ticks with no new meter frame. A single
+    // missed tick is normal (host block longer than the 50 ms UI
+    // tick, UI hitch) and must hold, not decay: decaying on every
+    // missed tick and pushing that value into the history made
+    // the trace alternate real/decayed point by point -- the
+    // regular sawtooth Gary flagged as spiky/broken. Decay to
+    // rest only after a sustained gap (host genuinely stopped).
+    int meterMissedTicks = 0;
+    int spectrumMissedTicks = 0;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
 
     // Live spectrum equalizer (Void Gold only), analysed on the
