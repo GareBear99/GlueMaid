@@ -267,6 +267,7 @@
   /* Arrow: glow + slightly bigger on hover (and when Download hovered).
      CSS vars so flip + scale combine without fighting. */
   .download-arrow { --s:1; cursor:pointer; pointer-events:auto; padding:4px 10px; text-decoration:none; position:relative; z-index:7; }
+  .download-arrow.arrow-open { opacity:0; animation:pluginPop .45s linear 1.05s forwards; }
   .download-now { cursor:pointer; pointer-events:auto; z-index:7; }
   .download-arrow svg {
     transform:scale(var(--s));
@@ -439,13 +440,66 @@
 
   /* FAQ restored exactly as approved in 553a24a (Gary): plain
      section, each question its own boxed dropdown. The FAQ
-     section itself is not a dropdown. */
-  .faq-item { margin-top:12px; border:1px solid rgba(216,168,78,.28); border-radius:10px; padding:0 18px; }
-  .faq-item > summary { cursor:pointer; padding:14px 0; font-weight:700; letter-spacing:.04em; color:#e9c37a; list-style:none; }
+     section itself is not a dropdown. All of its effects are
+     restored too: the bottom fade-in that carries it in, the
+     staggered entrance of the boxes, hover and focus glow in
+     the page's own gold, the plus that turns to a minus, and
+     the answer fading in as the question opens. */
+  @keyframes bottomIn {
+    from { opacity:0; }
+    to   { opacity:1; }
+  }
+  body.bottom-open .bottom-inner,
+  .bottom:target .bottom-inner,
+  .bottom:has(:target) .bottom-inner { animation:bottomIn .55s ease both; }
+  @keyframes faqAnswerIn {
+    from { opacity:0; transform:translateY(-4px); }
+    to   { opacity:1; transform:none; }
+  }
+  .faq-item { margin-top:12px; border:1px solid rgba(216,168,78,.28); border-radius:10px; padding:0 18px;
+    transition:border-color .25s ease, box-shadow .25s ease, background .25s ease; }
+  .faq-item:hover, .faq-item:focus-within {
+    border-color:rgba(233,195,122,.65);
+    background:rgba(216,168,78,.05);
+    box-shadow:0 0 18px rgba(216,168,78,.18), inset 0 0 18px rgba(216,168,78,.06); }
+  .faq-item[open] { border-color:rgba(233,195,122,.5);
+    box-shadow:0 0 14px rgba(216,168,78,.14); }
+  body.bottom-open .faq-item,
+  .bottom:target .faq-item,
+  .bottom:has(:target) .faq-item { animation:pluginPop .45s linear both; }
+  body.bottom-open .faq-item:nth-of-type(2),
+  .bottom:target .faq-item:nth-of-type(2),
+  .bottom:has(:target) .faq-item:nth-of-type(2) { animation-delay:.06s; }
+  body.bottom-open .faq-item:nth-of-type(3),
+  .bottom:target .faq-item:nth-of-type(3),
+  .bottom:has(:target) .faq-item:nth-of-type(3) { animation-delay:.12s; }
+  body.bottom-open .faq-item:nth-of-type(4),
+  .bottom:target .faq-item:nth-of-type(4),
+  .bottom:has(:target) .faq-item:nth-of-type(4) { animation-delay:.18s; }
+  body.bottom-open .faq-item:nth-of-type(5),
+  .bottom:target .faq-item:nth-of-type(5),
+  .bottom:has(:target) .faq-item:nth-of-type(5) { animation-delay:.24s; }
+  body.bottom-open .faq-item:nth-of-type(6),
+  .bottom:target .faq-item:nth-of-type(6),
+  .bottom:has(:target) .faq-item:nth-of-type(6) { animation-delay:.3s; }
+  body.bottom-open .faq-item:nth-of-type(7),
+  .bottom:target .faq-item:nth-of-type(7),
+  .bottom:has(:target) .faq-item:nth-of-type(7) { animation-delay:.36s; }
+  body.bottom-open .faq-item:nth-of-type(8),
+  .bottom:target .faq-item:nth-of-type(8),
+  .bottom:has(:target) .faq-item:nth-of-type(8) { animation-delay:.42s; }
+  .faq-item > summary { cursor:pointer; padding:14px 0; font-weight:700; letter-spacing:.04em; color:#e9c37a; list-style:none;
+    transition:color .25s ease, text-shadow .25s ease; }
+  .faq-item > summary:hover, .faq-item > summary:focus-visible {
+    color:#f2d491; text-shadow:0 0 12px rgba(233,195,122,.45); }
   .faq-item > summary::-webkit-details-marker { display:none; }
-  .faq-item > summary::after { content:" +"; float:right; }
-  .faq-item[open] > summary::after { content:" \2212"; }
+  .faq-item > summary::after { content:" +"; float:right;
+    transition:transform .3s ease, text-shadow .3s ease; }
+  .faq-item > summary:hover::after {
+    text-shadow:0 0 9px rgba(255,214,130,.95), 0 0 18px rgba(233,195,122,.6); }
+  .faq-item[open] > summary::after { content:" \2212"; transform:rotate(180deg); }
   .faq-item p { margin:0 0 16px; line-height:1.65; color:rgba(242,234,216,.78); }
+  .faq-item[open] p { animation:faqAnswerIn .35s ease both; }
 
 
   /* Unified dropdowns (Gary): Paper, Support and the hero
@@ -506,7 +560,7 @@
   /* Dropdown open/close animation + arrow flip stay on (Gary). */
 
   /* Production: visible keyboard focus, small-screen safety. */
-  a:focus-visible, .download-arrow:focus-visible { outline:2px solid #e9c37a; outline-offset:4px; }
+  a:focus-visible, summary:focus-visible, .download-arrow:focus-visible { outline:2px solid #e9c37a; outline-offset:4px; }
   .skip-link { position:absolute; left:16px; top:-60px; z-index:20; background:#050505; color:#e9c37a; padding:10px 14px; }
   .skip-link:focus { top:12px; }
   .plugin-wrap { width:min(840px, 94vw, max(220px, calc((100dvh - 335px) * 1.536))); }
