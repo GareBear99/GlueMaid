@@ -1,14 +1,18 @@
-# Release Gates
+# GlueMaid Lite — Release Gates
+
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 A release is only green when every gate below has evidence attached.
 Version: 1.0.0 Alpha, **not released yet** (no published builds).
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 Finish order: plugin completeness, proof,
-release, then suite completion; pricing/pickup/payment never block
-the Alpha.
+release, then suite completion; planned pricing/pickup/payment never block
+the Alpha. A gate is checked only with dated evidence; workflow
+definition alone is not evidence of a green run.
 
 ## Gate 1 — Build trust
-- [x] Universal macOS build (arm64 + x86_64) in push CI
+- [ ] Universal macOS build (arm64 + x86_64) in push CI on the exact
+      approved commit (workflow defined; dated green-run evidence on
+      that commit still required)
       (`.github/workflows/ci.yml` build-macos job: AU + VST3 +
       Standalone, bundle-seal and VST3 manifest verification,
       minimum-OS per slice x86_64 <= 10.15 / arm64 <= 11.0) and in
@@ -21,8 +25,11 @@ the Alpha.
       an explicit x64 generator architecture and asserts the PE
       machine type (0x8664) of both binaries; that assertion is
       proven only when the job has actually run green.
-- [x] Linux build (CI job added 2026-12-20; local VST3 + Standalone build
-      verified 2026-12-20, rendered through pedalboard — see MEASUREMENTS.md)
+- [ ] Linux build of the current code (CI job added 2026-12-20; a local
+      VST3 + Standalone build was verified 2026-12-20 and rendered
+      through pedalboard — see MEASUREMENTS.md — but that predates the
+      current DSP and packaging, so current-code evidence is still
+      required)
 - [ ] Linux x86_64 assertion + glibc floor recorded: CI and the
       release workflow assert the x86-64 architecture of both Linux
       binaries and print the highest `GLIBC_` symbol version they
@@ -42,11 +49,11 @@ the Alpha.
 ## Gate 2 — Host trust (DAW load + state save/restore)
 - [x] Render-host load + state round-trip (pedalboard, 2026-12-20)
 - [ ] Reaper
-- [x] Ableton Live — AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Audible check on a copy of a set with a test loop (2026-12-22): VST3
+- [x] Ableton Live — AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. Audible check on a copy of a set with a test loop (2026-12-22): VST3
 and AU both loaded in the chain, gain-reduction trace moving with
 IN/OUT live, CRUSH and Smart Glue engaged, Range set to -11.3 dB,
-Mix at 0 % read IN equal to OUT (genuinely dry), latency reported
-0 samples, and after saving a copy and reopening it the VST3 recalled
+Mix at 0 % read IN equal to OUT (dry), latency reported
+0 samples, and after saving a copy and reopening it the VST3 (state evidence is VST3 only; AU state save/reopen remains wanted) recalled
 Glue 82.87 %, SC HP 176.42 Hz, Mix 35.72 % and Range -11.3 dB with
 CRUSH and Smart Glue still on.
 - [ ] Logic Pro (AU)
@@ -66,31 +73,33 @@ CRUSH and Smart Glue still on.
       passes.
 
 ## Gate 3 — RT / performance trust
-- [x] 32-sample buffer stable (rendered, block-size invariance measured)
-- [x] 192 kHz render stable (settled within 0.001 dB RMS, latency 0;
-      BENCHMARK.md/PAPER.md) — 192 kHz in a real host session still
+- [x] 32-sample buffer stable (rendered, block-size invariance measured, 2026-12-20 core measurements; 16–8192 settled spread measured 2026-12-21)
+- [x] 192 kHz render stable (settled within 0.001 dB RMS, latency 0,
+      measured 2026-12-21; BENCHMARK.md/PAPER.md) — 192 kHz in a real host session still
       owed under Gate 2
 - [ ] 30-minute session without dropouts
 
 ## Gate 4 — UX trust
-- [x] Resize behaviour final (960x625 default, 800x521 to 1440x938, editor screenshot in README)
-- [x] Editor finish final (clean white marble panel, balanced gold gloss trim and bezels, boxed MAID wordmark, cyber-angle toggle box; no decorative overlays)
-- [x] Zero latency: 0 samples reported, impulse first-nonzero at sample 0 (ADAA clip, no oversampling/lookahead)
-- [x] Lock-free audio/UI: triple-buffered meter snapshot + SPSC GR queue, threaded stress test in tests/lockfree_test.cpp
-- [x] Tooltips + readouts polished (unit readouts %, Hz, dB; GR bar meter)
-- [x] Preset management (7 factory presets, host programs, state restore)
+- [x] Resize behaviour final (960×625 default, 800×521 to 1440×938, editor screenshot in README; visually checked 2026-12-21)
+- [x] Editor finish final (matte white theme panel, balanced gold gloss trim and bezels, boxed MAID wordmark, cyber-angle toggle box; no decorative overlays; visually checked 2026-12-21)
+- [x] Zero latency: 0 samples reported, impulse first-nonzero at sample 0 (ADAA clip, no oversampling/lookahead; measured 2026-12-21, ceiling updated 2026-12-22)
+- [x] Lock-free audio/UI: triple-buffered meter snapshot + SPSC GR queue, threaded stress test in tests/lockfree_test.cpp (reader acquired coherent frames, none torn; evidence in PAPER.md Section 7, 2026-12-21)
+- [x] Tooltips + readouts polished (unit readouts %, Hz, dB; GR bar meter; visually checked 2026-12-21)
+- [x] Preset management (7 factory presets, host programs, state restore; measured 2026-12-21)
 - [x] Panel final: five knobs incl. Range, six buttons incl. Feedback,
-      GLUEMAID LITE title with translucent-grey LITE, eye-checked
-      stills in all three themes (matte white, warm, Void Gold)
+      GLUEMAID LITE title with translucent-grey LITE, visually checked
+      stills in all three themes (matte white, warm, Void Gold as the
+      first-Alpha bonus); visually checked 2026-12-21
 - [x] Editor finish fixes: selected dot persists in state, Range typed
       entry FULL / -6 / -6 dB, pattern/spectrum decay on stopped host,
-      getSmartState triple-buffered (no audio-thread data race)
+      getSmartState triple-buffered (no audio-thread data race);
+      recorded 2026-12-21
 
 ## Gate 5 — Distribution trust
-- [x] MIT LICENSE shipped
-- [x] Pricing recorded as future suite terms only ($20 individual
-      Plus / $99 suite / $50 holiday sale); not an Alpha blocker —
-      future suite terms
+- [x] MIT LICENSE shipped (in repository at 2026-12-22)
+- [x] Planned pricing recorded as future suite terms only ($20 individual
+      Plus / $99 suite / $50 during holiday sales, recorded 2026-12-22);
+      not an Alpha blocker
 - [ ] macOS Developer ID signing / notarization decision (no valid
       signing identity exists on the build Mac; ad-hoc seal only —
       see SIGNING.md)
@@ -109,7 +118,23 @@ CRUSH and Smart Glue still on.
       SHA256SUMS as the only integrity check, and the glibc /
       minimum-distribution floor from Gate 1 stated honestly in the
       release notes rather than an unqualified "64-bit Linux".
+- [ ] JUCE licence election confirmed for the distributed binaries
+      (AGPLv3 or commercial JUCE 8 EULA tier) and stated in the
+      release notes (see SIGNING.md).
+- [ ] Exact artefact approval: the exact commit, the exact 10 release
+      artefacts and their SHA-256 hashes approved for publication;
+      approval does not carry over to rebuilt or re-signed artefacts.
+- [ ] Gatekeeper instructions present in the release notes and FAQ
+      if the ad-hoc-sealed route ships (Standalone Open Anyway with
+      the macOS 10.15–12 and macOS 13+ settings names, and the
+      full-path quarantine removal for the plug-in bundles), or
+      Developer ID signing/notarization completed instead.
 
 ## Release promotion rule
-A `v*` tag without `-beta` / `-alpha` / `-rc` must only be cut when
-Gates 1–5 are all green. Until then, builds ship as pre-release.
+The release workflow guard accepts exactly `v1.0.0-alpha` (derived
+from the CMake version) and creates a draft prerelease only; any
+other tag, including a non-Alpha release tag, is refused. Promoting
+beyond the Alpha therefore requires changing the guard and the
+prerelease flag in the same change, and only when Gates 1–5 are all
+green with dated evidence. Until then, builds ship as draft
+pre-release artefacts for approval, not as a published release.

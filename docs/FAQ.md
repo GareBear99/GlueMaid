@@ -1,19 +1,14 @@
-# GlueMaid FAQ
+# GlueMaid Lite FAQ
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
 latency. Void Gold is included in the first Alpha as the bonus. The Alpha is
-**not released yet**: no release builds are published. AU and VST3
-load and editor were verified in Ableton Live on an Intel Mac mini
-running macOS 15.8.1 (2026-12-22), with audible gain-reduction and
-project state save/reopen checks; the signing decision and
+**not released yet**: no release builds are published. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted; the signing decision and
 approval of the exact release artefact remain. Until then it can
 be built from source
 (see the build instructions in the [README](../README.md)).
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
-
 ## FAQ
 
 ### What is GlueMaid Lite 1.0.0 Alpha?
@@ -75,10 +70,10 @@ submission on GitHub.
 | Platform | Requirement |
 |---|---|
 | macOS | Universal binary, 10.15 Catalina deployment target on Intel (11 or later on Apple silicon, minimum-OS verified in CI), no GPU requirement, VST3, AU, Standalone; Catalina host verification pending, not released yet |
-| Windows | VST3, Standalone; minimum OS not established |
-| Linux | VST3, Standalone; minimum OS not established |
+| Windows | VST3, Standalone; minimum Windows version not established; unsigned |
+| Linux | VST3, Standalone; minimum distribution / glibc floor not established; unsigned |
 | Latency | Zero samples, reported and measured |
-| Version | 1.0.0 Alpha, not released yet, Void Gold included |
+| Version | 1.0.0 Alpha, not released yet, Void Gold included as the first-Alpha bonus |
 
 ## Installation
 
@@ -95,6 +90,24 @@ Downloads section and extract it. Then:
 | Linux VST3 | `~/.vst3/` |
 
 Then rescan plugins in your DAW.
+
+### macOS Gatekeeper
+
+Packaged macOS builds carry only an ad-hoc seal and are not Developer
+ID signed or notarized. If Gatekeeper blocks a downloaded copy: for
+the Standalone app, try to open it once, then use **Open Anyway** —
+macOS 10.15–12: System Preferences → Security & Privacy → General;
+macOS 13 or later: System Settings → Privacy & Security. For the
+plug-in bundles, remove the quarantine attribute from the installed
+copies:
+
+```sh
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3 ~/Library/Audio/Plug-Ins/Components/GlueMaid.component
+```
+
+Windows and Linux builds are unsigned, and the JUCE licence election
+for the distributed binaries must be stated in the release notes
+before publication (see [SIGNING.md](SIGNING.md)).
 
 ## Licence
 

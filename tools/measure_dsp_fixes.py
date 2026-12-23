@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Before/after measurement for the three GlueMaid DSP fixes (2026-12-22).
 
-Usage: measure_fixes.py BEFORE.vst3 AFTER.vst3 [label]
+Usage: measure_dsp_fixes.py BEFORE.vst3 AFTER.vst3 [label]
 Renders identical signals through both builds (pedalboard, 48 kHz) and
 prints exact before/after numbers. True peak: 16x FFT sinc interpolation
 (offline measurement only). Alias: 16384 Hann FFT after 0.5 s skip,
 worst bin outside fundamental +/- 3 bins, amplitude in dBFS.
 """
+import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from presets import DRIVE, PRESETS  # noqa: E402
+# Argv guard before the numpy/pedalboard imports, so a wrong
+# invocation reports usage instead of an import traceback.
+if __name__ == "__main__" and len(sys.argv) not in (3, 4):
+    print("Usage: measure_dsp_fixes.py BEFORE.vst3 AFTER.vst3 [label]", file=sys.stderr)
+    sys.exit(2)
 import numpy as np
 from pedalboard import load_plugin
 
@@ -60,17 +68,12 @@ def alias_worst_dbfs(x, f0):
 def maxdiff(a, b):
     return float(np.max(np.abs(np.asarray(a, np.float64) - np.asarray(b, np.float64))))
 
-PRESETS = {
-    "Init":            dict(glue=40, punch=True,  soft=False, sc_hp_hz=90,  mix=100, output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Gentle Cohesion": dict(glue=25, punch=False, soft=True,  sc_hp_hz=70,  mix=100, output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Mix Bus Glue":    dict(glue=45, punch=True,  soft=False, sc_hp_hz=100, mix=100, output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Drum Bus Tight":  dict(glue=60, punch=True,  soft=False, sc_hp_hz=120, mix=85,  output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Dark / Heavy Bus":dict(glue=55, punch=True,  soft=False, sc_hp_hz=110, mix=90,  output_db=0, clip=True,  smart_glue=True,  crush=True,  range_db=-70, feedback=False),
-    "Parallel Smash":  dict(glue=85, punch=True,  soft=False, sc_hp_hz=90,  mix=35,  output_db=0, clip=True,  smart_glue=True,  crush=True,  range_db=-70, feedback=False),
-    "Soft Vintage":    dict(glue=50, punch=False, soft=True,  sc_hp_hz=60,  mix=100, output_db=0, clip=False, smart_glue=False, crush=False, range_db=-70, feedback=False),
-}
 
 def main():
+    if len(sys.argv) not in (3, 4):
+        print("Usage: measure_dsp_fixes.py BEFORE.vst3 AFTER.vst3 [label]",
+              file=sys.stderr)
+        return 2
     before, after = sys.argv[1], sys.argv[2]
     builds = [("before", before), ("after", after)]
     p = load_plugin(after)
@@ -120,7 +123,7 @@ def main():
     for amp, label in ((0.5, "driven ~+6dBFS into ceiling"), (0.316, "moderate ~+2"), (0.226, "low ~-0.9")):
         sig = sine(9970, 2.0, amp)
         for name, path in builds:
-            out = render(path, sig, dict(glue=0, smart_glue=False, clip=True, output_db=12.0, mix=100.0))
+            out = render(path, sig, DRIVE)
             settled = out[0, SR:]
             aw, ahz, fund = alias_worst_dbfs(out[0], 9970)
             print(f"{label} {name}: samplePeak settled {db(np.max(np.abs(settled))):.3f} dBFS "
@@ -130,7 +133,7 @@ def main():
     print("\n## 2b First isolated peak (0.5s silence + 9970Hz burst, same drive)")
     burst = np.concatenate([np.zeros((2, SR // 2), np.float32), sine(9970, 0.5, 0.5)], axis=1)
     for name, path in builds:
-        out = render(path, burst, dict(glue=0, smart_glue=False, clip=True, output_db=12.0, mix=100.0))
+        out = render(path, burst, DRIVE)
         print(f"{name}: TP16 first5ms {tp16_db(out[0], SR // 2, SR // 2 + 240):.3f} dBTP "
               f"TP16 first50ms {tp16_db(out[0], SR // 2, SR // 2 + 2400):.3f} "
               f"samplePeak first5ms {db(np.max(np.abs(out[0, SR//2:SR//2+240]))):.3f} dBFS "
@@ -160,8 +163,10 @@ def main():
         print(f"mix {mix}% below-knee programme before/after maxdiff {maxdiff(a, b):.3e}")
     # Mix0 with CRUSH on + feedback on + glue100: still dry?
     for name, path in builds:
-        out = render(path, hot, dict(glue=100, crush=True, feedback=True, clip=True,
-                                     smart_glue=True, mix=0.0, output_db=0.0, range_db=-70.0))
+        out = render(path, hot, dict(glue=100, punch=True, soft=False,
+                                     sc_hp_hz=90, crush=True, feedback=True,
+                                     clip=True, smart_glue=True, mix=0.0,
+                                     output_db=0.0, range_db=-70.0))
         print(f"mix0 crush+feedback+glue100 {name}: maxdiffVsDry {maxdiff(out, hot):.3e} peak {db(np.max(np.abs(out))):.3f}")
     # Mix0 output trim still applies (documented): out +6
     out = render(after, hot, dict(PRESETS["Mix Bus Glue"], mix=0.0, output_db=6.0))
@@ -180,4 +185,4 @@ def main():
         print(f"block {bs} after rms {db(rms(out)):.4f} peak {db(np.max(np.abs(out))):.3f}")
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

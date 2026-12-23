@@ -126,8 +126,9 @@ private:
     int grWindowSamples = 0;
     juce::Image marbleCache;   // 20 Hz, ~12 s of gain reduction
 
-    // Live spectrum equalizer (Void Gold only), analysed on the
-    // editor timer thread from the lock-free SPSC sample feed:
+    // Live spectrum equalizer (Void Gold only), analysed in the
+    // editor timer callback (message thread, per JUCE Timer)
+    // from the lock-free SPSC sample feed:
     // 4096-point Hann-windowed
     // FFT of the latest output audio, 56 log bands, fast attack /
     // slower release smoothing and falling peak caps. No analysis

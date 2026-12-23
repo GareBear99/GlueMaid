@@ -1,12 +1,15 @@
-# GlueMaid — Measurements (core DSP 2026-12-20; 1.0.0 Alpha audit in BENCHMARK.md)
+# GlueMaid Lite — Measurements (core DSP 2026-12-20; 1.0.0 Alpha audit in BENCHMARK.md)
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 Status: 1.0.0 Alpha, **not released yet** (no published builds).
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
-Method: Linux VST3 built from this repo (JUCE 8.0.5 local checkout for the
-measurement build; CMake pins JUCE 8.0.0 via FetchContent), rendered
+Method: Linux VST3 built from this repo. The core measurement build
+used a local JUCE 8.0.5 checkout, not the default FetchContent tag;
+the default build fetches JUCE by the mutable 8.0.0 tag (no hash
+verified, and a local checkout supplied with `-DJUCE_PATH=` is not
+version-checked), so these measurements must not be described as
+measurements of a JUCE 8.0.0 build. Rendered
 through pedalboard at 48 kHz with `tools/measure_gluemaid.py`. The
 original 0.1.0-beta.1 code was built the same way from the pre-fix source
 for the fault comparison. Music test: "The Final Decree" master WAV,
@@ -26,19 +29,23 @@ sample peak -0.62 dBFS, ARC true-peak estimate -0.07 dBTP
 whole-file, worst alias -25.4 dBFS hard drive. See also the
 finish-Lite audit and the 2026-12-22 DSP fixes
 section at the end of this document (Range makeup scaling,
--0.55 dBTP estimator ceiling, Mix 0 genuinely dry); state-size and preset/state
+-0.55 dBTP estimator ceiling, Mix 0 dry); state-size and preset/state
 figures below predate Range/Feedback/dot persistence and are dated
 history, not current values. The
 complete 1.0.0 Alpha measurements (Smart Glue, CRUSH, pattern
 analyzer, presets, lock-free stress evidence) are in
 `docs/BENCHMARK.md` and Section 7 of `docs/PAPER.md`; this document
 remains the dated core-DSP measurement record it describes.
-Everything below is pre-dual-release, pre-Range and pre-Feedback
-(2026-12-20 core DSP) unless a section says otherwise: timing and
-release figures in particular predate the dual release and must not
-be read as current release behaviour. CPU alignment: the ~160x
+Scope by section: the frozen-controls, sanity, parameter-sweep,
+static-curve, timing, retired-ceiling, block-size, preset/state and
+music sections are the 2026-12-20 core-DSP record and predate dual
+release, Range and Feedback; timing and release figures in
+particular must not be read as current release behaviour. The
+editor section records the later Alpha panel state, and the final
+sections are dated 2026-12-20 to 2026-12-22 revisions that supersede
+the core figures where they state. CPU alignment: the ~160×
 realtime figure at the end is 35 s through the pedalboard render
-host; BENCHMARK.md's ~90x is 14 s of music on the bench machine.
+host; BENCHMARK.md's ~90× is 14 s of music on the bench machine.
 Block-size figures below (32/512/4096, burst train) and
 BENCHMARK.md's (16/64/512/8192, settled sine/music) are different
 signals and methods, both labelled.
@@ -131,7 +138,7 @@ current build.
   relative to fundamental, peak +0.3 dBFS. New 4x-oversampled tanh(x)
   with +6 dB drive: alias bin -99.4 dB relative to fundamental, peak
   -0.01 dBFS. At extreme drive (+12 dB) the alias bin rises to -33.7 dB
-  relative — tanh is a saturator, not a brick wall, and is documented as
+  relative to the fundamental — tanh is a saturator, not a brick wall, and is documented as
   such in the paper.
 - Before the final 0 dBFS clamp was added, downsampler ringing peaked at
   +1.98 dBFS on a burst train; with the clamp the same render peaks at
@@ -166,19 +173,16 @@ LITE title, five knobs incl. Range, six buttons incl. Feedback,
 matte white theme panel with balanced gold gloss
 trim and knob bezels, boxed MAID wordmark, cyber-angle toggle box,
 knobs with unit readouts, preset selector, GR bar meter, tooltips,
-960x625 by default and resizable from 800x521 to 1440x938. Metering is
+960×625 by default and resizable from 800×521 to 1440×938. Metering is
 a triple-buffered atomic snapshot plus an SPSC gain-reduction queue.
 DAW verification was still outstanding at the time of this
-measurement pass; it was partly closed on 2026-12-22, when AU and
-VST3 load, editor, audible gain reduction and project state
-save/reopen were verified in Ableton Live on the Intel Mac mini
-(macOS 15.8.1). Reaper and Logic remain outstanding — see
+measurement pass; it was partly closed on 2026-12-22: AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. Reaper and Logic remain outstanding — see
 RELEASE_GATES.md.
 
 ## Zero-latency ADAA revision (2026-12-20, later)
 
 The oversampled ceiling above was replaced the same day under the
-no-latency ruling. Re-measured through the rebuilt Linux VST3
+zero-latency requirement. Re-measured through the rebuilt Linux VST3
 (pedalboard, 48 kHz):
 
 - Latency: 0 samples reported; impulse first-nonzero at sample 0.
@@ -203,13 +207,7 @@ no-latency ruling. Re-measured through the rebuilt Linux VST3
   measured -99.4 dB but reported filter latency; that trade is now
   explicitly rejected in favour of zero latency.
 - CPU: 35 s of stereo audio rendered in about 0.21 s through
-  pedalboard (roughly 160x realtime, host overhead included).
-- A/B listening renders (Final Decree and Iron Coronation, Mix Bus
-  Glue preset, level-matched) sit in the review workspace
-  `ab-listening/`; difference signal measures -27.5 dB (Final Decree)
-  and -28.4 dB (Iron Coronation) below dry at identical RMS. Before
-  the transparency fix it measured about -17 dB, most of which was
-  the unintended high-frequency dulling, not glue.
+  pedalboard (roughly 160× realtime, host overhead included).
 
 ## Clean-sound audit (2026-12-21)
 
@@ -256,7 +254,7 @@ and by the ARC Audio Bench 4x estimate on PCM16 copies; alias by
   -44.37 dBFS). Latency 0 samples reported and measured (impulse
   first nonzero at the input sample); silence exact; 1e20 input
   finite, peak -0.550 dBFS.
-- Mix 0 genuinely dry (PAPER 4.5): ceiling fades out over the
+- Mix 0 dry (PAPER 4.5): ceiling fades out over the
   bottom 5% of Mix (smoothstep). Hot 9970 Hz, 0.99 amplitude,
   Mix Bus Glue, Clip on: Mix 0 peak -1.479 to -0.087 dBFS, max
   diff from dry 0.265 to exactly 0.000e+00 (also with CRUSH +
@@ -279,9 +277,11 @@ and by the ARC Audio Bench 4x estimate on PCM16 copies; alias by
   2.99 into the ceiling): alias -21.94 to -41.44 dBFS, whole-file
   true peak +0.229 to -0.576 dBTP — bounded by construction.
   First isolated peak (0.5 s silence then hard burst): -0.101 to
-  -0.641 dBTP in first 5 ms. Moderate drive (0.316, about 1.26
-  into the ceiling) and low drive (0.226): bit-identical
-  before/after (alias -42.91 / -44.37 dBFS). All seven presets
+  -0.641 dBTP in first 5 ms. Moderate drive (0.316 input amplitude, about 1.26 amplitude into
+  the ceiling) and low drive (0.226 input, about 0.90 into the
+  ceiling): bit-identical before/after (worst alias -42.92 dBFS
+  moderate / -44.37 dBFS low; the moderate figure is stated as
+  -42.92 dBFS throughout, with no second moderate-drive value used). All seven presets
   bit-identical on the hot programme-like signal (peak
   -1.45 dBFS) and at -8 dB; 1 kHz -6 dBFS at Mix Bus Glue
   defaults bit-identical. 50 Hz hard drive: settled RMS -2.671

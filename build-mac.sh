@@ -32,8 +32,8 @@
 # plug-in bundles, remove the quarantine attribute after copying
 # them into the plug-in folders:
 #   xattr -dr com.apple.quarantine GlueMaid.vst3 GlueMaid.component
-# (This script already removes quarantine from the copies it
-# installs.)
+# (This script removes quarantine from the copies it installs,
+# where the attribute is present, and fails if it cannot.)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -57,7 +57,7 @@ if ! command -v cmake >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "== Configure (JUCE 8.0.0 pinned via FetchContent) =="
+echo "== Configure (JUCE pinned via FetchContent to the exact 8.0.0 commit; version header validated) =="
 cmake -S GlueMaidJUCE -B build-mac \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_OSX_ARCHITECTURES="$ARCH" \
@@ -111,32 +111,62 @@ done
 test -f "$ART/VST3/GlueMaid.vst3/Contents/Resources/moduleinfo.json"
 echo "VST3 moduleinfo.json present and sealed."
 
-echo "== Install AU + VST3 into user plug-in folders (Standalone is not installed) =="
-mkdir -p "$HOME/Library/Audio/Plug-Ins/Components" \
-         "$HOME/Library/Audio/Plug-Ins/VST3"
-rm -rf "$HOME/Library/Audio/Plug-Ins/Components/GlueMaid.component" \
-       "$HOME/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3"
-cp -R "$ART/AU/GlueMaid.component" "$HOME/Library/Audio/Plug-Ins/Components/"
-cp -R "$ART/VST3/GlueMaid.vst3"    "$HOME/Library/Audio/Plug-Ins/VST3/"
-xattr -dr com.apple.quarantine \
-  "$HOME/Library/Audio/Plug-Ins/Components/GlueMaid.component" \
-  "$HOME/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3" || true
+echo "== Stage AU + VST3, validate the staged copies, swap in on pass =="
+# The previously installed copies are backed up first and only
+# discarded after auval passes on the staged build. If validation
+# fails, the staged copies are removed and the previous install is
+# restored, so a bad build never replaces a working one. (auval
+# only finds components in the Components folder, so the staged AU
+# is validated from that folder, with the backup held aside.)
+COMPONENTS="$HOME/Library/Audio/Plug-Ins/Components"
+VST3DIR="$HOME/Library/Audio/Plug-Ins/VST3"
+mkdir -p "$COMPONENTS" "$VST3DIR"
+BACKUP="$(mktemp -d "${TMPDIR:-/tmp}/gluemaid-backup.XXXXXX")"
+had_au=0; had_vst3=0
+if [ -d "$COMPONENTS/GlueMaid.component" ]; then
+  mv "$COMPONENTS/GlueMaid.component" "$BACKUP/GlueMaid.component"; had_au=1
+fi
+if [ -d "$VST3DIR/GlueMaid.vst3" ]; then
+  mv "$VST3DIR/GlueMaid.vst3" "$BACKUP/GlueMaid.vst3"; had_vst3=1
+fi
+cp -R "$ART/AU/GlueMaid.component" "$COMPONENTS/"
+cp -R "$ART/VST3/GlueMaid.vst3"    "$VST3DIR/"
+# Remove quarantine only where it is actually present, and let a
+# failure to remove it fail the script (no swallowed errors).
+for bundle in "$COMPONENTS/GlueMaid.component" "$VST3DIR/GlueMaid.vst3"; do
+  if xattr -p com.apple.quarantine "$bundle" >/dev/null 2>&1; then
+    xattr -dr com.apple.quarantine "$bundle"
+  fi
+done
 codesign --verify --deep --strict \
-  "$HOME/Library/Audio/Plug-Ins/Components/GlueMaid.component" \
-  "$HOME/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3"
+  "$COMPONENTS/GlueMaid.component" \
+  "$VST3DIR/GlueMaid.vst3"
 
 killall -9 AudioComponentRegistrar >/dev/null 2>&1 || true
 
-echo "== AU validation (auval) =="
+echo "== AU validation (auval) on the staged build =="
 # auval failure gates this script: a failed validation must exit
-# nonzero, never be swallowed into a successful-looking run.
+# nonzero, never be swallowed into a successful-looking run, and
+# must leave the previous install in place.
 auval_status=0
 auval -v aufx GlMd GaBr || auval_status=$?
 if [ "$auval_status" -ne 0 ]; then
   echo "FAIL: auval exited $auval_status - capture the output above." >&2
-  echo "The AU + VST3 were installed, but this build is NOT verified." >&2
+  echo "Removing the staged build and restoring the previous install." >&2
+  rm -rf "$COMPONENTS/GlueMaid.component" "$VST3DIR/GlueMaid.vst3"
+  if [ "$had_au" -eq 1 ]; then
+    mv "$BACKUP/GlueMaid.component" "$COMPONENTS/GlueMaid.component"
+  fi
+  if [ "$had_vst3" -eq 1 ]; then
+    mv "$BACKUP/GlueMaid.vst3" "$VST3DIR/GlueMaid.vst3"
+  fi
+  rm -rf "$BACKUP"
+  killall -9 AudioComponentRegistrar >/dev/null 2>&1 || true
   exit "$auval_status"
 fi
+# Validation passed: the staged copies are the install now, and the
+# backup of the previous build is discarded.
+rm -rf "$BACKUP"
 
 echo "DONE. AU + VST3 installed and auval passed."
 echo "In Ableton Live: Settings > Plug-Ins > Rescan, then load"

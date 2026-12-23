@@ -1,12 +1,10 @@
-# GlueMaid Roadmap
+# GlueMaid Lite Roadmap
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 Current version: **1.0.0 Alpha, not released yet** (no published
-builds). AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. The following items
+builds). AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. The following items
 are listed in planned order.
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
-
 ## Where 1.0.0 Alpha stands
 
 GlueMaid Lite is a free, standalone, stereo-linked, program-dependent
@@ -19,7 +17,7 @@ clean with no equalizer bars on the matte white and warm dots and
 with the live spectrum equalizer behind the trace in Void Gold;
 a pattern analyzer meter displaying gain-reduction history and
 classification, greyed with N/A when Smart Glue is off; and three dots under the visualizer's left
-corner — matte white first, warm second, Void Gold third. The Alpha includes seven factory presets. Everything that led here is documented in order in
+corner — matte white first, warm second, Void Gold third (first-Alpha bonus). The Alpha includes seven factory presets. Everything that led here is documented in order in
 [../CHANGELOG.md](../CHANGELOG.md), and every feature is benchmarked
 feature by feature in [BENCHMARK.md](BENCHMARK.md).
 
@@ -27,10 +25,7 @@ feature by feature in [BENCHMARK.md](BENCHMARK.md).
 
 ### 1. Host verification
 
-AU and VST3 load, editor, audible gain reduction and project state
-save/reopen are verified in Ableton Live on an Intel Mac mini running
-macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification
-are still wanted. Remaining host breadth
+AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. Remaining host breadth
 (automation, mono, sample rates, buffer sizes, other DAWs) is a
 pre-release check tracked in RELEASE_GATES.md.
 
@@ -51,7 +46,8 @@ Before release:
    hashes for publication.
 4. **Push / tag / CI / Alpha release sequence:** push the branch and
    verify the remote HEAD; tag `v1.0.0-alpha` on the exact commit and push the tag;
-   CI builds macOS universal AU/VST3/Standalone and Windows/Linux
+   the release workflow (guard accepts exactly `v1.0.0-alpha`) builds
+   macOS universal AU/VST3/Standalone and Windows/Linux
    VST3/Standalone, validates, and drafts the pre-release with
    checksums (SHA256SUMS); download the draft artefacts fresh,
    verify checksums, load-check the universal build on
@@ -66,8 +62,8 @@ included as the bonus. In later releases, Void Gold will be
 available only with the full Maid suite. A full gold plate
 treatment is planned for the second theme of GlueMaid+ (planned)
 and for BassMaid, retaining the existing panel geometry
-and control layout. The + in the GlueMaid+ title is rendered in
-gold. In the full version, VOID GOLD occupies the title position
+and control layout. The + in the GlueMaid+ (planned) title is rendered in
+gold. In GlueMaid+ (planned), VOID GOLD occupies the title position
 used by LITE in the Lite edition only while the Void Gold dot is
 selected (the GLUEMAID_PLUS title treatment is dot-dependent).
 
@@ -87,8 +83,10 @@ in Lite:
 
 Lite keeps everything that makes it immediately usable and recognizably
 GlueMaid: the core glue, Smart Glue, CRUSH, Range, Feedback, the
-program-dependent dual release, the pattern analyzer, presets, zero
-latency and the three-theme presentation.
+program-dependent dual release, the pattern analyzer, presets and zero
+latency. In the first Alpha Lite also carries matte white, warm and
+Void Gold as the bonus; in later releases Lite keeps matte white and
+warm, and Void Gold is available only with the full Maid suite.
 Range, Feedback and dual release remain in Lite.
 
 ### 5. SpaceMaid and ChainMaid next in the Maid family
@@ -109,12 +107,12 @@ Alpha terms. GlueMaid Lite remains free and standalone.
 
 ## Known limits of the Alpha
 
-- AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. Current measurements are
+- AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. Current measurements are
   documented in [BENCHMARK.md](BENCHMARK.md) and
   [MEASUREMENTS.md](MEASUREMENTS.md). Packaged builds carry only an
   ad-hoc seal and are not Developer ID signed or notarized.
 - Lite does not include external sidechain, lookahead, full
-  sidechain EQ or AAX.
+  sidechain EQ or AAX; those are GlueMaid+ (planned) items, with AAX only if pursued.
 - Ceiling limitations (causal, zero latency, PAPER §4.11):
   hard-drive alias floor -41.44 dBFS worst bin at 9970 Hz,
   bounded there at any drive level by the pre-shaper drive cap

@@ -831,8 +831,10 @@ void GlueMaidAudioProcessorEditor::updateSpectrum()
         targetDb = spectrumLevelsDb;
     if (freshSamples > 0 && spectrumRingCount >= spectrumFftSize)
     {
-        // Latest 4096 output samples, Hann-windowed, FFT on this
-        // editor timer thread -- never on the audio thread.
+        // Latest 4096 output samples, Hann-windowed, FFT here in
+        // the editor timer callback (JUCE runs timer callbacks on
+        // the message thread; there is no separate timer thread)
+        // -- never on the audio thread.
         const int start = (spectrumRingWrite - spectrumFftSize
                            + (int) spectrumRing.size())
                           % (int) spectrumRing.size();

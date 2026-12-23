@@ -27,7 +27,7 @@ in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
 - Clip: zero-latency ceiling, transparent below -2.5 dBFS —
   envelope-faded first-order ADAA compensation, pre-shaper drive
   cap and causal true-peak gain (PAPER §4.11; driven 9970 Hz
-  worst alias -41.4 dBFS hard drive, settled true peak
+  worst alias -41.44 dBFS hard drive, settled true peak
   -0.576 dBTP by 16x interpolation, first isolated peak
   -0.641 dBTP, cap accuracy about ±0.5 dB; reports and measures
   0 samples latency)
@@ -47,9 +47,9 @@ and knob bezels, boxed MAID wordmark and a cyber-angle toggle box.
 The selected dot persists in plugin state; meters, pattern and
 spectrum decay to rest when the host stops feeding audio. The editor
 opens at 960x625 and resizes from 800x521 to 1440x938, with three
-presentation dots under the visualizer's left corner (matte white,
-warm, Void Gold; all three included in this first Alpha as a bonus,
-Void Gold full-suite only in following releases). Version
+presentation dots under the visualizer's left corner (matte white
+and warm included, with Void Gold included in this first Alpha as
+the bonus; Void Gold full-suite only in following releases). Version
 1.0.0 Alpha, not released yet; AU and VST3 load and editor verified
 in Ableton Live on an Intel Mac mini running macOS 15.8.1
 (2026-12-22), with audible gain-reduction and project state
@@ -57,8 +57,8 @@ save/reopen checks. Packaged builds carry only an ad-hoc seal and
 are not Developer ID signed or notarized (see ../docs/SIGNING.md). GlueMaid Lite is free and standalone.
 
 Theme direction: GlueMaid Lite comes with
-three themes in this first Alpha — matte white first, warm second,
-Void Gold third — as a bonus. In following releases Void Gold comes
+matte white first and warm second in this first Alpha, with Void
+Gold third included as the bonus. In following releases Void Gold comes
 only with the full Maid suite. BassMaid eventually gets a full gold
 plate, and that same full gold plate treatment goes on the second
 theme for Plus GlueMaid: Plus second theme = full gold plate
@@ -80,25 +80,35 @@ finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
 RT-safe:
-- No allocations, mutexes, file IO or FFT in processBlock; oversized
-  host blocks are chunked through non-owning buffer views.
+- No allocations, mutexes, file IO or FFT in processBlock. The
+  scratch buffers are pre-sized to the fixed 512-sample internal
+  chunk in the processor constructor, so the audio thread never
+  allocates or resizes — not even if a host calls processBlock
+  without prepareToPlay — and host blocks of any size are chunked
+  through non-owning buffer views at that fixed chunk size, so
+  host block size cannot change the sound.
 - Metering crosses to the editor through a triple-buffered atomic
   snapshot plus an SPSC ring carrying block-rate gain reduction, so the
   audio thread never locks or waits on the UI.
 - Sidechain HP coefficients update only on parameter changes.
 - Crest-factor analysis is time-based, so behaviour is block-size invariant.
 
-Build (CMake 3.22+, C++20 compiler; JUCE 8.0.0 pinned via
-FetchContent, which needs network access on first configure):
+Build (CMake 3.22+, C++20 compiler; JUCE pinned via FetchContent
+to the exact commit the 8.0.0 tag points at,
+61a03097ec9e01693c87ac71935e97b9714cff1a,
+which needs network access on first configure):
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target GlueMaid_VST3
 cmake --build build --config Release --target GlueMaid_Standalone
 # macOS only: cmake --build build --config Release --target GlueMaid_AU
 # Artefacts: build/GlueMaid_artefacts/Release/{VST3,Standalone,AU}/
 
-Or offline with a local JUCE 8.0.0 checkout:
+Or offline with a local JUCE checkout:
 cmake -S . -B build -DJUCE_PATH=/path/to/JUCE -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target GlueMaid_VST3
+Configure validates the JUCE version header of whichever JUCE is
+supplied (fetched, JUCE_PATH checkout, or JUCE_DIR install) and
+fails unless it is exactly 8.0.0.
 
 Full instructions, Linux dependencies and test commands are in
 ../README.md (Build Instructions).

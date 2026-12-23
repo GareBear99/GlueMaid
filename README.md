@@ -1,4 +1,4 @@
-> 🌐 **Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)** · ▶️ **[Watch the GlueMaid Short](https://youtube.com/shorts/iydhnJxGihM)**
+> 🌐 **Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)** · ▶️ **[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)**
 >
 > 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — audio plugin projects, creator tools, lists, and release surfaces.
 >
@@ -17,14 +17,14 @@
 </div>
 
 <div align="center">
-  <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3800&pause=900&color=D8A84E&center=true&vCenter=true&width=900&lines=One+Glue+Control+%E2%80%A2+Crest-Adaptive+Timing;Zero+Latency+%E2%80%A2+Stereo-Linked+%E2%80%A2+Parallel+Mix;Lite+Free+%26+Standalone;Maid+Audio+Series+for+macOS+%2F+Windows+%2F+Linux" alt="Typing SVG" /></a>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3800&pause=900&color=D8A84E&center=true&vCenter=true&width=900&lines=One+Glue+Control+%E2%80%A2+Crest-Adaptive+Timing;Zero+Latency+%E2%80%A2+Stereo-Linked+%E2%80%A2+Parallel+Mix;Lite+Free+%26+Standalone;Maid+Audio+Series+for+macOS+%2F+Windows+%2F+Linux" alt="Typing SVG" />
 
   <br><br>
   <a href="https://github.com/GareBear99/GlueMaid/actions/workflows/ci.yml"><img src="https://github.com/GareBear99/GlueMaid/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build status" /></a>
   <br><br>
   <a href="#-status--roadmap"><img src="https://img.shields.io/badge/Lite_1.0.0_Alpha-not_released_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Lite 1.0.0 Alpha, not released yet" /></a>
   <br><br>
-  <img src="https://img.shields.io/badge/License-MIT-3b82f6?style=flat" alt="MIT" />
+  <img src="https://img.shields.io/badge/Licence-MIT-3b82f6?style=flat" alt="MIT" />
   <img src="https://img.shields.io/badge/Formats-VST3%20%7C%20AU%20%7C%20Standalone-d8a84e?style=flat" alt="Formats" />
   <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-94a3b8?style=flat" alt="Platform" />
   <img src="https://img.shields.io/badge/JUCE-8.0.0-f59e0b?style=flat" alt="JUCE 8.0.0" />
@@ -49,16 +49,16 @@ isolated peak, slow under sustained gain reduction, so it recovers
 quickly without pumping — so a mix bus, drum bus or instrument bus sits together tighter,
 smoother and more cohesive without a page of compressor controls.
 
-**GlueMaid Lite is free and standalone.** It opens on the matte white theme — balanced gold gloss trim, boxed MAID wordmark — with
+**GlueMaid Lite is free and standalone.** A fresh instance opens on the matte white theme — balanced gold gloss trim, boxed MAID wordmark — with
 three dots under the visualizer's left corner: matte white, warm, and Void Gold.
 The title panel reads GLUEMAID LITE, with LITE in translucent grey
 next to the wordmark. The full version will be available through the Maid suite.
 
-**Themes:** The first Alpha includes matte white, warm and Void
-Gold. In later releases, Void Gold will be available only with the
+**Themes:** The first Alpha includes matte white and warm, with Void
+Gold included as the first-Alpha bonus. In later releases, Void Gold will be available only with the
 full Maid suite. A full gold plate treatment is planned for the
-second theme of GlueMaid+ and for BassMaid. The + in the GlueMaid+
-title is rendered in gold. In the planned full version, VOID GOLD
+second theme of GlueMaid+ (planned) and for BassMaid. The + in the GlueMaid+ (planned)
+title is rendered in gold. In GlueMaid+ (planned), VOID GOLD
 occupies the title position used by LITE in the Lite edition only
 while the Void Gold dot is selected.
 
@@ -66,19 +66,19 @@ while the Void Gold dot is selected.
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — GLUEMAID LITE title with translucent-grey LITE, matte white theme panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box, five knobs (Glue, SC HP, Mix, Range, Output) and six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue). Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: a fresh instance starts on the first, matte white dot (the selected dot then persists in saved state) (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold, the only theme with the live equalizer.*
+*GlueMaid Lite — GLUEMAID LITE title with translucent-grey LITE, matte white theme panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box, five knobs (Glue, SC HP, Mix, Range, Output) and six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue). Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: a fresh instance starts on the first, matte white dot (the selected dot then persists in saved state) (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold (first-Alpha bonus), the only theme with the live equalizer.*
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
 *Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars display the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
 
-![GlueMaid Void Gold theme](assets/editor-void-gold.png)
+![GlueMaid Lite Void Gold theme (first-Alpha bonus)](assets/editor-void-gold.png)
 
-*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks across the backdrop, animated in response to the audio, with the live spectrum equalizer behind the gain-reduction trace. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the matte white theme panel and its clean trace with no equalizer bars.*
+*Void Gold (first-Alpha bonus) selected — third dot ringed in the original gold. Black void panel with gold cracks across the backdrop, animated in response to the audio, with the live spectrum equalizer behind the gain-reduction trace. The equalizer belongs to Void Gold specifically; clicking the first dot returns to the matte white theme and clicking the second dot returns to the warm theme; both keep the clean trace with no equalizer bars.*
 
 ![GlueMaid Lite turning everything on](assets/gluemaid-lite-everything-on.gif)
 
-*GlueMaid Lite in Void Gold turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons enabled and the pattern meter active.*
+*GlueMaid Lite in Void Gold (first-Alpha bonus) turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons enabled and the pattern meter active.*
 
 ### ⬇️ Download — Lite (free, not released yet)
 
@@ -96,11 +96,11 @@ each file from the latest release. No release is published yet:
 
 | Operating system | Builds | System |
 |---|---|---|
-| macOS universal | VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ |
-| Windows x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Windows |
-| Linux x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Linux |
+| macOS universal | VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
+| Windows x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Windows; minimum Windows version not established; unsigned |
+| Linux x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Linux; minimum distribution / glibc floor not established; unsigned |
 
-AU is macOS only, as Audio Units are, and Lite has no AAX build.
+AU is macOS only, as Audio Units are, and Lite has no AAX build; AAX is planned for GlueMaid+ (planned) only if pursued.
 Artefacts are named `GlueMaid-<tag>-<format>-<os>.zip`, with
 `GlueMaid-<tag>-<os>-SHA256SUMS.txt` beside them.
 
@@ -112,8 +112,6 @@ Artefacts are named `GlueMaid-<tag>-<format>-<os>.zip`, with
 ## 🌐 Website
 
 **[garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)**
-
-▶️ **[Watch the GlueMaid Lite 1.0.0 Alpha Short on YouTube](https://youtube.com/shorts/iydhnJxGihM)**
 
 The GlueMaid website presents the Lite panel against a studio-room
 backdrop, with backlight, float and cursor-tilt effects. Its
@@ -140,7 +138,7 @@ release builds to download.
   current state, build matrix and remaining release blockers.
 - **[docs/FAQ.md](docs/FAQ.md)** — requirements, installation and common
   questions.
-- **[docs/ROADMAP.md](docs/ROADMAP.md)** — Lite and GlueMaid+ roadmap.
+- **[docs/ROADMAP.md](docs/ROADMAP.md)** — Lite and GlueMaid+ (planned) roadmap.
 - **[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)** — remaining release
   requirements.
 - **[docs/README.md](docs/README.md)** — documentation index.
@@ -162,11 +160,11 @@ panel is proven to move the audio by the measurement harness. The first
 beta's parameter-smoother fault — two controls frozen in a render chain —
 is documented with its root cause and fix in
 [docs/PAPER.md](docs/PAPER.md) §6. Packaged builds carry only an ad-hoc seal and are not Developer ID
-signed or notarized. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted; no broader host claim is made.
+signed or notarized. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted; no broader host claim is made.
 
 ## 📊 Benchmarks & RT-Safety
 
-Measured 2026-12-21 against the real processor and editor; every number
+Measured 2026-12-21 against the real processor and editor, with ceiling figures updated 2026-12-22; every number
 below is measured unless labelled researched or estimated, and the full
 method, conditions and machine labels are in
 [docs/BENCHMARK.md](docs/BENCHMARK.md) and
@@ -181,8 +179,8 @@ method, conditions and machine labels are in
 | Block sizes 16–8192 | Settled RMS spread 0.002 dB |
 | Mono vs stereo | Sample-identical on identical material |
 | State save/recall | Re-render difference 0.000000, including CRUSH, Range and Feedback |
-| Lock-free metering | 2,000,000 frames published under concurrent read with none torn; 5,000,000 SPSC items delivered in order (`tests/lockfree_test.cpp`) |
-| CPU | About 90× realtime rendering 14 s of stereo music on the benchmark machine; 44× on a loaded VM and about 160× in a 35 s render-host pass — machine and method labelled in each document, not a universal CPU claim |
+| Lock-free metering | 2,000,000 frames published while a concurrent reader acquired coherent frames (acquired count varies with scheduling), none torn; 5,000,000 SPSC items delivered in order (`tests/lockfree_test.cpp`) |
+| CPU | About 90× realtime rendering 14 s of stereo music on the benchmark machine; 44×–60× on a loaded VM and about 160× in a 35 s render-host pass — machine and method labelled in each document, not a universal CPU claim |
 
 Real-time safety, in brief:
 
@@ -216,9 +214,9 @@ Real-time safety, in brief:
 
 |  | GlueMaid Lite | GlueMaid+ (planned) | Cytomic The Glue | FabFilter Pro-C 3 | SSL Bus Compressor 2 |
 |---|---|---|---|---|---|
-| Price | **Free, standalone** | **US$20 individual Plus plugin; US$99 complete Maid suite, US$50 holiday sale (planned)** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
+| Price | **Free, standalone** | **US$20 individual Plus plugin; US$99 complete Maid suite, US$50 during holiday sales (planned)** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
 | Latency | **Zero, unconditional** | **Zero by default (planned); planned lookahead mode trades latency, reported to the host** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
-| Range cap | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | **−70 FULL to 0 dB, main path exact, CRUSH uncapped (planned)** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
+| Range cap | **−70 FULL to 0 dB, main path exact at a settled setting (20 ms ramp while moving), CRUSH uncapped** | **−70 FULL to 0 dB, main path exact at a settled setting (20 ms ramp while moving), CRUSH uncapped (planned)** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
 | Program release | **Dual release + Smart Glue pattern steering** | **Dual release + Smart Glue pattern steering (planned)** | Auto release | Auto Release + program-dependent curves | Auto release |
 | Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | **Macro: crest analysis drives attack, release, threshold, ratio, knee together (planned)** | Manual SSL controls | Manual, fourteen styles | Manual SSL controls |
 | Sidechain HP | 20–250 Hz | **Full sidechain EQ (planned)** | Up to 2,000 Hz | Full sidechain EQ (up to six bands) | Yes |
@@ -227,7 +225,7 @@ Real-time safety, in brief:
 | AAX | No | Planned, if pursued (planned) | Yes | Yes | Yes |
 | Presets | Seven factory presets | **More than Lite's seven (planned)** | — | — | — |
 
-GlueMaid+ is the planned full version, available through the Maid
+GlueMaid+ (planned) is the planned full version, available through the Maid
 suite; the features marked planned above are roadmap items in
 [docs/ROADMAP.md](docs/ROADMAP.md), not features of the Lite Alpha.
 Lite keeps the complete usable core: Smart Glue, CRUSH, Range,
@@ -237,7 +235,7 @@ The claim is bounded to that specific free,
 standalone, zero-latency mix-bus-glue feature combination, on the
 researched comparison set and with the limitations above and in
 [docs/BENCHMARK.md](docs/BENCHMARK.md); it is not a claim to be the
-best compressor overall or the best free transparent compressor.
+best compressor overall.
 Rival prices as researched 2026-12-22 from the makers' own pages; the full comparison including
 Ableton Glue Compressor, UAD and Waves, with limitations documented, is in
 [docs/PAPER.md](docs/PAPER.md) §8. GlueMaid is original, not an SSL copy: a free standalone macro compressor
@@ -258,7 +256,7 @@ crest analysis, at unconditional zero latency.
 - Parallel **Mix** for New York style glue
 - **Smart Glue:** pattern-adaptive glue — steady, dense material glued firmer, punchy, sparse material preserved
 - **Feedback:** switchable feedback detector topology (detector senses post-gain-reduction signal, SSL/API OLD character, softer effective ratio); off by default and in every preset, default feedforward behaviour unchanged
-- **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
+- **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; at a settled -6 dB setting the main path can never reduce more than 6 dB, however hard it is driven (the cap ramps over 20 ms while it moves). CRUSH underneath is deliberately not capped
 - **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio firmer (3× nominal, clamped to 6:1–12:1, so 2×–5× in fact depending on the main ratio), controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
 - Zero-latency ceiling: envelope-faded ADAA compensation plus causal
@@ -307,7 +305,7 @@ no GPU requirement, verified from the built binary's minimum-OS field
 in CI; Catalina host verification is still pending because no Catalina
 machine has run it yet, and local `build-mac.sh` builds default to an
 11.0 deployment target for the host build tools and are not Catalina
-evidence. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. No release build is published, and no Windows or
+evidence. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. No release build is published, and no Windows or
 Apple-silicon host result is claimed. Minimum Windows and Linux
 versions have not been established.
 
@@ -315,13 +313,13 @@ versions have not been established.
 
 | Control | Range | Default | What it does |
 |---|---|---|---|
-| Glue | 0–100 % | 40 % | Macro: threshold −8 → −30 dB (plus up to −4 dB more on sustained material), ratio 1.4:1 → 4:1, knee 4 → 8 dB |
-| Crush | on/off | off | Parallel crushed path blended underneath the main glue (lower threshold, faster attack, firmer ratio, +9 dB controlled makeup, ~120 ms blend ramp, zero latency). Smart Glue adapts the blend 0.20–0.49; fixed 0.36 recipe with Smart Glue off. On in Dark / Heavy Bus and Parallel Smash presets |
+| Glue | 0–100 % | 40 % | Macro before Soft/Smart Glue steering: threshold −8 → −30 dB (plus up to −4 dB more on sustained material; Smart Glue can move it a further −2.4 to +0.8 dB), ratio 1.4:1 → 4:1 (Soft ×0.75, Smart Glue ×0.82–1.42, clamped 1.2:1–6:1), knee 4 → 8 dB (10 → 16 dB in Soft, before Smart Glue scaling) |
+| CRUSH | on/off | off | Parallel crushed path blended underneath the main glue (lower threshold, faster attack, firmer ratio, +9 dB controlled makeup, ~120 ms blend ramp, zero latency). Smart Glue adapts the blend within the formula-reachable 0.26–0.49 range; fixed 0.36 recipe with Smart Glue off. On in Dark / Heavy Bus and Parallel Smash presets |
 | Punch | on/off | on | Slower attack so transients pass, detector high-pass raised 30 Hz to protect low end |
-| Soft | on/off | off | Wider knee (10–16 dB), ratio × 0.75, slower timing — gentler, vintage-leaning |
+| Soft | on/off | off | Wider knee (10–16 dB before Smart Glue scaling), ratio × 0.75 before Smart Glue scaling, slower timing — gentler, vintage-leaning |
 | SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |
 | Mix | 0–100 % | 100 % | Parallel dry/wet blend |
-| Range | −70…0 dB | FULL (−70 dB) | Ceiling on main-path gain reduction: −6 dB caps reduction at 6 dB exactly, 0 dB is no main-path compression. Saved/automatable, 20 ms cap ramp, CRUSH underneath uncapped, every preset FULL |
+| Range | −70…0 dB | FULL (−70 dB) | Ceiling on main-path gain reduction: −6 dB caps reduction at 6 dB exactly at a settled setting, 0 dB is no main-path compression. Saved/automatable, 20 ms cap ramp, CRUSH underneath uncapped, every preset FULL |
 | Output | −24…+24 dB | 0 dB | Output trim |
 | Clip | on/off | on | Zero-latency ADAA ceiling, transparent below -2.5 dBFS |
 | Feedback | on/off | off | Detector senses post-gain-reduction signal: effective ratio softens (2.57 to 1.61 measured at Mix Bus Glue), shallower GR at same Glue, ~120 ms topology ramp. Off in every preset |
@@ -337,7 +335,7 @@ material on 2026-12-21. It glued steady and dense material firmer while
 raising RMS, eased gain reduction and preserved the measured hit peak on
 punchy material, left silence silent, and showed no measured toggle
 click, stereo-image damage, ceiling breach, level-matched aliasing
-increase, latency or CPU cost. The full measured audit, including the
+increase beyond 0.12 dB relative to the fundamental, latency or CPU cost. The full measured audit, including the
 classification faults it found and fixed, is in
 [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/PAPER.md](docs/PAPER.md).
 
@@ -361,17 +359,22 @@ folder:
 Then rescan plugins in your DAW and insert GlueMaid on a mix bus, drum
 bus or instrument bus; the Mix Bus Glue preset is the intended starting
 point. macOS builds carry only an ad-hoc seal and are not Developer ID
-signed or notarized, so Gatekeeper may require right-click → Open (or
-removing the quarantine attribute) on first use; see
-[docs/SIGNING.md](docs/SIGNING.md).
+signed or notarized. If Gatekeeper blocks a downloaded copy, follow
+[docs/SIGNING.md](docs/SIGNING.md): for the Standalone app, try to open
+it once, then use Open Anyway (macOS 10.15–12: System Preferences →
+Security & Privacy → General; macOS 13 or later: System Settings →
+Privacy & Security); for the plug-in bundles, remove the quarantine
+attribute from the installed copies with
+`xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3 ~/Library/Audio/Plug-Ins/Components/GlueMaid.component`.
 
 ## 📋 Build Instructions
 
 Prerequisites: CMake 3.22 or later and a C++20 compiler (Xcode on
-macOS, Visual Studio 2022 on Windows, GCC/Clang on Linux). JUCE 8.0.0
-is pinned and fetched automatically, which needs network access on
-first configure; offline, supply a local JUCE 8.0.0 checkout instead
-with `-DJUCE_PATH=/path/to/JUCE`.
+macOS, Visual Studio 2022 on Windows, GCC/Clang on Linux). The default
+build fetches JUCE by the mutable 8.0.0 tag (no hash is verified),
+which needs network access on first configure; offline, supply a local
+JUCE checkout instead with `-DJUCE_PATH=/path/to/JUCE` (a local checkout
+supplied that way is not version-checked).
 
 ```sh
 cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release
@@ -383,7 +386,8 @@ cmake --build build --config Release --target GlueMaid_AU
 
 Artefacts land under `build/GlueMaid_artefacts/Release/` (`VST3/`,
 `Standalone/`, and `AU/` on macOS). On a Mac, `bash build-mac.sh`
-builds and installs AU + VST3 + Standalone for the host architecture,
+builds AU, VST3 and Standalone for the host architecture and installs
+AU and VST3 only (the Standalone stays in the build tree),
 verifies every bundle seal and the VST3 manifest, and runs `auval`;
 its local default deployment target is 11.0, so it is a test build,
 not Catalina evidence. The macOS configure otherwise defaults to a
@@ -418,7 +422,7 @@ macro and the program analysis derive them — so the working method is to
 choose a starting preset, set Glue by ear against the gain-reduction
 trace, then adjust SC HP, Mix and Range for the material.
 
-### Example settings
+### Example settings (five of the seven factory presets)
 
 The factory presets below are exact starting points from the plugin;
 Glue, SC HP and Mix values are the preset values, and every preset ships
@@ -462,7 +466,7 @@ with Range at FULL (−70 dB) and Feedback off.
   end and the glue stops following it.
 - **If the glue is right but occasionally grabs too far,** pull Range in
   (−6, −4.5 or −3 dB) instead of lowering Glue. The cap is exact on the
-  main path, and CRUSH underneath is deliberately not capped.
+  main path at a settled setting (20 ms ramp while it moves), and CRUSH underneath is deliberately not capped.
 - **If transients dull,** check Punch is on, then blend Mix back toward
   70–85 % for a parallel dry component before reducing Glue.
 - **Feedback is shallower at the same Glue setting by design** (the
@@ -532,7 +536,7 @@ and the CRUSH path is phase-coherent with the main path by construction.
 - **CRUSH:** a parallel path with its own envelope, threshold 14 dB
   lower, 1.2 ms attack, ratio 3× nominal clamped to 6–12:1 (2×–5× in fact),
   +9 dB controlled makeup, blended underneath (0.36 fixed, or
-  0.20–0.49 adapted by Smart Glue) with a roughly 120 ms ramp.
+  0.26–0.49 formula-reachable range adapted by Smart Glue) with a roughly 120 ms ramp.
 - **Ceiling:** first-order ADAA waveshaper at host rate, identity below
   −2.5 dBFS, with envelope-faded compensation and a causal true-peak
   gain stage; measured limits are stated in
@@ -593,9 +597,11 @@ GlueMaid/
 
 ## 🎛️ Position in the Maid Audio Lineup
 
-GlueMaid is part of the Maid Audio suite, anchored by FreeEQ8. **Lite is
-free and standalone.** Full Maid plugins will be available through
-the Maid suite.
+GlueMaid Lite is part of the planned Maid Audio suite, anchored by FreeEQ8. **Lite is
+free and standalone.** Full Maid plugins are planned to be available through
+the Maid suite; the other Maid entries below are planned or in
+development unless a linked repository states otherwise. SpaceMaid and
+ChainMaid are next in the Maid sequence after GlueMaid.
 
 - **FreeEQ8** — flagship 8-band parametric EQ (anchors the suite) · [https://github.com/GareBear99/FreeEQ8](https://github.com/GareBear99/FreeEQ8)
 - **BassMaid** — low-end enhancement, sub reinforcement, tightening · [https://github.com/GareBear99/BassMaid](https://github.com/GareBear99/BassMaid)
@@ -606,7 +612,7 @@ the Maid suite.
 - **MeterMaid** — ITU-R BS.1770-4 / EBU R128 mastering + metering suite · [https://github.com/GareBear99/MeterMaid](https://github.com/GareBear99/MeterMaid)
 - **ChainMaid** — sidechain ducking, pumping, and trigger routing · [https://github.com/GareBear99/ChainMaid](https://github.com/GareBear99/ChainMaid)
 
-Together, the Maid Audio suite is designed as a practical mixing + mastering
+Together, the planned Maid Audio suite is designed as a practical mixing + mastering
 toolkit: FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places
 sources in space, GlueMaid bonds the bus, MixMaid corrects spectral
 balance, MultiMaid tames multiband dynamics, MeterMaid verifies the result
@@ -622,10 +628,10 @@ interaction between tracks.
 | **Formats** | VST3 · AU (macOS) · Standalone |
 | **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI; Catalina host run pending) · Windows · Linux |
 | **Latency** | 0 samples, reported and measured |
-| **Host verification** | Render-based measurement complete; AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22) |
+| **Host verification** | Render-based measurement complete; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted |
 | **Licence** | MIT |
 
-**Version 1.0.0 Alpha** includes Void Gold. The full roadmap is in
+**Version 1.0.0 Alpha** includes Void Gold as the first-Alpha bonus. The full roadmap is in
 [docs/ROADMAP.md](docs/ROADMAP.md), the complete history in
 [CHANGELOG.md](CHANGELOG.md), and the DSP design and measurements in
 [docs/PAPER.md](docs/PAPER.md) and
@@ -636,22 +642,20 @@ interaction between tracks.
   white (the selected dot persists in saved state); warm and
   Void Gold are on the other two dots, Void Gold as the first-Alpha bonus.
 
-- **GlueMaid+ / Full** — available through the Maid suite.
-  GlueMaid+ will add external sidechain,
-  lookahead, full sidechain EQ and AAX. A full gold plate treatment
+- **GlueMaid+ (planned) / Full (planned)** — planned to be available through the Maid suite.
+  GlueMaid+ (planned) is planned to add external sidechain,
+  lookahead, full sidechain EQ and AAX if pursued. A full gold plate treatment
   is planned for its second theme.
 
-**Suite pricing:** individual Plus plugins are $20 USD, the complete
-Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
+**Planned suite pricing:** individual Plus plugins are planned at $20 USD, the complete
+Maid suite is planned at $99 USD, and the suite is planned at $50 USD during holiday sales.
 
 ### Next steps
 
 1. **Lite release preparation** — complete host verification and
    release packaging.
-2. **Host verification breadth** — Ableton Live AU/VST3 load, editor,
-   audible gain reduction and project state save/reopen are verified
-   (2026-12-22, Intel Mac mini, macOS 15.8.1); other hosts, Apple
-   silicon, automation, mono, sample rates and buffer sizes remain
+2. **Host verification breadth** — AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted;
+   automation, mono, sample rates and buffer sizes also remain
    wanted as pre-release checks.
 3. **Signing and licensing** — decide Developer ID enrolment versus
    shipping the ad-hoc-sealed Alpha with Gatekeeper instructions, and
@@ -664,10 +668,10 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
    AU/VST3/Standalone and Windows/Linux VST3/Standalone with checksums,
    download and verify the hashes, load-check the universal build,
    publish the pre-release and update the website and store listings.
-6. **GlueMaid+ (Full)** — add external sidechain, lookahead, full
-   sidechain EQ and AAX. A full gold plate treatment is planned
+6. **GlueMaid+ (planned)** — planned external sidechain, lookahead, full
+   sidechain EQ and AAX if pursued. A full gold plate treatment is planned
    for the second theme.
-   Void Gold is included in the first Alpha and will be available
+   Void Gold is included in the first Alpha as the bonus and will be available
    only with the full suite in later releases.
 7. **Suite completion** — SpaceMaid and ChainMaid are the next Maid
    plugins. Lite remains free and standalone.
@@ -677,7 +681,7 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 - **Signing:** packaged builds carry only an ad-hoc seal and are not
   Developer ID signed or notarized; the signing decision is the
   remaining release call ([docs/SIGNING.md](docs/SIGNING.md)).
-  AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted.
+  AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
 - **Ceiling limits (causal, zero latency):** hard-drive alias floor
   -41.44 dBFS worst bin at 9970 Hz, bounded there at any drive
   level by the pre-shaper drive cap (PAPER §4.11; it was -25.6 dBFS
@@ -692,7 +696,7 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
   default with switchable feedback topology), not a model of an SSL
   VCA or any hardware unit, and is not claimed as one.
 - No external sidechain, lookahead, full sidechain EQ, or AAX in
-  Lite — those are GlueMaid+ roadmap items.
+  Lite — those are GlueMaid+ (planned) roadmap items, with AAX only if pursued.
 
 ## 💡 Tips & Tricks
 
@@ -745,14 +749,14 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 ## 🤝 Contributing
 
 Issues and pull requests welcome. Keep the audio thread lock-free and
-allocation-free, and run the measurement harness before submitting DSP
+allocation-free in steady state (scratch storage is sized in `prepareToPlay`), and run the measurement harness before submitting DSP
 changes.
 
 ## 📝 Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## 📄 License
+## 📄 Licence
 
 MIT — see [LICENSE](LICENSE). Copyright Gary Richard Doman /
 TizWildin Entertainment.
@@ -778,9 +782,8 @@ release build is published yet, so testing today means building from
 source (see [Build Instructions](#-build-instructions)); once the Alpha
 is published, the same reports are wanted against the release builds.
 
-Ableton Live AU/VST3 load, editor, audible gain reduction and project
-state save/reopen are verified on an Intel Mac mini running macOS
-15.8.1 (2026-12-22). Reports from other hosts and from Apple silicon
+AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
+Reports from other hosts and from Apple silicon
 are especially useful, alongside further Live reports. Helpful feedback
 includes operating system and version, DAW and version, plugin format,
 sample rate and buffer size, what worked, what broke, and steps to

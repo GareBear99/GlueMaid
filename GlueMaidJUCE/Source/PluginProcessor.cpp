@@ -48,6 +48,13 @@ GlueMaidAudioProcessor::GlueMaidAudioProcessor()
 
     for (auto* id : { IDs::glue, IDs::punch, IDs::soft, IDs::scHp, IDs::mix, IDs::output, IDs::clip, IDs::smartGlue, IDs::crush, IDs::range, IDs::feedback })
         apvts.addParameterListener(id, this);
+
+    // Pre-size the scratch buffers here, in the constructor, so the
+    // audio thread never allocates -- not even if a host calls
+    // processBlock without prepareToPlay. 512 samples is the fixed
+    // internal chunk; larger host blocks are chunked, never grown into.
+    dryCopy.setSize (2, internalChunkSamples, false, true, false);
+    wetBuf.setSize (2, internalChunkSamples, false, true, false);
 }
 
 GlueMaidAudioProcessor::~GlueMaidAudioProcessor()
@@ -207,8 +214,11 @@ void GlueMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
     // phase filtering anywhere in the signal path.
     setLatencySamples (0);
 
-    dryCopy.setSize(2, maxBlock, false, false, true);
-    wetBuf.setSize(2, maxBlock, false, false, true);
+    // Scratch stays at the constructor's fixed 512-sample chunk
+    // size regardless of the prepared maximum block size, so the
+    // internal chunking (and therefore the sound) cannot depend on
+    // what block size the host prepared with.
+    envRelTableValid = false;
 
     // Initialise smoothers AT the current parameter values. The original code
     // reset() them (current = target = 0) and never advanced them, which made
@@ -380,35 +390,47 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
 
 void GlueMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    processBlockInternal (buffer, false);
+}
+
+// Host-command bypass path. Some hosts call this instead of
+// processBlock when the plug-in is bypassed at the graph level, so
+// it must keep the detector, envelope, crest, smoothers, clip state
+// and meters exactly as warm as the in-processBlock bypass does:
+// the full path runs into scratch and the untouched dry input is
+// copied back bit-identically. Releasing bypass therefore never
+// steps from frozen state, whichever route the host took.
+void GlueMaidAudioProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    processBlockInternal (buffer, true);
+}
+
+void GlueMaidAudioProcessor::processBlockInternal (juce::AudioBuffer<float>& buffer, bool forceDry)
+{
     juce::ScopedNoDenormals noDenormals;
 
     const int numCh = juce::jmin (buffer.getNumChannels(), 2);
     const int n = buffer.getNumSamples();
     if (n <= 0 || numCh <= 0) return;
 
-    // The audio thread never allocates. Hosts normally honour the prepared
-    // maximum block size; if one hands over a larger block anyway, it is
-    // processed in prepared-size chunks through non-owning buffer views
-    // instead of growing the scratch buffers here.
-    if (dryCopy.getNumSamples() <= 0)
-    {
-        // prepareToPlay was never called (host contract violation); size
-        // the scratch once so the chunk loop below can run at all.
-        dryCopy.setSize (2, 1024, false, false, true);
-        wetBuf.setSize (2, 1024, false, false, true);
-    }
-
-    const int chunkSize = juce::jmin (dryCopy.getNumSamples(), 512); // fixed internal chunk: host block size must not change the sound
+    // The audio thread never allocates: scratch was pre-sized to
+    // the fixed 512-sample internal chunk in the constructor, and
+    // every host block -- smaller or larger than the prepared
+    // maximum -- is processed in chunks of at most that size
+    // through non-owning buffer views. The chunk size is fixed,
+    // not derived from the prepared block size, so host block size
+    // cannot change the sound.
+    constexpr int chunkSize = internalChunkSamples;
     for (int offset = 0; offset < n; offset += chunkSize)
     {
         const int chunk = juce::jmin (chunkSize, n - offset);
         juce::AudioBuffer<float> view (buffer.getArrayOfWritePointers(),
                                        buffer.getNumChannels(), offset, chunk);
-        processChunk (view, numCh, chunk);
+        processChunk (view, numCh, chunk, forceDry);
     }
 }
 
-void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int numCh, int n)
+void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int numCh, int n, bool forceDry)
 {
     if (numCh != lastNumCh)
     {
@@ -434,7 +456,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     // dry signal, so envelope, crest, smoothers and clip state are already
     // settled when bypass is released instead of stepping from frozen
     // state. Output while bypassed is bit-identical to the input.
-    const bool bypassed = bypassParam->load() > 0.5f;
+    const bool bypassed = forceDry || bypassParam->load() > 0.5f;
 
     updateTargets (n);
 
@@ -511,20 +533,28 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     const float atkC       = std::exp (-1.0f / (0.001f * atkMs * sr));
     const float gainAtkC   = std::exp (-4.0f / (0.001f * atkMs * sr));
     // Release-coefficient table over q in [0,1]: the geometric
-    // tau(q) equation above, tabulated per chunk so the audio
-    // thread does a lookup instead of two exp() calls per sample.
-    // 512 entries keep the coefficient step inaudibly fine, and
-    // q itself moves only at memory speed, so no zipper arises.
-    float envRelTable[512];
+    // tau(q) equation above, tabulated so the audio thread does a
+    // lookup instead of two exp() calls per sample. 512 entries
+    // keep the coefficient step inaudibly fine, and q itself moves
+    // only at memory speed, so no zipper arises. The table depends
+    // only on relMs (through tauFastMs/tauSlowMs) and sr, so it is
+    // cached in the processor keyed by that exact pair and rebuilt
+    // only when the key changes -- with the identical formula and
+    // inputs, so every coefficient is bit-identical to rebuilding
+    // it on every chunk.
+    if (! envRelTableValid || relMs != envRelTableRelMs || sr != envRelTableSr)
     {
         const float logTauRatio = std::log (tauSlowMs / tauFastMs);
         const float invTauFastSamples = 1.0f / (0.001f * tauFastMs * sr);
         for (int i = 0; i < 512; ++i)
         {
             const float q = (float) i / 511.0f;
-            envRelTable[i] = std::exp (-invTauFastSamples
+            envRelTable[(size_t) i] = std::exp (-invTauFastSamples
                                        * std::exp (-q * logTauRatio));
         }
+        envRelTableRelMs = relMs;
+        envRelTableSr = sr;
+        envRelTableValid = true;
     }
     const float buildC     = std::exp (-1.0f / (0.001f * tauBuildMs * sr));
     const float memDecayC  = std::exp (-1.0f / (0.001f * tauSlowMs * sr));
@@ -601,7 +631,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // Release charge from the memory state as it stood at
         // the end of the previous sample: q = clamp(m/2 dB).
         relChargeLocal = clamp01 (grMemoryLocal / 2.0f);
-        const float envRelC = envRelTable[juce::jlimit (0, 511, (int) (relChargeLocal * 511.0f))];
+        const float envRelC = envRelTable[(size_t) juce::jlimit (0, 511, (int) (relChargeLocal * 511.0f))];
         // Feedback topology (PAPER 4.10): with amount a in [0,1]
         // the main detector senses d scaled by the previous
         // sample's applied gain reduction, d_det = d *
@@ -839,9 +869,15 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // already ducks it back after the shaper. Moving that
         // gain before the shaper changes the waveform itself:
         // the same peak-hold envelope that steers the
-        // compensation fade applies g = min(1, 1.26/envelope),
-        // so the shaper never sees more than 1.26 and never
-        // squares off. The cap sits exactly at the measured
+        // compensation fade applies g = min(1, 1.26/clipEnv),
+        // where clipEnv is that stereo-linked peak-hold envelope
+        // (instant attack, 10 ms release) of the pre-ceiling
+        // magnitude -- not the instantaneous sample. Because the
+        // envelope is never below the current magnitude, the
+        // scaled sample the shaper sees is at most 1.26 (and
+        // below it while the envelope still holds an earlier
+        // peak), so the shaper never squares off. The cap sits
+        // exactly at the measured
         // moderate-drive point, so at or below 1.26 the gain
         // is exactly 1 and the approved sound, every preset
         // and below-knee bit-exactness are untouched; the
@@ -885,7 +921,9 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             double w = juce::jlimit (0.0, 1.0, (clipEnv - a) / 0.5);
             w = w * w * (3.0 - 2.0 * w);
             // Pre-shaper drive cap (see above): stereo-linked,
-            // exactly 1 at or below the cap, so only excess
+            // driven by the peak-hold envelope clipEnv (which
+            // includes the current sample), exactly 1 while that
+            // envelope is at or below the cap, so only excess
             // drive that the true-peak stage would have ducked
             // afterwards is scaled, before it can square off.
             // prev[] therefore tracks the scaled input, which

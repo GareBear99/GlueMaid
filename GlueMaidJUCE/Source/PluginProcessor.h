@@ -16,6 +16,7 @@ public:
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
 
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override;
@@ -93,8 +94,9 @@ public:
     // of the actual output,
     // pushed sample-by-sample by the audio thread into a bounded
     // lock-free SPSC ring and drained by the editor, which runs the
-    // FFT on its own timer thread. The audio thread never locks,
-    // never allocates and never waits for graphics; a full ring drops
+    // FFT in the editor's timer callback, which JUCE runs on the
+    // message thread (there is no separate timer thread). The
+    // audio thread never locks, never allocates and never waits for graphics; a full ring drops
     // display samples, never audio, and no FFT work runs on the audio
     // thread, so latency stays exactly 0 samples. Pushing is skipped
     // entirely while no editor is open and while the matte white or
@@ -161,7 +163,9 @@ private:
 
     void updateTargets (int numSamples);
     void applyPreset (int index);
-    void processChunk (juce::AudioBuffer<float>& buffer, int numCh, int numSamples);
+    void processBlockInternal (juce::AudioBuffer<float>& buffer, bool forceDry);
+    void processChunk (juce::AudioBuffer<float>& buffer, int numCh, int numSamples,
+                       bool forceDry);
 
     float sr = 44100.0f;
     int maxBlock = 512;
@@ -293,9 +297,23 @@ private:
     float meanSqEnv = 0.0f;        // decaying mean square, tau ~300 ms
     float crestSmooth = 2.0f;      // crest factor, tau ~150 ms
 
-    // Buffers
+    // Scratch buffers, pre-sized to the fixed 512-sample internal
+    // chunk in the constructor: processBlock never allocates or
+    // resizes, whatever block size the host hands over (oversized
+    // blocks are chunked through non-owning views).
+    static constexpr int internalChunkSamples = 512;
     juce::AudioBuffer<float> dryCopy;
     juce::AudioBuffer<float> wetBuf;
+
+    // Cached dual-release coefficient table over charge q in [0,1],
+    // keyed by the exact relMs and sample rate it was built from.
+    // Rebuilt only when that key changes, with the identical
+    // formula and inputs as the previous per-chunk rebuild, so the
+    // coefficients -- and therefore the audio -- are bit-identical.
+    std::array<float, 512> envRelTable {};
+    float envRelTableRelMs = 0.0f;
+    float envRelTableSr = 0.0f;
+    bool envRelTableValid = false;
 
     std::atomic<bool> dirty { true };
     std::atomic<int> editorDot { 0 };

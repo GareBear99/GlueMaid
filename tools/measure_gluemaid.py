@@ -10,7 +10,15 @@ audio), static gain-reduction curve, attack/release timing, clip ceiling
 THD/aliasing, and block-size invariance. Results from the 2026-12-20 run
 are recorded in docs/MEASUREMENTS.md and docs/PAPER.md.
 """
+import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from presets import PRESETS  # noqa: E402
+# Argv guard before the numpy/pedalboard imports, so a wrong
+# invocation reports usage instead of an import traceback.
+if __name__ == "__main__" and len(sys.argv) not in (2, 3):
+    print("Usage: measure_gluemaid.py /path/to/GlueMaid.vst3 [music.wav]", file=sys.stderr)
+    sys.exit(2)
 import numpy as np
 from pedalboard import load_plugin
 
@@ -40,6 +48,10 @@ def render(path, audio, params=None, buffer_size=512):
 
 
 def main():
+    if len(sys.argv) not in (2, 3):
+        print("Usage: measure_gluemaid.py /path/to/GlueMaid.vst3 [music.wav]",
+              file=sys.stderr)
+        return 2
     path = sys.argv[1]
     plugin = load_plugin(path)
     print("# GlueMaid measurements\n")
@@ -57,7 +69,7 @@ def main():
     # --- parameter sweep on a loud sine ----------------------------------
     base = sine(amp_db=-3.0)
     tests = [
-        ("defaults", {}),
+        ("defaults (Init preset, every parameter explicit)", dict(PRESETS["Init"])),
         ("glue=0", {"glue": 0.0}),
         ("glue=100", {"glue": 100.0}),
         ("punch off", {"punch": False}),
@@ -127,7 +139,11 @@ def main():
     for freq in (1000.0, 10000.0):
         for clip in (True, False):
             audio = sine(freq=freq, amp_db=-6.0)
-            out = render(path, audio, {"glue": 0.0, "output_db": 12.0, "clip": clip,
+            out = render(path, audio, {"glue": 0.0, "punch": True,
+                                       "soft": False, "sc_hp_hz": 90.0,
+                                       "output_db": 12.0, "clip": clip,
+                                       "smart_glue": True, "crush": False,
+                                       "range_db": -70.0, "feedback": False,
                                        "mix": 100.0})
             seg = out[0, SR:SR + SR // 2].astype(np.float64)
             spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
@@ -173,4 +189,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

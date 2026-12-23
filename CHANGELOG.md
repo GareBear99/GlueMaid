@@ -1,25 +1,48 @@
-# Changelog
+# GlueMaid Lite Changelog
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
-All notable changes to GlueMaid are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
-project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to GlueMaid Lite (and planned GlueMaid+ (planned)
+terms where stated) are documented here. The format is adapted from
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — dated,
+grouped entries under a version heading, not a strict Keep a
+Changelog layout — and version numbers follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html) with
+pre-release suffixes. Headings use the exact git tag form.
 
-## [1.0.0-alpha] — 2026-12-21 to 2026-12-22, not released
+## [v1.0.0-alpha] — 2026-12-21 to 2026-12-22, unreleased (planned tag, not cut)
 
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
+### Final documentation pass (2026-12-22, unreleased)
+
+- Documentation-only consistency pass across README.md, CHANGELOG.md
+  and docs/*.md: Gatekeeper instructions corrected to the current
+  macOS settings names with full plug-in paths; Void Gold marked as
+  the first-Alpha bonus; GlueMaid+ (planned) and planned pricing
+  labelled throughout, with AAX only if pursued; exact ceiling
+  figures (-0.918 dBFS settled sample peak, -0.576 dBTP settled true
+  peak, -0.641 dBTP first isolated peak, -41.44 dBFS hard-drive worst
+  alias) and the moderate-drive alias stated as -42.92 dBFS
+  throughout; Ableton evidence bounded to AU/VST3 load, editor and
+  audible gain reduction with VST3 state save/reopen; download and
+  format tables qualified by operating system. No source, workflow
+  or website change, and no release.
+
+### Audit fixes (f4fd382, 2026-12-22, unreleased)
+
+- Audit fixes recorded at f4fd382, including the release-workflow
+  single-draft behaviour and measurement-harness syntax checks
+  described below. Earlier entries that described those behaviours
+  before they landed are corrected where they appear; no Alpha tag
+  or release resulted.
 
 The first Alpha, in preparation. Everything below, in the order it was
 built, is what leads to the planned Alpha. The Alpha is documented and
-measured but **not released yet**: AU and VST3 load and editor verified in Ableton
-Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); the
-signing decision and release approval remain; other hosts and Apple
-silicon verification are still wanted. The first Alpha includes
+measured but **not released yet**: AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted; the
+signing decision and release approval remain. The first Alpha includes
 matte white and warm, with Void Gold included as the bonus; in
 following releases Void Gold comes only with the full Maid
-suite. Pricing ($20 individual Plus / $99 suite / $50 holiday sale)
-is recorded as future suite terms only and is not an Alpha
+suite. Planned pricing ($20 individual Plus / $99 suite / $50 during holiday sales)
+is recorded as planned future suite terms only and is not an Alpha
 blocker. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
@@ -46,7 +69,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   same -41.44 dBFS / -0.576 dBTP instead of -21.94 dBFS /
   +0.229 dBTP. Moderate and low drive renders are bit-identical,
   all seven presets are bit-identical on hot programme, Mix 0
-  remains genuinely dry, and silence, huge-input and block-size
+  remains dry, and silence, huge-input and block-size
   behaviour are unchanged. Cost: hard drive becomes
   limiter-then-clip instead of pure clip, and 50 Hz hard-drive
   settled RMS falls 0.11 dB from envelope gain modulation.
@@ -69,13 +92,18 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   names the release workflow produces, including Standalone zips
   and SHA256SUMS files; "no tag" corrected to "no Alpha tag" (the
   April beta tags predate the current DSP and packaging).
-- The release workflow now attaches artefacts to a **draft**
-  pre-release only, so a tag can never publish by itself: the exact
-  artefacts must be downloaded fresh, checksum-verified and
-  load-checked, and publication remains a separate approved step.
-- CI and the release workflow syntax-check
-  `tools/measure_gluemaid.py` and `tools/measure_dsp_fixes.py`
-  (`tools/measure_alias_cap.py` is not syntax-checked in CI).
+- The release workflow attaches artefacts to a single **draft**
+  pre-release only (landed with the f4fd382 audit fixes; an earlier
+  draft of this entry described it before it landed), so a tag can
+  never publish by itself: the exact artefacts must be downloaded
+  fresh, checksum-verified and load-checked, and publication remains
+  a separate approved step. The workflow guard accepts exactly
+  `v1.0.0-alpha`.
+- CI and the release workflow syntax-check all three measurement
+  harnesses: `tools/measure_gluemaid.py`,
+  `tools/measure_dsp_fixes.py` and `tools/measure_alias_cap.py`
+  (an earlier draft of this entry wrongly stated the alias harness
+  was not syntax-checked).
   No Alpha tag, no release, no signing decision taken.
 
 ### Packaging finish (2026-12-22, not released)
@@ -94,12 +122,15 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   bundle seals, the VST3 manifest and minimum-OS per slice
   (x86_64 <= 10.15, arm64 <= 11.0); the release workflow runs the
   same verification before packaging.
-- AU and VST3 load and editor verified in Ableton Live on an Intel
-  Mac mini running macOS 15.8.1, with an audible gain-reduction
-  check on a copy of a set (CRUSH and Smart Glue engaged, Range
-  -11.3 dB, Mix 0 % genuinely dry with IN equal to OUT, latency
-  0 samples) and a project state save/reopen recalling Glue
-  82.87 %, SC HP 176.42 Hz, Mix 35.72 % and Range -11.3 dB.
+- AU and VST3 load, editor and audible gain reduction were verified
+  in Ableton Live on an Intel Mac mini running macOS 15.8.1
+  (2026-12-22), with an audible gain-reduction check on a copy of a
+  set (CRUSH and Smart Glue engaged, Range -11.3 dB, Mix 0 % dry
+  with IN equal to OUT, latency 0 samples). Project state
+  save/reopen was verified for the VST3 in that session, recalling
+  Glue 82.87 %, SC HP 176.42 Hz, Mix 35.72 % and Range -11.3 dB;
+  AU state save/reopen, other hosts and Apple silicon verification
+  are still wanted.
   Catalina host verification remains
   pending: no Catalina machine has run it yet.
 - `docs/SIGNING.md` records the exact Developer ID + notarization
@@ -149,8 +180,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - The feature-combination claim is bounded everywhere it appears: only
   for the specific free, standalone, zero-latency mix-bus-glue
   feature combination, on the researched comparison set, with the
-  benchmark's limitations; not best overall and not the best free
-  transparent compressor.
+  benchmark's limitations; not best overall.
 - Catalina and CI wording qualified: 10.15 is a deployment target
   and the workflows are defined configuration, not yet a verified
   Catalina host result or a green CI run on a published artefact.
@@ -195,7 +225,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard drive
   (relative alias unchanged), driven-level cost 0.25 dB, low
   drive bit-identical, latency still 0 samples (PAPER 4.11).
-- Mix 0 is genuinely dry: the Clip ceiling fades out over the
+- Mix 0 is dry: the Clip ceiling fades out over the
   bottom 5% of Mix (smoothstep), so a hot dry signal at Mix 0 is
   untouched even with Clip on (max difference from dry 0.265
   before, exactly 0 after); Mix 5% and above is bit-identical to
@@ -280,27 +310,27 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - **Theme direction recorded exactly.** Lite Alpha: matte white,
   warm, Void Gold. Void Gold full-suite only in following
   releases. BassMaid eventually gets a full gold plate; that
-  treatment goes on the second theme for Plus GlueMaid (planned,
+  treatment goes on the second theme for GlueMaid+ (planned) (
   not built, approval on stills before building).
 
 ### The Alpha, complete
 
-- **Feedback detector topology.** Switchable FEEDBACK button
-  (sixth uniform button, CRUSH still first), off by default and
+- **Feedback detector topology.** Switchable Feedback button
+  (fifth of the six uniform buttons, CRUSH still first), off by default and
   in every preset so the approved feedforward sound is unchanged.
   The detector senses the post-gain-reduction signal; static GR
   slope softens exactly from k=1-1/R to k/(1+k) (measured 0.611
   to 0.379, effective ratio 2.57 to 1.61 at Mix Bus Glue).
   Smart Glue steering reads equivalent feedforward GR so its
   density term does not collapse in feedback; CRUSH stays
-  feedforward; Range still caps applied GR exactly; stability
+  feedforward; Range still caps applied GR exactly at a settled setting (20 ms ramp while moving; CRUSH uncapped); stability
   measured at Glue 100 extremes across sample rates and block
   sizes, no oscillation, latency 0. Paper section 4.10.
 
 - **Range gain-reduction cap.** The Ableton/Cytomic Range control
   GlueMaid lacked, original implementation: -70 dB FULL (default
-  and every preset, approved sound unchanged) to 0 dB (no
-  main-path compression), fifth knob between Mix and Output,
+  and every preset, previous default sound unchanged) to 0 dB (no
+  main-path compression), fourth of the five knobs between Mix and Output,
   saved and automatable with a 20 ms cap ramp so automation
   cannot click. The cap bounds the main glue swing exactly —
   applied gain reduction never exceeds it at a settled setting —
@@ -344,8 +374,8 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   Glue is off.
 - **CRUSH first in the button panel**, above Punch, Soft, Clip,
   Feedback and Smart Glue, all six uniform (historical note: CRUSH
-  landed when the panel had five buttons; Feedback became the
-  sixth later in this same Alpha): a parallel crushed path blended
+  landed when the panel had five buttons; Feedback was added later
+  in this same Alpha as the fifth of the six buttons): a parallel crushed path blended
   underneath the main glue, measured denser on The Final Decree
   (RMS +0.86 dB, peak +0.57 dB, crest −0.29 dB).
 - **Live spectrum equalizer in Void Gold specifically.** In the
@@ -361,18 +391,16 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   10 kHz each peak in their own band, and silence sits at the
   −72 dB floor with no fake bars.
 - **Three dots.** Matte white first (black glass on the matte white theme
-  panel, the opening look), warm second (heated backdrop with the
+  panel, the fresh-instance opening look), warm second (heated backdrop with the
   glow in the back of the glass), Void Gold third (black void, gold
   cracks going by in depth, slow zap fed slowly by the sound),
   with Void Gold included in this first Alpha as the bonus.
 - **Seven factory presets** with host program support; CRUSH on only
   in Dark / Heavy Bus and Parallel Smash.
 - **Known limits.** No external sidechain, lookahead, full sidechain
-  EQ or AAX in Lite — those are GlueMaid+ roadmap items. Builds are
-  not yet code-signed or notarized. (Ableton Live AU/VST3 load,
-  editor, audible gain reduction and project state save/reopen were
-  verified later, on 2026-12-22; other hosts and Apple silicon
-  verification are still wanted.)
+  EQ or AAX in Lite — those are GlueMaid+ (planned) roadmap items,
+  with AAX only if pursued. Builds are
+  not yet code-signed or notarized. (AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.)
 
 ### Changed — Smart Glue audit and pattern meter
 - **Smart Glue utilization and hindrance audit.** Smart Glue was
@@ -388,7 +416,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   Final measurements showed firmer steady/dense glue with higher RMS,
   eased punchy gain reduction with the hit peak preserved, silence left
   silent, and no measured toggle click, stereo damage, ceiling breach,
-  level-matched aliasing increase, latency or CPU cost. Full numbers are
+  level-matched aliasing increase beyond 0.12 dB relative to the fundamental, latency or CPU cost. Full numbers are
   in docs/BENCHMARK.md and docs/PAPER.md.
 - **Equalizer restricted to Void Gold, pattern meter a bit lower.**
   The live spectrum equalizer now plays only in the Void Gold
@@ -412,44 +440,18 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   Glue off it greys out and reads N/A instead of a live
   classification.
 
-### Added
-- **CRUSH button, first in the button panel** (above Punch, Soft,
-  Clip and Smart Glue; all five uniform). A genuine parallel-crush
-  DSP path: the same stereo-linked detector feeds a second path
-  with threshold 14 dB lower, 1.2 ms attack, 90 ms release, ratio
-  3× nominal, clamped to 6:1–12:1 (2×–5× in fact), 3 dB knee and controlled
-  +9 dB makeup, blended underneath the main glued path with a
-  ~120 ms ramp so toggling never clicks. Phase-coherent and zero
-  latency; summed before the existing ceiling. With Smart Glue on
-  the continuous pattern terms adapt the blend within 0.20–0.49; with
-  Smart Glue off it is a fixed 0.36 recipe. Off by default and in
-  most presets; on in Dark / Heavy Bus and Parallel Smash.
-  Measured on the same 14 s Final Decree stretch (Mix Bus Glue):
-  RMS −15.69 → −14.83 dBFS (+0.86 dB), peak −4.14 → −3.57 dBFS
-  (+0.57 dB), crest 11.55 → 11.26 dB — denser, not merely louder,
-  and nowhere near clipping.
-- **Smart Glue** is a real saved parameter (on by default, in the
-  factory presets): the pattern analyzer under the button panel
-  shows the real gain-reduction pattern of the last ~4.5 seconds
-  and classifies it (steady, punchy, dense, sparse, silent) from
-  crest factor, transient density and gain-reduction rhythm
-  regularity, and Smart Glue adapts the DSP to that same pattern
-  within bounded limits — steady, dense material gets a lower
-  threshold, firmer ratio, narrower knee, faster timing and up
-  to +2 dB more makeup inside the +7 dB total cap; punchy, sparse material gets the
-  opposite so transients stay alive. The amount ramps over
-  ~120 ms so toggling never steps the sound. The first dot selects
-  the matte white theme.
-- **Void Gold theme on the third dot.** The dots under the
-  visualizer's left corner are now three, in order: matte white (black
-  glass on the matte white theme panel, the opening look), warm (heated
-  backdrop with the glow in the back of the glass), and Void Gold
-  — black void panel with gold cracks going by through the
-  backdrop in four depth layers, a slow zap travelling along each
-  crack like frozen lightning, its brightness and the crack
-  travel fed slowly by the sound. Selection ring follows dot
-  order in the original gold; clicking the first or second dot
-  returns to the matte white theme. DSP and parameters unchanged.
+### Added — earlier increments (canonical summary above)
+
+The CRUSH button, Smart Glue and the Void Gold third dot were added
+in earlier increments of this Alpha; their canonical description,
+measured figures and current bounds are in "The Alpha, complete"
+above and are not repeated here. In brief: CRUSH is first in the
+button panel with the Smart-adapted blend in the formula-reachable
+0.26–0.49 range (0.36 fixed with Smart Glue off); Smart Glue is a
+saved parameter, on by default, steering within the bounds in
+PAPER.md Section 4.3, with the first dot selecting the matte white
+theme; and Void Gold on the third dot is included in this first
+Alpha as the bonus, with matte white first and warm second.
 
 ### Changed — editor, ceiling and robustness (earlier in the Alpha)
 - **Pattern meter placement.** The pattern analyzer meter sits
@@ -471,7 +473,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   latency — zero latency is the ruling).
 - **Robustness.** Non-finite input samples can no longer poison the
   detector state; oversized host blocks are processed in chunks so
-  the audio thread never allocates; sidechain high-pass runs
+  the audio thread allocates nothing in steady state after `prepareToPlay`; sidechain high-pass runs
   in double precision so its corner holds at 192 kHz.
 - **Lock-free audio/UI, FreeEQ8 style.** Metering is a triple-buffered
   atomic snapshot (coherent frame, never torn) plus an SPSC ring carrying
@@ -489,15 +491,15 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   of the toggle button box uses the same balanced vertical gold
   gradient instead of the earlier diagonal specular, so no edge of the
   box reads hotter than the rest of the paneling.
-- **Editor sizing.** The editor now opens at 960x625 and resizes from
-  800x521 to 1440x938, and the layout scales proportionally with
+- **Editor sizing.** The editor now opens at 960×625 and resizes from
+  800×521 to 1440×938, and the layout scales proportionally with
   window size instead of using fixed pixel heights, so the approved
   panel is the panel at every size. Remaining diagonal gold
   gradients (header plaque, knob bezels, button plates) now use the
   balanced vertical treatment, GR AVG reads a true slow average, and
   the preset selector follows host program changes.
 
-## [0.2.0-beta.1] — 2026-12-20
+## [v0.2.0-beta.1] — 2026-12-20
 
 ### Fixed
 - **Silent/frozen first playback.** The Mix, Output and makeup smoothers
@@ -527,8 +529,8 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - Parameter units (%, Hz, dB) for host automation displays.
 - Editor: resizable, gain-reduction bar meter, tooltips, unit readouts,
   Maid Audio branding.
-- Reproducible build: JUCE pinned to 8.0.0 via FetchContent when no local
-  JUCE is supplied; C++20; version numbers aligned (0.2.0).
+- Build: JUCE fetched by the mutable 8.0.0 tag via FetchContent when no local
+  JUCE is supplied (no hash verified; a local checkout is not version-checked); C++20; version numbers aligned (0.2.0).
 - Linux and Windows CI jobs beside the universal macOS job.
 - `docs/PAPER.md` — design paper with DSP mathematics, literature review
   and measurements; `tools/measure_gluemaid.py` — pedalboard measurement
@@ -538,7 +540,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - README rewritten with controls, presets, install and build instructions;
   licence section now matches the shipped MIT LICENSE.
 
-## [0.1.0-beta.1] — 2026-04-23
+## [v0.1.0-beta.1] — 2026-04-23
 
 ### Added
 - Universal (arm64 + x86_64) macOS VST3 + AU + Standalone CI build

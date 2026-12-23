@@ -1,10 +1,9 @@
-# GlueMaid — Technical Audit
+# GlueMaid Lite — Technical Audit
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 Scope: GlueMaid release baseline. The 1.0.0 Alpha is **not released
 yet** (no published builds).
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
 ## Source layout
 - `GlueMaidJUCE/Source/PluginProcessor.{h,cpp}` — audio processor, parameter
@@ -27,8 +26,8 @@ yet** (no published builds).
 ## Current state (1.0.0 Alpha, 2026-12-22)
 - Editor: GLUEMAID LITE title (LITE translucent grey), matte white theme
   panel, balanced gold gloss trim and knob bezels, boxed MAID
-  wordmark, cyber-angle toggle box; 960x625 default, resizable
-  800x521 to 1440x938. Five knobs (Glue, SC HP, Mix, Range, Output),
+  wordmark, cyber-angle toggle box; 960×625 default, resizable
+  800×521 to 1440×938. Five knobs (Glue, SC HP, Mix, Range, Output),
   six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue).
   Selected dot persists in state; Range typed entry accepts
   FULL / -6 / -6 dB; pattern/spectrum/readouts decay when no new
@@ -42,7 +41,7 @@ yet** (no published builds).
   ceiling is retired. Range makeup scales to zero at Range 0 (full
   at a 3 dB cap), driven 9970 Hz hard-drive worst alias -41.44 dBFS,
   settled sample peak -0.918 dBFS, settled true peak -0.576 dBTP and
-  first isolated peak -0.641 dBTP, and Mix 0 is genuinely dry with the ceiling faded
+  first isolated peak -0.641 dBTP, and Mix 0 is dry with the ceiling faded
   out over the bottom 5% of Mix; both measured before/after on
   2026-12-22 (docs/MEASUREMENTS.md).
 - Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
@@ -54,7 +53,7 @@ yet** (no published builds).
   N/A when Smart Glue is off; three dots (matte white, warm, Void
   Gold), with Void Gold included in this first Alpha as the bonus.
 - Packaged builds carry only an ad-hoc seal and are not Developer ID
-  signed or notarized; the Alpha is not released. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted.
+  signed or notarized; the Alpha is not released. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
   GlueMaid Lite free and
   standalone, keeping Range, Feedback and dual release.
 
@@ -77,9 +76,9 @@ The switch is the GLUEMAID_PLUS build flag (CMake option, default
 off); today it gates only that dot-dependent title spot, and no
 Plus build ships until real Plus features exist.
 
-Planned future suite terms: individual Plus plugins
-$20 USD, the complete Maid suite $99 USD, and the suite on sale for
-$50 USD every holiday. Pricing, pickup and payment are not Alpha
+Planned pricing (future suite terms): individual Plus plugins
+$20 USD, the complete Maid suite $99 USD, and the suite $50 USD
+during holiday sales. Planned pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
@@ -94,14 +93,16 @@ universal AU + VST3 + Standalone build that verifies every bundle's
 code-signature seal, the VST3 moduleinfo.json manifest, and the
 minimum-OS field per slice (x86_64 <= 10.15, arm64 <= 11.0); the
 README build badge reports that workflow. `.github/workflows/build.yml`
-runs on any `v*` tag (or manual dispatch) with the same macOS
+runs only for the exact `v1.0.0-alpha` tag (guard derived from the
+CMake version; manual dispatch must supply that same tag, and any
+other tag is refused) with the same macOS
 verification before packaging, and attaches its artefacts to a
 **draft** GitHub pre-release only: nothing is published until the
 draft artefacts are downloaded fresh, their checksums verified,
 the universal build load-checked on the Mac, and the exact
 artefact approved. Until then, no published release artefact is
 claimed:
-- macOS (`macos-14`): universal arm64 + x86_64 VST3 + AU + Standalone,
+- macOS (`macos-26` in both push CI and the release workflow): universal arm64 + x86_64 VST3 + AU + Standalone,
   slices checked with `lipo -info`, seals and manifest verified, then
   zipped with SHA256 checksums for the GitHub Release.
 - Linux (`ubuntu-24.04`): VST3 + Standalone, zipped. A local Linux
@@ -110,11 +111,15 @@ claimed:
 - Windows (`windows-2022`): VST3 + Standalone, zipped.
 
 ## Standards
-GlueMaid is built with JUCE 8.0.0 (C++20) and targets VST3 / AU /
-Standalone on macOS (universal binary, 10.15 Catalina deployment
-target on Intel, 11 or later on Apple silicon, minimum-OS verified
-in CI, no GPU requirement; Catalina host verification pending),
-Windows and Linux. The DSP is self-contained and uses
+GlueMaid Lite is a C++20 JUCE plugin; the default build fetches JUCE
+by the mutable 8.0.0 tag (no hash verified; a local checkout supplied
+with `-DJUCE_PATH=` is not version-checked, and the core measurements
+in MEASUREMENTS.md used a local JUCE 8.0.5 checkout). It targets
+VST3 / AU / Standalone on macOS (universal binary, 10.15 Catalina
+deployment target on Intel, 11 or later on Apple silicon, minimum-OS
+verified in CI, no GPU requirement; Catalina host verification
+pending), Windows (minimum version not established; unsigned) and
+Linux (minimum distribution / glibc floor not established; unsigned). The DSP is self-contained and uses
 `juce::dsp` where applicable. Parameter IDs and defaults are stable across
 versions so sessions restore identically; state is APVTS XML including the
 current factory program.

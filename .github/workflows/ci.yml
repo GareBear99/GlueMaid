@@ -9,25 +9,35 @@ on:
 permissions:
   contents: read
 
+# All actions are pinned by commit SHA (the tag each SHA was
+# resolved from is in the trailing comment; SHAs verified with
+# git ls-remote against the action repositories).
+
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Lock-free stress test
         run: |
           g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
           /tmp/lockfree_test
+      - name: Lock-free stress test under ThreadSanitizer
+        run: |
+          g++ -std=c++20 -O1 -g -fsanitize=thread -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test_tsan
+          /tmp/lockfree_test_tsan
       - name: Measurement harness syntax
-        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py tools/measure_alias_cap.py
+        run: python3 -m py_compile tools/presets.py tools/check_plugin.py tools/measure_gluemaid.py tools/measure_dsp_fixes.py tools/measure_alias_cap.py
 
   build-linux:
     needs: test
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -54,11 +64,26 @@ jobs:
             file "$f" | grep -q 'x86-64' || { echo "FAIL: $f is not x86-64"; exit 1; }
             echo "Highest GLIBC_ symbol versions required by $f:"
             objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 3 || true
+            echo "=== ldd $f ==="
+            ldd "$f"
+            if ldd "$f" | grep -q 'not found'; then
+              echo "FAIL: $f has unresolved shared-library dependencies"; exit 1
+            fi
           done
+      - name: Plug-in assert harness (pedalboard, Linux VST3)
+        # Latency 0, impulse at sample 0, Mix 0 bit-dry, hard-drive
+        # alias <= -41 dBFS, presets finite; nonzero exit on any
+        # violation. --require-pedalboard makes a missing harness a
+        # failure here instead of the local graceful skip.
+        run: |
+          python3 -m venv /tmp/gluemaid-venv
+          /tmp/gluemaid-venv/bin/pip install --quiet pedalboard
+          /tmp/gluemaid-venv/bin/python tools/check_plugin.py --require-pedalboard build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3
 
   build-macos:
     needs: test
     runs-on: macos-26
+    timeout-minutes: 60
     env:
       # JUCE passes the deployment target through to its juceaide
       # host-tool bootstrap; juceaide is not shipped. The plugin
@@ -66,9 +91,18 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "10.15"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Clone JUCE 8.0.0
-        run: git clone --depth 1 --branch 8.0.0 https://github.com/juce-framework/JUCE.git JUCE
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Clone JUCE at the pinned 8.0.0 commit and verify it
+        # Pinned to the exact commit the 8.0.0 tag points at
+        # (verified with git ls-remote), fetched by SHA and
+        # asserted with rev-parse -- not trusted from a tag name.
+        run: |
+          git init -q JUCE
+          git -C JUCE remote add origin https://github.com/juce-framework/JUCE.git
+          git -C JUCE fetch --depth 1 origin 61a03097ec9e01693c87ac71935e97b9714cff1a
+          git -C JUCE checkout -q --detach FETCH_HEAD
+          test "$(git -C JUCE rev-parse HEAD)" = "61a03097ec9e01693c87ac71935e97b9714cff1a" || { echo "FAIL: JUCE HEAD is $(git -C JUCE rev-parse HEAD), not the pinned 8.0.0 commit"; exit 1; }
+          echo "JUCE pinned commit verified: $(git -C JUCE rev-parse HEAD)"
       - name: Install CMake
         run: brew install cmake
       - name: Configure (universal, Catalina deployment target)
@@ -116,3 +150,51 @@ jobs:
             echo "=== $b ==="
             codesign --verify --deep --strict --verbose=2 "$b"
           done
+
+  build-windows:
+    needs: test
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Configure (JUCE 8.0.0 via FetchContent, explicit x64)
+        run: cmake -S GlueMaidJUCE -B build -A x64 -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target GlueMaid_VST3 -j
+          cmake --build build --config Release --target GlueMaid_Standalone -j
+      - name: Verify x86_64 (PE machine type) architecture
+        shell: pwsh
+        run: |
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "FAIL: runner arch is $env:PROCESSOR_ARCHITECTURE, not AMD64" }
+          function Assert-Amd64($path) {
+            $bytes = [System.IO.File]::ReadAllBytes($path)
+            $peOffset = [System.BitConverter]::ToInt32($bytes, 0x3c)
+            $machine = [System.BitConverter]::ToUInt16($bytes, $peOffset + 4)
+            Write-Host "$path PE machine: 0x$($machine.ToString('x4'))"
+            if ($machine -ne 0x8664) { throw "FAIL: $path is not x86_64 (PE machine 0x$($machine.ToString('x4')))" }
+          }
+          $vst3 = Get-ChildItem -Recurse build/GlueMaid_artefacts/Release/VST3 -Filter *.vst3 -File | Select-Object -First 1
+          if (-not $vst3) { throw "FAIL: no VST3 binary found" }
+          Assert-Amd64 $vst3.FullName
+          Assert-Amd64 (Resolve-Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe).Path
+      - name: Assert static MSVC runtime (dumpbin /dependents, no VCRUNTIME)
+        # CMake selects the static runtime (MultiThreaded); prove it
+        # from the produced binaries: neither may import the Visual
+        # C++ redistributable DLLs.
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "FAIL: could not locate Visual Studio via vswhere" }
+          $dumpbin = Get-ChildItem "$vsPath\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          if (-not $dumpbin) { throw "FAIL: dumpbin.exe not found under $vsPath" }
+          $vst3 = Get-ChildItem -Recurse build/GlueMaid_artefacts/Release/VST3 -Filter *.vst3 -File | Select-Object -First 1
+          foreach ($bin in @($vst3.FullName, (Resolve-Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe).Path)) {
+            Write-Host "=== dumpbin /dependents $bin ==="
+            $deps = & $dumpbin.FullName /dependents $bin
+            $deps | Write-Host
+            if ($deps -match 'VCRUNTIME|MSVCP') { throw "FAIL: $bin imports the Visual C++ redistributable (dynamic MSVC runtime)" }
+          }
+          Write-Host "Static MSVC runtime verified: no VCRUNTIME/MSVCP imports."

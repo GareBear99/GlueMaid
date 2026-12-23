@@ -2,13 +2,25 @@
 """Before/after measurement for the pre-shaper drive cap (2026-12-22).
 
 Usage: measure_alias_cap.py BEFORE.vst3 AFTER.vst3
-The cap applies g = min(1, 1.26/envelope) before the ADAA ceiling
-waveshaper (PAPER 4.11), so excess drive never squares off.
+The cap applies g = min(1, 1.26/clipEnv) before the ADAA ceiling
+waveshaper (PAPER 4.11), where clipEnv is the stereo-linked
+peak-hold envelope (instant attack, 10 ms release) of the
+pre-ceiling magnitude, including the current sample -- not the
+instantaneous magnitude. The scaled sample reaching the shaper is
+therefore at most 1.26, so excess drive never squares off.
 Renders identical signals through both builds (pedalboard, 48 kHz).
 True peak: 16x FFT sinc interpolation (offline only). Alias: 16384
 Hann FFT after 0.5 s skip, worst bin outside fundamental +/- 3 bins.
 """
+import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from presets import DRIVE, PRESETS  # noqa: E402
+# Argv guard before the numpy/pedalboard imports, so a wrong
+# invocation reports usage instead of an import traceback.
+if __name__ == "__main__" and len(sys.argv) != 3:
+    print("Usage: measure_alias_cap.py BEFORE.vst3 AFTER.vst3", file=sys.stderr)
+    sys.exit(2)
 import numpy as np
 from pedalboard import load_plugin
 
@@ -69,20 +81,14 @@ def maxdiff(a, b):
                                 - np.asarray(b, np.float64))))
 
 
-PRESETS = {
-    "Init":            dict(glue=40, punch=True,  soft=False, sc_hp_hz=90,  mix=100, output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Gentle Cohesion": dict(glue=25, punch=False, soft=True,  sc_hp_hz=70,  mix=100, output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Mix Bus Glue":    dict(glue=45, punch=True,  soft=False, sc_hp_hz=100, mix=100, output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Drum Bus Tight":  dict(glue=60, punch=True,  soft=False, sc_hp_hz=120, mix=85,  output_db=0, clip=True,  smart_glue=True,  crush=False, range_db=-70, feedback=False),
-    "Dark / Heavy Bus": dict(glue=55, punch=True, soft=False, sc_hp_hz=110, mix=90,  output_db=0, clip=True,  smart_glue=True,  crush=True,  range_db=-70, feedback=False),
-    "Parallel Smash":  dict(glue=85, punch=True,  soft=False, sc_hp_hz=90,  mix=35,  output_db=0, clip=True,  smart_glue=True,  crush=True,  range_db=-70, feedback=False),
-    "Soft Vintage":    dict(glue=50, punch=False, soft=True,  sc_hp_hz=60,  mix=100, output_db=0, clip=False, smart_glue=False, crush=False, range_db=-70, feedback=False),
-}
 
-DRIVE = dict(glue=0, smart_glue=False, clip=True, output_db=12.0, mix=100.0)
 
 
 def main():
+    if len(sys.argv) != 3:
+        print("Usage: measure_alias_cap.py BEFORE.vst3 AFTER.vst3",
+              file=sys.stderr)
+        return 2
     before, after = sys.argv[1], sys.argv[2]
     builds = [("before", before), ("after", after)]
     p = load_plugin(after)
@@ -160,9 +166,10 @@ def main():
         print(f"impulse {name}: first nonzero at {nz[0] if len(nz) else None} (input at 100)")
     hot = sine(9970, 1.0, 0.99)
     for name, path in builds:
-        out = render(path, hot, dict(glue=100, crush=True, feedback=True, clip=True,
-                                     smart_glue=True, mix=0.0, output_db=0.0,
-                                     range_db=-70.0))
+        out = render(path, hot, dict(glue=100, punch=True, soft=False,
+                                     sc_hp_hz=90, crush=True, feedback=True,
+                                     clip=True, smart_glue=True, mix=0.0,
+                                     output_db=0.0, range_db=-70.0))
         print(f"mix0 crush+feedback+glue100 {name}: maxdiffVsDry {maxdiff(out, hot):.3e}")
     sil = np.zeros((2, SR), np.float32)
     out = render(after, sil, PRESETS["Mix Bus Glue"])
@@ -177,4 +184,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

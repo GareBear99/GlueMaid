@@ -16,6 +16,17 @@ on:
 permissions:
   contents: read
 
+# One release build per tag at a time, queued never cancelled: a
+# second dispatch for the same tag must not race the first into
+# creating duplicate drafts or split artefact sets.
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+# All actions are pinned by commit SHA (the tag each SHA was
+# resolved from is in the trailing comment; SHAs verified with
+# git ls-remote against the action repositories).
+
 env:
   # Versioned artefact names come from the tag being built, whether
   # it arrived as a tag push or as the manual-dispatch input.
@@ -24,9 +35,10 @@ env:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Checkout (requested tag on manual dispatch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.tag || github.ref }}
       - name: Tag must match the CMake version (Alpha guard)
@@ -58,20 +70,30 @@ jobs:
           g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
           /tmp/lockfree_test
       - name: Measurement harness syntax
-        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py tools/measure_alias_cap.py
+        run: python3 -m py_compile tools/presets.py tools/check_plugin.py tools/measure_gluemaid.py tools/measure_dsp_fixes.py tools/measure_alias_cap.py
 
   build-macos:
     needs: test
     runs-on: macos-26
+    timeout-minutes: 60
     env:
       MACOSX_DEPLOYMENT_TARGET: "10.15"
     steps:
       - name: Checkout (requested tag on manual dispatch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.tag || github.ref }}
-      - name: Clone JUCE 8.0.0
-        run: git clone --depth 1 --branch 8.0.0 https://github.com/juce-framework/JUCE.git JUCE
+      - name: Clone JUCE at the pinned 8.0.0 commit and verify it
+        # Pinned to the exact commit the 8.0.0 tag points at
+        # (verified with git ls-remote), fetched by SHA and
+        # asserted with rev-parse -- not trusted from a tag name.
+        run: |
+          git init -q JUCE
+          git -C JUCE remote add origin https://github.com/juce-framework/JUCE.git
+          git -C JUCE fetch --depth 1 origin 61a03097ec9e01693c87ac71935e97b9714cff1a
+          git -C JUCE checkout -q --detach FETCH_HEAD
+          test "$(git -C JUCE rev-parse HEAD)" = "61a03097ec9e01693c87ac71935e97b9714cff1a" || { echo "FAIL: JUCE HEAD is $(git -C JUCE rev-parse HEAD), not the pinned 8.0.0 commit"; exit 1; }
+          echo "JUCE pinned commit verified: $(git -C JUCE rev-parse HEAD)"
       - name: Install CMake
         run: brew install cmake
       - name: Configure
@@ -120,14 +142,48 @@ jobs:
             codesign --verify --deep --strict --verbose=2 "$b"
           done
       - name: Package versioned zips + checksums
+        # Each zip is staged with the MIT LICENSE and the
+        # third-party notices alongside the bundle, and zipped
+        # with -y so bundle symlinks are stored as symlinks, not
+        # dereferenced copies.
         run: |
           mkdir -p dist
-          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-VST3-macOS-universal.zip" GlueMaid.vst3)
-          (cd build/GlueMaid_artefacts/Release/AU && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-AU-macOS-universal.zip" GlueMaid.component)
-          (cd build/GlueMaid_artefacts/Release/Standalone && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-Standalone-macOS-universal.zip" GlueMaid.app)
+          stage_zip() {
+            # $1 = staging dir, $2 = bundle path, $3 = zip name
+            rm -rf "$1" && mkdir -p "$1"
+            cp -RP "$2" "$1/"  # -P: keep bundle symlinks as symlinks
+            cp LICENSE GlueMaidJUCE/THIRD_PARTY_NOTICES.md "$1/"
+            (cd "$1" && zip -ry "../../dist/$3" .)
+          }
+          stage_zip dist/stage-vst3 build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 "GlueMaid-${RELEASE_TAG}-VST3-macOS-universal.zip"
+          stage_zip dist/stage-au build/GlueMaid_artefacts/Release/AU/GlueMaid.component "GlueMaid-${RELEASE_TAG}-AU-macOS-universal.zip"
+          stage_zip dist/stage-standalone "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app" "GlueMaid-${RELEASE_TAG}-Standalone-macOS-universal.zip"
+          rm -rf dist/stage-vst3 dist/stage-au dist/stage-standalone
           (cd dist && shasum -a 256 *.zip > "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt" && cat "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt")
+      - name: Re-verify the packaged macOS zips (unzip, seals, manifest, licences)
+        # Verify what actually ships, not just the build tree: unzip
+        # each archive fresh and re-check the bundle seals and the
+        # VST3 moduleinfo.json inside the extracted copy.
+        run: |
+          rm -rf /tmp/gluemaid-zip-verify && mkdir -p /tmp/gluemaid-zip-verify
+          for zip in dist/GlueMaid-${RELEASE_TAG}-VST3-macOS-universal.zip \
+                     dist/GlueMaid-${RELEASE_TAG}-AU-macOS-universal.zip \
+                     dist/GlueMaid-${RELEASE_TAG}-Standalone-macOS-universal.zip; do
+            echo "=== $zip ==="
+            unzip -l "$zip" | grep -q ' LICENSE$' || { echo "FAIL: $zip has no LICENSE"; exit 1; }
+            unzip -l "$zip" | grep -q ' THIRD_PARTY_NOTICES.md$' || { echo "FAIL: $zip has no THIRD_PARTY_NOTICES.md"; exit 1; }
+            dest="/tmp/gluemaid-zip-verify/$(basename "$zip" .zip)"
+            mkdir -p "$dest" && unzip -q "$zip" -d "$dest"
+            test -f "$dest/LICENSE" && test -f "$dest/THIRD_PARTY_NOTICES.md"
+            for bundle in "$dest"/GlueMaid.vst3 "$dest"/GlueMaid.component "$dest"/GlueMaid.app; do
+              [ -d "$bundle" ] || continue
+              codesign --verify --deep --strict --verbose=2 "$bundle"
+            done
+          done
+          test -f "/tmp/gluemaid-zip-verify/GlueMaid-${RELEASE_TAG}-VST3-macOS-universal/GlueMaid.vst3/Contents/Resources/moduleinfo.json" || { echo "FAIL: packaged VST3 has no moduleinfo.json"; exit 1; }
+          echo "Packaged macOS zips re-verified: seals, moduleinfo.json, LICENSE, notices."
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: GlueMaid-${{ env.RELEASE_TAG }}-macos-universal
           path: dist/*
@@ -136,9 +192,10 @@ jobs:
   build-linux:
     needs: test
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Checkout (requested tag on manual dispatch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.tag || github.ref }}
       - name: Install dependencies
@@ -170,17 +227,38 @@ jobs:
             echo "Highest GLIBC_ symbol versions required by $f:"
             objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 3 || true
           done
+          for f in "$so" build/GlueMaid_artefacts/Release/Standalone/GlueMaid; do
+            echo "=== ldd $f ==="
+            ldd "$f"
+            if ldd "$f" | grep -q 'not found'; then
+              echo "FAIL: $f has unresolved shared-library dependencies"; exit 1
+            fi
+          done
           echo "Built on ubuntu-24.04 (glibc 2.39 runner). Minimum supported" >> "$GITHUB_STEP_SUMMARY"
           echo "Linux distribution / glibc floor: NOT established below the" >> "$GITHUB_STEP_SUMMARY"
           echo "highest GLIBC_ symbol version printed in this step's log." >> "$GITHUB_STEP_SUMMARY"
       - name: Package versioned zips + checksums
+        # Each zip is staged with the MIT LICENSE and the
+        # third-party notices alongside the plug-in/binary, and
+        # zipped with -y so symlinks are stored as symlinks.
         run: |
           mkdir -p dist
-          (cd build/GlueMaid_artefacts/Release/VST3 && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-VST3-Linux-x86_64.zip" GlueMaid.vst3)
-          (cd build/GlueMaid_artefacts/Release/Standalone && zip -r "../../../../../dist/GlueMaid-${RELEASE_TAG}-Standalone-Linux-x86_64.zip" GlueMaid)
+          stage_zip() {
+            rm -rf "$1" && mkdir -p "$1"
+            cp -RP "$2" "$1/"  # -P: keep bundle symlinks as symlinks
+            cp LICENSE GlueMaidJUCE/THIRD_PARTY_NOTICES.md "$1/"
+            (cd "$1" && zip -ry "../../dist/$3" .)
+          }
+          stage_zip dist/stage-vst3 build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 "GlueMaid-${RELEASE_TAG}-VST3-Linux-x86_64.zip"
+          stage_zip dist/stage-standalone build/GlueMaid_artefacts/Release/Standalone/GlueMaid "GlueMaid-${RELEASE_TAG}-Standalone-Linux-x86_64.zip"
+          rm -rf dist/stage-vst3 dist/stage-standalone
+          for zip in dist/*.zip; do
+            unzip -l "$zip" | grep -q ' LICENSE$' || { echo "FAIL: $zip has no LICENSE"; exit 1; }
+            unzip -l "$zip" | grep -q ' THIRD_PARTY_NOTICES.md$' || { echo "FAIL: $zip has no THIRD_PARTY_NOTICES.md"; exit 1; }
+          done
           (cd dist && sha256sum *.zip > "GlueMaid-${RELEASE_TAG}-Linux-SHA256SUMS.txt" && cat "GlueMaid-${RELEASE_TAG}-Linux-SHA256SUMS.txt")
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: GlueMaid-${{ env.RELEASE_TAG }}-linux-x86_64
           path: dist/*
@@ -189,9 +267,10 @@ jobs:
   build-windows:
     needs: test
     runs-on: windows-2022
+    timeout-minutes: 60
     steps:
       - name: Checkout (requested tag on manual dispatch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.tag || github.ref }}
       - name: Configure (JUCE 8.0.0 via FetchContent, explicit x64)
@@ -217,16 +296,51 @@ jobs:
           if (-not $vst3) { throw "FAIL: no VST3 binary found" }
           Assert-Amd64 $vst3.FullName
           Assert-Amd64 (Resolve-Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe).Path
+      - name: Assert static MSVC runtime (dumpbin /dependents, no VCRUNTIME)
+        # CMake selects the static runtime (MultiThreaded); prove it
+        # from the produced binaries: neither may import the Visual
+        # C++ redistributable DLLs.
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "FAIL: could not locate Visual Studio via vswhere" }
+          $dumpbin = Get-ChildItem "$vsPath\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          if (-not $dumpbin) { throw "FAIL: dumpbin.exe not found under $vsPath" }
+          $vst3 = Get-ChildItem -Recurse build/GlueMaid_artefacts/Release/VST3 -Filter *.vst3 -File | Select-Object -First 1
+          foreach ($bin in @($vst3.FullName, (Resolve-Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe).Path)) {
+            Write-Host "=== dumpbin /dependents $bin ==="
+            $deps = & $dumpbin.FullName /dependents $bin
+            $deps | Write-Host
+            if ($deps -match 'VCRUNTIME|MSVCP') { throw "FAIL: $bin imports the Visual C++ redistributable (dynamic MSVC runtime)" }
+          }
+          Write-Host "Static MSVC runtime verified: no VCRUNTIME/MSVCP imports."
       - name: Package versioned zips + checksums
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 -DestinationPath "dist/GlueMaid-$env:RELEASE_TAG-VST3-Windows-x86_64.zip"
-          Compress-Archive -Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe -DestinationPath "dist/GlueMaid-$env:RELEASE_TAG-Standalone-Windows-x86_64.zip"
+          # Each zip is staged with the MIT LICENSE and the
+          # third-party notices alongside the plug-in/binary.
+          foreach ($stage in @('dist/stage-vst3', 'dist/stage-standalone')) {
+            if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+            New-Item -ItemType Directory -Force $stage | Out-Null
+            Copy-Item LICENSE, GlueMaidJUCE/THIRD_PARTY_NOTICES.md $stage
+          }
+          Copy-Item -Recurse build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 dist/stage-vst3/
+          Copy-Item build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe dist/stage-standalone/
+          Compress-Archive -Path dist/stage-vst3/* -DestinationPath "dist/GlueMaid-$env:RELEASE_TAG-VST3-Windows-x86_64.zip"
+          Compress-Archive -Path dist/stage-standalone/* -DestinationPath "dist/GlueMaid-$env:RELEASE_TAG-Standalone-Windows-x86_64.zip"
+          Remove-Item -Recurse -Force dist/stage-vst3, dist/stage-standalone
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($zip in Get-ChildItem dist/*.zip) {
+            $names = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName).Entries.FullName
+            if ($names -notcontains 'LICENSE') { throw "FAIL: $($zip.Name) has no LICENSE" }
+            if ($names -notcontains 'THIRD_PARTY_NOTICES.md') { throw "FAIL: $($zip.Name) has no THIRD_PARTY_NOTICES.md" }
+          }
           Get-ChildItem dist/*.zip | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content "dist/GlueMaid-$env:RELEASE_TAG-Windows-SHA256SUMS.txt"
           Get-Content "dist/GlueMaid-$env:RELEASE_TAG-Windows-SHA256SUMS.txt"
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: GlueMaid-${{ env.RELEASE_TAG }}-windows-x86_64
           path: dist/*
@@ -240,11 +354,12 @@ jobs:
   collect-release:
     needs: [build-macos, build-linux, build-windows]
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
       - name: Download all OS artefacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: GlueMaid-${{ env.RELEASE_TAG }}-*
           path: dist
@@ -280,7 +395,7 @@ jobs:
             sha256sum -c "$sums"
           done
       - name: Create the single draft release with all 10 artefacts
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*

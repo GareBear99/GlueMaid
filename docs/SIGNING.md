@@ -1,6 +1,6 @@
-# Signing, notarization and the JUCE licence election
+# GlueMaid Lite — Signing, notarization and the JUCE licence election
 
-[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 Status at 2026-12-22: GlueMaid 1.0.0 Alpha is **not released**, no
 Alpha tag has been cut (the April beta tags predate the current
@@ -25,16 +25,17 @@ Exactly one of these two routes ships the Alpha:
    developer's component.
 2. **Ship the ad-hoc-sealed Alpha as-is**, with explicit Gatekeeper
    instructions in the release notes. The instructions must be the
-   current ones: right-click → Open was removed in macOS 15 and never
-   applied to `.vst3`/`.component` plug-in bundles in the first place,
-   so it must not appear in any user-facing text. Instead:
+   current ones for each macOS generation. Plug-in bundles are not
+   opened as apps, so the app route does not apply to them:
    - **Standalone app** (`GlueMaid.app`): try to open it once, then
-     allow it under **System Settings → Privacy & Security → Open
-     Anyway**.
+     allow it with **Open Anyway** — on macOS 10.15 Catalina through
+     macOS 12 Monterey under **System Preferences → Security &
+     Privacy → General**, and on macOS 13 or later under
+     **System Settings → Privacy & Security**.
    - **Plug-in bundles** (`GlueMaid.vst3`, `GlueMaid.component`):
      after copying them into the plug-in folders, remove the
-     quarantine attribute:
-     `xattr -dr com.apple.quarantine GlueMaid.vst3 GlueMaid.component`
+     quarantine attribute from the installed copies:
+     `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3 ~/Library/Audio/Plug-Ins/Components/GlueMaid.component`
    This is workable for a free Alpha but will cost some users at
    install time.
 
