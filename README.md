@@ -35,7 +35,7 @@
   <br><br>
   <a href="https://github.com/GareBear99/GlueMaid/actions"><img src="https://img.shields.io/github/actions/workflow/status/GareBear99/GlueMaid/ci.yml?branch=main&label=Build&style=for-the-badge&logo=github" alt="Build status" /></a>
   <br><br>
-  <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/📥_DOWNLOAD_NOW-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download now" /></a>
+  <a href="https://garebear99.github.io/GlueMaid/#downloads"><img src="https://img.shields.io/badge/📥_DOWNLOAD_NOW-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download now" /></a>
   <br><br>
   <a href="#-status--roadmap"><img src="https://img.shields.io/badge/Lite_1.0.0_Alpha-not_released_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Lite 1.0.0 Alpha, not released yet" /></a>
   <br><br>
@@ -55,6 +55,8 @@
   <a href="https://buymeacoffee.com/garebear99"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" /></a>
   <a href="https://ko-fi.com/luciferai"><img src="https://img.shields.io/badge/Ko--fi-ff5e5b?style=flat&logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
 </div>
+
+**Official website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)** — GlueMaid's home: what it is, its themes and presets, and [Downloads](https://garebear99.github.io/GlueMaid/#downloads), which always shows the latest release with the correct build for your operating system.
 
 GlueMaid is a stereo-linked, program-dependent bus glue compressor from
 TizWildin Entertainment's Maid Audio suite. One macro control — Glue —
