@@ -784,7 +784,13 @@ GlueMaidAudioProcessorEditor::GlueMaidAudioProcessorEditor (GlueMaidAudioProcess
     // show the clean gain-reduction trace with no bars.
     audioProcessor.spectrumDisplayWanted.store (isVoidGold(),
                                                 std::memory_order_relaxed);
-    startTimerHz (20);
+    // 60 Hz display tick (2026-12-23): at 20 Hz the spectrum, trace
+    // and meters visibly stepped -- Gary called the result laggy,
+    // and frame analysis of the continuous demo showed the panel
+    // updating in jumps. Every per-tick smoothing coefficient
+    // below is rescaled by 1-(1-c)^(20/60) so each time constant
+    // in seconds is unchanged; only the step size shrinks.
+    startTimerHz (60);
 }
 
 GlueMaidAudioProcessorEditor::~GlueMaidAudioProcessorEditor()
@@ -827,7 +833,7 @@ void GlueMaidAudioProcessorEditor::updateSpectrum()
     // bars dip and jump back alternately.
     if (freshSamples > 0)
         spectrumMissedTicks = 0;
-    else if (++spectrumMissedTicks <= 4)
+    else if (++spectrumMissedTicks <= 12) // ~200 ms at 60 Hz, as before
         targetDb = spectrumLevelsDb;
     if (freshSamples > 0 && spectrumRingCount >= spectrumFftSize)
     {
@@ -891,25 +897,25 @@ void GlueMaidAudioProcessorEditor::updateSpectrum()
         }
     }
 
-    // Fast attack, slower release at the 20 Hz editor rate, with
+    // Fast attack, slower release at the 60 Hz editor rate, with
     // peak caps that hold briefly then fall. Silence decays every
     // band to the -72 dB floor: no fake bars.
     for (int band = 0; band < spectrumBands; ++band)
     {
         float& level = spectrumLevelsDb[(size_t) band];
         const float target = targetDb[(size_t) band];
-        level += (target > level ? 0.65f : 0.18f) * (target - level);
+        level += (target > level ? 0.295f : 0.064f) * (target - level); // 0.65/0.18 at 20 Hz, rescaled
         float& peak = spectrumPeaksDb[(size_t) band];
         int& hold = spectrumPeakHold[(size_t) band];
         if (level >= peak)
         {
             peak = level;
-            hold = 10; // ~0.5 s hold at 20 Hz
+            hold = 30; // ~0.5 s hold at 60 Hz
         }
         else if (hold > 0)
             --hold;
         else
-            peak = juce::jmax (level, peak - 0.45f); // ~9 dB/s fall
+            peak = juce::jmax (level, peak - 0.15f); // ~9 dB/s fall
     }
 }
 
@@ -1585,16 +1591,17 @@ void GlueMaidAudioProcessorEditor::updatePatternAnalysis()
     // (high transient density, regular rhythm, crest above
     // 2.2, not already dense), SPARSE reads the smoothed
     // quiet-time share, and any new label must persist for
-    // eight ticks (0.4 s) before it replaces the old one, so
+    // 24 ticks (0.4 s) before it replaces the old one, so
     // the meter never flickers or oscillates on changing
     // material. The DSP steering itself is continuous and
     // smoothed in the processor; this only steadies the label.
-    patternSilentTicks = inDb < -50.0f ? patternSilentTicks + 1 : 0;
-    patternQuietFraction += 0.02f * ((inDb < -40.0f ? 1.0f : 0.0f)
+    patternSilentTicks = inDb < -50.0f ? patternSilentTicks + 1 : 0; // 120 ticks = 2 s at 60 Hz
+    patternQuietFraction += 0.0067f * // 0.02 at 20 Hz, rescaled
+                                      ((inDb < -40.0f ? 1.0f : 0.0f)
                                      - patternQuietFraction);
 
     juce::String candidate;
-    if (patternSilentTicks >= 40)
+    if (patternSilentTicks >= 120)
         candidate = "SILENT";
     else if (grAvgDisplayDb > 4.0f)
         candidate = "DENSE";
@@ -1614,7 +1621,7 @@ void GlueMaidAudioProcessorEditor::updatePatternAnalysis()
     }
     else if (candidate == patternCandidate)
     {
-        if (++patternCandidateTicks >= 8)
+        if (++patternCandidateTicks >= 24) // 0.4 s at 60 Hz
         {
             patternClass = candidate;
             patternCandidate.clear();
@@ -1879,7 +1886,7 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         if (frame.sampleRate > 0.0f)
             spectrumSampleRate = frame.sampleRate;
     }
-    else if (++meterMissedTicks > 4)
+    else if (++meterMissedTicks > 12) // ~200 ms at 60 Hz
     {
         // No new audio block for over ~200 ms (host stopped or
         // bypassed at the graph level): decay every readout
@@ -1887,19 +1894,19 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         // the trace, pattern bars and classification settle to
         // silence rather than showing history that is not
         // happening. A brief gap (host block longer than the
-        // 50 ms UI tick, a UI hitch) holds the last frame
+        // ~17 ms UI tick, a UI hitch) holds the last frame
         // instead: decaying on every single missed tick made
         // the trace alternate real/decayed point by point, a
         // regular sawtooth that read as spiky and broken even
         // though the gain reduction itself was smooth. Flowing
         // silence still publishes frames and takes the branch
         // above, unchanged.
-        inDb += 0.25f * (-120.0f - inDb);
-        outDb += 0.25f * (-120.0f - outDb);
-        grDisplayDb *= 0.75f;
+        inDb += 0.0914f * (-120.0f - inDb); // 0.25 at 20 Hz, rescaled
+        outDb += 0.0914f * (-120.0f - outDb);
+        grDisplayDb *= 0.9086f;
         if (grDisplayDb < 0.01f)
             grDisplayDb = 0.0f;
-        crestVal += 0.25f * (0.0f - crestVal);
+        crestVal += 0.0914f * (0.0f - crestVal);
     }
     // FFT analysis runs only while Void Gold is selected; the
     // matte white and warm themes do no spectrum work at all.
@@ -1909,9 +1916,9 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     // Drain the SPSC block-rate GR stream and keep the peak since the
     // last tick, so short gain-reduction transients between UI frames
     // still register on the history trace.
-    // Slow average (tau ~2 s at 20 Hz) so GR AVG reads as an average,
+    // Slow average (tau ~2 s) so GR AVG reads as an average,
     // not a copy of the instantaneous block value.
-    grAvgDisplayDb += 0.025f * (grDisplayDb - grAvgDisplayDb);
+    grAvgDisplayDb += 0.0084f * (grDisplayDb - grAvgDisplayDb); // 0.025 at 20 Hz, rescaled
 
     // Keep the preset selector honest if the host changes program.
     const int programId = audioProcessor.getCurrentProgram() + 1;
@@ -1959,7 +1966,7 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         // the trace to silence at tick rate. A brief gap emits no
         // point at all -- the trace waits for real audio instead of
         // repeating a held value.
-        if (! haveFrame && ! haveGrSamples && meterMissedTicks > 4)
+        if (! haveFrame && ! haveGrSamples && meterMissedTicks > 12)
         {
             grHistory.pop_front();
             grHistory.push_back (grDisplayDb);
@@ -1968,10 +1975,10 @@ void GlueMaidAudioProcessorEditor::timerCallback()
     updatePatternAnalysis();
 
     // Glow heat follows smoothed gain-reduction depth; pulse is
-    // the card backlight's 3.2 s breathing cycle at 20 Hz.
+    // the card backlight's 3.2 s breathing cycle.
     const float heatTarget = juce::jlimit (0.0f, 1.0f, grAvgDisplayDb / 6.0f);
-    glowHeat += 0.08f * (heatTarget - glowHeat);
-    glowPulse += juce::MathConstants<float>::twoPi * 0.05f / 3.2f;
+    glowHeat += 0.0274f * (heatTarget - glowHeat); // 0.08 at 20 Hz, rescaled
+    glowPulse += juce::MathConstants<float>::twoPi / (60.0f * 3.2f);
     if (glowPulse > juce::MathConstants<float>::twoPi)
         glowPulse -= juce::MathConstants<float>::twoPi;
 
@@ -1984,10 +1991,10 @@ void GlueMaidAudioProcessorEditor::timerCallback()
         const float grDepth = juce::jlimit (0.0f, 1.0f, grPeak / 8.0f);
         const float target = juce::jlimit (0.0f, 1.0f,
                                            level * 0.75f + grDepth * 0.45f);
-        voidEnergy += (target > voidEnergy ? 0.04f : 0.015f)
+        voidEnergy += (target > voidEnergy ? 0.0135f : 0.0050f) // 0.04/0.015 at 20 Hz, rescaled
                       * (target - voidEnergy);
     }
-    voidPhase += 0.05f * (0.75f + 0.5f * voidEnergy);
+    voidPhase += (0.05f / 3.0f) * (0.75f + 0.5f * voidEnergy);
 
     if (isVoidGold())
         repaint();

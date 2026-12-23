@@ -286,7 +286,7 @@ basis, it is labelled a bench value in this paper and in
  input ──┬── dry ───────────────────────────────┤
          ├── wet × g(t) × makeup ───────────────┤
          └── CRUSH path (own envelope, ─────────┴── sum ── output trim ──
-             firmer curve, +9 dB makeup,           ADAA ceiling
+             firmer curve, +15 dB makeup,           ADAA ceiling
              blended underneath, §4.5,             (host rate) ── output
              uncapped by Range)
 ```
@@ -480,18 +480,31 @@ second envelope and static curve derived from the main targets so it
 tracks the Glue macro: threshold 14 dB lower, ratio 3× nominal clamped to [6, 12] (2×–5× in fact,
 depending on the main ratio), a narrow 3 dB knee, 1.2 ms attack, 90 ms release
 (gain-smoother time constant one quarter of the detector time constant, as in Section 4.2) and controlled
-+9 dB makeup. Its output is summed underneath the main glued path,
++15 dB makeup. Its output is summed underneath the main glued path,
 scaled by the blend, the Mix and Output settings, and still summed
 before the ceiling, so the ceiling protects the combined signal. The
-blend is 0.36 fixed with Smart Glue off; with Smart Glue on the
+blend is 0.60 fixed with Smart Glue off; with Smart Glue on the
 continuous pattern terms adapt it as
-0.36 + a·(0.13q − 0.10p) with a, q, p ∈ [0,1] as in Section 4.3, a
-formula-reachable range of [0.26, 0.49] (the code clamp
-clamp(blend, 0.20, 0.49) is wider than the formula can reach) — so steady,
+0.60 + a·(0.20q − 0.16p) with a, q, p ∈ [0,1] as in Section 4.3, a
+formula-reachable range of [0.44, 0.80] (the code clamp
+clamp(blend, 0.32, 0.84) is wider than the formula can reach) — so steady,
 dense material takes more crushed body underneath and punchy, sparse
 material takes less. The blend ramps over about 120 ms so toggling never
 clicks or steps, and because neither path is delayed the sum is
-phase-coherent at zero latency. CRUSH is a real saved, automatable
+phase-coherent at zero latency. The recipe was strengthened on
+2026-12-23 (blend 0.36 to 0.60, makeup +9 to +15 dB) after paired
+measurement on the same 32 s Final Decree stretch at Glue 75 showed
+the old recipe added only +0.66 dB RMS / +0.63 dB peak with crest
+unchanged (13.43 to 13.41 dB): a small loudness nudge, not crush.
+The strengthened recipe measures +2.00 dB RMS / +1.93 dB peak, crest
+13.43 to 13.36 dB, short-term (100 ms) p10/p50/p90 each lifted about
+2 dB; at Glue 45 with Smart Glue it adds +2.76 dB RMS (peak −0.52 dBFS
+with Clip off in the test render; the ceiling protects the combined
+signal when Clip is on). Honest limit: on this dense programme the
+added path is near-proportional to the main output (difference-signal
+ratio p10–p90 0.245–0.281), so loudness-matched crest barely moves;
+the strength is density and level, and Gary's ear is the final judge.
+CRUSH is a real saved, automatable
 parameter, off by default and in most factory presets, on only in
 Dark / Heavy Bus and Parallel Smash, whose character calls for it.
 Measured density is in Section 7; the recipe itself is our own bench
@@ -1199,7 +1212,7 @@ bounded lock-free SPSC ring (32,768 samples); pushing is skipped
 entirely while no editor is open and while either Lite dot is
 selected, stale display samples and bars are cleared on every dot
 switch, and a full ring drops display samples rather than delaying
-audio. All analysis runs on the editor timer thread: at 20 Hz the
+audio. All analysis runs on the editor timer thread: at 60 Hz the
 editor drains
 the ring and computes a 4096-point Hann-windowed FFT of the latest
 output audio, mapping magnitudes into 56 log-spaced bands from 20 Hz

@@ -95,7 +95,7 @@ The design follows the primary compressor literature, verified
 | Control | Mechanism and why it exists | Measured effect |
 |---|---|---|
 | Glue 0→100 | Macro: threshold −8→−30 dB, ratio 1.4→4:1, knee 4→8 dB move together, so one knob is the whole glue decision | −8.43 → −25.32 dBFS |
-| CRUSH (first button) | Parallel path: threshold 14 dB lower, 1.2 ms attack, ratio 3x nominal, clamped to 6–12:1 (2x–5x in fact), +9 dB makeup, blended underneath; density without flattening the main path's transients | sine −13.79 dBFS (+0.77); music below |
+| CRUSH (first button) | Parallel path: threshold 14 dB lower, 1.2 ms attack, ratio 3x nominal, clamped to 6–12:1 (2x–5x in fact),  +15 dB makeup, blended underneath (strengthened 2026-12-23, see PAPER §4.5); density without flattening the main path's transients | sine −13.79 dBFS (+0.77); music below |
 | Punch | Slower attack, detector HP +30 Hz: transients and low end pass | settled −0.08 dB; timing change is the point |
 | Soft | Wider knee, ratio x0.75, slower timing: vintage-leaning | +1.38 dB settled |
 | Clip | Envelope-faded ADAA + causal true-peak gain, transparent below −2.5 dBFS, zero latency (PAPER §4.11) | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |

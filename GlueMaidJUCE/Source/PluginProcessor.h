@@ -110,7 +110,7 @@ public:
     {
         float amount = 1.0f, thresholdDb = -18.0f, ratio = 2.0f;
         float kneeDb = 6.0f, attackMs = 10.0f, releaseMs = 120.0f;
-        float makeupDb = 0.0f, crushBlend = 0.36f, crest = 2.0f;
+        float makeupDb = 0.0f, crushBlend = 0.60f, crest = 2.0f;
         float grAvgDb = 0.0f, steady = 0.0f, sparsePunch = 0.0f;
         // Dual-release verification state (section 4.8): applied
         // gain reduction and memory in dB, release charge 0..1.
@@ -264,7 +264,7 @@ private:
     // so toggling never steps from frozen state.
     float crushEnv = 0.0f;
     float crushGainSmooth = 1.0f;
-    float crushBlendTarget = 0.36f; // bounded, Smart-adapted in updateTargets
+    float crushBlendTarget = 0.60f; // bounded, Smart-adapted in updateTargets
 
     // Smoothed parameters — advanced per sample in processBlock.
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> mixSm;

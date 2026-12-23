@@ -307,13 +307,18 @@ void GlueMaidAudioProcessor::updateTargets (int numSamples)
     lastSteady = steady;
     lastSparsePunch = sparsePunch;
 
-    // CRUSH blend: a fixed musical recipe (0.36 underneath the main
+    // CRUSH blend: a fixed musical recipe (0.60 underneath the main
     // path) when Smart Glue is off. With Smart Glue on, the same
     // classified pattern adapts the blend within hard bounds --
     // steady, dense material takes more crushed body underneath,
     // punchy, sparse material takes less so transients stay clear.
-    crushBlendTarget = juce::jlimit (0.20f, 0.49f,
-        0.36f + smartAmt * (0.13f * steady - 0.10f * sparsePunch));
+    // Strengthened 2026-12-23: at 0.36 blend / +9 dB makeup CRUSH
+    // measured only +0.66 dB RMS and +0.63 dB peak on the Final
+    // Decree at Glue 75 (crest unchanged) -- a button called CRUSH
+    // that reads as a small loudness nudge. Blend and makeup below
+    // are the measured fix; see PAPER section 4.5.
+    crushBlendTarget = juce::jlimit (0.32f, 0.84f,
+        0.60f + smartAmt * (0.20f * steady - 0.16f * sparsePunch));
 
     const float thresh = -8.0f - 22.0f * glue01 - 4.0f * sustain
                          - smartAmt * (2.4f * steady - 0.8f * sparsePunch);
@@ -562,7 +567,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     // CRUSH path recipe, derived from the main targets so it tracks
     // the Glue macro: threshold 14 dB lower, ratio three times
     // firmer (bounded 6:1..12:1), narrow 3 dB knee, fast 1.2 ms
-    // attack and 90 ms release, controlled +9 dB makeup. CRUSH
+    // attack and 90 ms release, +15 dB makeup. CRUSH
     // deliberately keeps its single fast release and does not get
     // the dual-release memory branch: it is a parallel density
     // path whose job is to fill between transients and clear
@@ -576,7 +581,7 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     const float crushThreshDb = targetThreshDb - 14.0f;
     const float crushRatio = juce::jlimit (6.0f, 12.0f, targetRatio * 3.0f);
     const float crushKneeDb = 3.0f;
-    const float crushMakeup = dbToLin (9.0f);
+    const float crushMakeup = dbToLin (15.0f);
     const float cAtkC  = std::exp (-1.0f / (0.0012f * sr));
     const float cRelC  = std::exp (-1.0f / (0.090f * sr));
     const float cgAtkC = std::exp (-4.0f / (0.0012f * sr));

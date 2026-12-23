@@ -12,6 +12,18 @@ pre-release suffixes. Headings use the exact git tag form.
 
 ## [v1.0.0-alpha] — 2026-12-21 to 2026-12-22, unreleased (planned tag, not cut)
 
+### Smooth panel + stronger CRUSH (2026-12-23, unreleased)
+
+- Editor display tick 20 Hz to 60 Hz, every per-tick smoothing
+  coefficient rescaled so time constants in seconds are unchanged.
+  Frame analysis of the continuous demo had shown the panel updating
+  in jumps (1,391 of 1,679 frame transitions near-duplicate); the
+  re-rendered 60 fps continuous video measures 6 of 3,359.
+- CRUSH strengthened: blend 0.36 to 0.60 (Smart-adapted range
+  0.44–0.80), makeup +9 to +15 dB. Paired measurement, same 32 s
+  Final Decree stretch at Glue 75: +0.66 dB RMS before, +2.00 dB
+  after; silence exact, latency 0. See PAPER §4.5.
+
 ### Final documentation pass (2026-12-22, unreleased)
 
 - Documentation-only consistency pass across README.md, CHANGELOG.md

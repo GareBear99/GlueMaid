@@ -472,7 +472,7 @@ versions have not been established.
 | Control | Range | Default | What it does |
 |---|---|---|---|
 | Glue | 0–100 % | 40 % | Macro before Soft/Smart Glue steering: threshold −8 → −30 dB (plus up to −4 dB more on sustained material; Smart Glue can move it a further −2.4 to +0.8 dB), ratio 1.4:1 → 4:1 (Soft ×0.75, Smart Glue ×0.82–1.42, clamped 1.2:1–6:1), knee 4 → 8 dB (10 → 16 dB in Soft, before Smart Glue scaling) |
-| CRUSH | on/off | off | Parallel crushed path blended underneath the main glue (lower threshold, faster attack, firmer ratio, +9 dB controlled makeup, ~120 ms blend ramp, zero latency). Smart Glue adapts the blend within the formula-reachable 0.26–0.49 range; fixed 0.36 recipe with Smart Glue off. On in Dark / Heavy Bus and Parallel Smash presets |
+| CRUSH | on/off | off | Parallel crushed path blended underneath the main glue (lower threshold, faster attack, firmer ratio, +15 dB makeup, ~120 ms blend ramp, zero latency). Smart Glue adapts the blend within the formula-reachable 0.44–0.80 range; fixed 0.60 recipe with Smart Glue off. Strengthened 2026-12-23: measured +2.00 dB RMS at Glue 75 on The Final Decree, up from +0.66 dB. On in Dark / Heavy Bus and Parallel Smash presets |
 | Punch | on/off | on | Slower attack so transients pass, detector high-pass raised 30 Hz to protect low end |
 | Soft | on/off | off | Wider knee (10–16 dB before Smart Glue scaling), ratio × 0.75 before Smart Glue scaling, slower timing — gentler, vintage-leaning |
 | SC HP | 20–250 Hz | 90 Hz | Sidechain high-pass: bass weight does not pump the detector |
@@ -657,7 +657,7 @@ with Range at FULL (−70 dB) and Feedback off.
  input ──┬── dry ───────────────────────────────┤
          ├── wet × g(t) × makeup ───────────────┤
          └── CRUSH path (own envelope, ─────────┴── sum ── output trim ──
-             firmer curve, +9 dB makeup,           ADAA ceiling
+             firmer curve, +15 dB makeup,           ADAA ceiling
              blended underneath,                   (host rate) ── output
              uncapped by Range)
 ```
@@ -693,8 +693,8 @@ and the CRUSH path is phase-coherent with the main path by construction.
   ramp is the stated exception. CRUSH underneath is not capped.
 - **CRUSH:** a parallel path with its own envelope, threshold 14 dB
   lower, 1.2 ms attack, ratio 3× nominal clamped to 6–12:1 (2×–5× in fact),
-  +9 dB controlled makeup, blended underneath (0.36 fixed, or
-  0.26–0.49 formula-reachable range adapted by Smart Glue) with a roughly 120 ms ramp.
+  +15 dB makeup, blended underneath (0.60 fixed, or
+  0.44–0.80 formula-reachable range adapted by Smart Glue) with a roughly 120 ms ramp.
 - **Ceiling:** first-order ADAA waveshaper at host rate, identity below
   −2.5 dBFS, with envelope-faded compensation and a causal true-peak
   gain stage; measured limits are stated in
