@@ -19,7 +19,7 @@
 # the .DS_Store layout; the image is then converted read-only and verified.
 set -euo pipefail
 
-VOLNAME="" STAGING="" BACKGROUND="" LAYOUT="" WINDOW="720x520" ICON_SIZE=80 OUT=""
+VOLNAME="" STAGING="" BACKGROUND="" LAYOUT="" WINDOW="720x520" ICON_SIZE=80 TEXT_SIZE=12 OUT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --volname) VOLNAME="$2"; shift 2;;
@@ -28,6 +28,7 @@ while [ $# -gt 0 ]; do
     --layout) LAYOUT="$2"; shift 2;;
     --window) WINDOW="$2"; shift 2;;
     --icon-size) ICON_SIZE="$2"; shift 2;;
+    --text-size) TEXT_SIZE="$2"; shift 2;;
     --out) OUT="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -86,7 +87,7 @@ tell application "Finder"
     set opts to the icon view options of container window
     set arrangement of opts to not arranged
     set icon size of opts to $ICON_SIZE
-    set text size of opts to 12
+    set text size of opts to $TEXT_SIZE
     set label position of opts to bottom
     set background picture of opts to file ".background:background.png"
 $POSITIONS
