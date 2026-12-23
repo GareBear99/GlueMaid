@@ -96,42 +96,6 @@ The reference song GlueMaid is always shown and judged with.
 | **Licence** | MIT |
 | **Latency** | 0 samples |
 
-## 📰 Press & Coverage
-
-No third-party press coverage yet — GlueMaid Lite 1.0.0 Alpha is
-published as a pre-release, and nothing here is dressed up as coverage it does not have.
-Self-maintained pages are labelled as such and are not counted as
-third-party validation.
-
-### Directory & registry listings
-
-| Registry | Entry | Lang |
-|----------|-------|:----:|
-| **Awesome Audio Plugins Dev List** | [GlueMaid entry](https://github.com/GareBear99/awesome-audio-plugins-dev) — self-maintained index | EN |
-| **Awesome Audio Lists** | [GlueMaid entry](https://github.com/GareBear99/awesome-audio-lists) — self-maintained index | EN |
-| **YouTube** | [GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM) — three themes, everything on | EN |
-| **Website** | [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) | EN |
-
-### Worth being straight about
-
-KVR, Rekkerd and the other directories that covered FreeEQ8 have not
-covered GlueMaid yet — those submissions belong after the Alpha
-release, and the tracker records them as pending rather than done.
-Full evidence and the pending-submission tracker:
-[`docs/FEATURED_ON.md`](docs/FEATURED_ON.md).
-
-
-## 🌐 Website
-
-**[garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)**
-
-The GlueMaid website presents the Lite panel against a studio-room
-backdrop, with backlight, float and cursor-tilt effects. Its
-Download Now control and arrow open the description section below,
-including the Lite and Full editions, specifications and the complete
-paper; its Downloads section always shows the latest release
-automatically, with the correct build per operating system.
-
 ## 📄 Publications
 
 - **[docs/PAPER.md](docs/PAPER.md)** — *GlueMaid: A Program-Dependent Macro
@@ -154,29 +118,10 @@ automatically, with the correct build per operating system.
 - **[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)** — remaining release
   requirements.
 - **[docs/README.md](docs/README.md)** — documentation index.
-- **[docs/RELEASE_PACKET.md](docs/RELEASE_PACKET.md)** — prepared,
-  unpublished itch.io / KVR release packet.
 - **[docs/RELEASE_NOTES_1.0.0_ALPHA.md](docs/RELEASE_NOTES_1.0.0_ALPHA.md)**
   — draft Alpha release notes.
 - **[docs/SIGNING.md](docs/SIGNING.md)** — signing and notarization
   sequence and current status.
-- **[docs/FEATURED_ON.md](docs/FEATURED_ON.md)** — featured / submitted-on
-  tracker: live listings, coverage and pending routes.
-- **[docs/SUBMISSIONS_2026.md](docs/SUBMISSIONS_2026.md)** — submission
-  tracker 2026, every route with its real status.
-
-## 🎁 TizWildin Hub
-
-<div align="center">
-
-[![Create Account](https://img.shields.io/badge/🔑_Create_Account-22c55e?style=for-the-badge)](https://garebear99.github.io/TizWildinEntertainmentHUB/pages/account.html)
-[![View Docs](https://img.shields.io/badge/📚_Docs-6c7bbd?style=for-the-badge)](https://garebear99.github.io/TizWildinEntertainmentHUB/pages/docs.html)
-
-</div>
-
-Tracking our first **1,200 users** — at 1,000 we'll run giveaways (sample packs, early access).
-
-**Full submission tracker:** [docs/FEATURED_ON.md](docs/FEATURED_ON.md) · [docs/SUBMISSIONS_2026.md](docs/SUBMISSIONS_2026.md)
 
 ## GlueMaid in Ableton Live
 
@@ -832,84 +777,10 @@ are used here only to identify the products compared or cited.
 GlueMaid is an original design: it does not model, copy or claim
 affiliation with any of those products or companies.
 
-## 💖 Support the Project
+## Support and contact
 
-If GlueMaid Lite earns a place on your bus, support development:
-
-<a href="https://github.com/sponsors/GareBear99"><img src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&style=for-the-badge" alt="GitHub Sponsors"></a>
-<a href="https://buymeacoffee.com/garebear99"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black&style=for-the-badge" alt="Buy Me a Coffee"></a>
-<a href="https://ko-fi.com/luciferai"><img src="https://img.shields.io/badge/Ko--fi-ff5e5b?logo=ko-fi&logoColor=white&style=for-the-badge" alt="Ko-fi"></a>
-
-Other ways to help:
-- ⭐ **Star this repo** — helps others find GlueMaid
-- 🐛 **Report bugs** — [open an issue](https://github.com/GareBear99/GlueMaid/issues)
-- 🔀 **Contribute** — PRs are welcome
-- 📣 **Spread the word** — tell a producer friend
-
-## 📧 Contact
-
-- **Issues**: [GitHub Issues](https://github.com/GareBear99/GlueMaid/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/GareBear99/GlueMaid/discussions)
-- **Email**: neovectr.inc@gmail.com
-- **SoundCloud**: [TizWildin on SoundCloud](https://soundcloud.com/tizwildin)
-- **YouTube**: [Gary Doman](https://www.youtube.com/@gfgfvmhj)
-
-
----
-
-**Other Projects by Me!**
-
-https://github.com/GareBear99/TizWildinEntertainmentHUB
-
-https://github.com/GareBear99/awesome-audio-plugins-dev
-
-https://github.com/GareBear99/FreeEQ8
-
-https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin
-
-https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE
-
-https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite
-
-https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer
-
-https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin
-
-https://github.com/GareBear99/Therum_JUCE-Plugin
-
-https://github.com/GareBear99/MixMaid
-
-https://github.com/GareBear99/BassMaid
-
-https://github.com/GareBear99/SpaceMaid
-
-https://github.com/GareBear99/XyloCore
-
-**Built with ❤️ by Gary Doman (GareBear99/TizWildin)**
-
-*"Great sound shouldn't cost anything"*
-
-## TizWildin FREE sample packs
-
-| Pack | Description |
-|------|-------------|
-| [**TizWildin-Aurora**](https://github.com/GareBear99/TizWildin-Aurora) | 3-segment original synth melody pack with loops, stems, demo renders, and neon/cinematic phrasing |
-| [**TizWildin-Obsidian**](https://github.com/GareBear99/TizWildin-Obsidian) | Dark cinematic sample pack with choir textures, menu loops, transitions, bass, atmosphere, drums, and electric-banjo extensions |
-| [**TizWildin-Skyline**](https://github.com/GareBear99/TizWildin-Skyline) | 30 BPM-tagged synthwave and darkwave loops with generator snapshot and dark neon additions |
-| [**TizWildin-Chroma**](https://github.com/GareBear99/TizWildin-Chroma) | Multi-segment game synthwave loop sample pack from TizWildin Entertainment |
-| [**TizWildin-Chime**](https://github.com/GareBear99/TizWildin-Chime) | Multi-part 88 BPM chime collection spanning glass, void, halo, reed, and neon synthwave lanes |
-| [**Free Violin Synth Sample Kit**](https://github.com/GareBear99/Free-Violin-Synth-Sample-Kit) | Physical-model violin sample kit rendered from the Instrudio violin instrument |
-| [**Free Dark Piano Sound Kit**](https://github.com/GareBear99/Free-Dark-Piano-Sound-Kit) | 88 piano notes + dark/cinematic loops and MIDI |
-| [**Free 808 Producer Kit**](https://github.com/GareBear99/Free-808-Producer-Kit) | 94 hand-crafted 808 bass samples tuned to every chromatic key |
-| [**Free Riser Producer Kit**](https://github.com/GareBear99/Free-Riser-Producer-Kit) | 115+ risers and 63 downlifters - noise, synth, drum, FX, cinematic |
-| [**Phonk Producer Toolkit**](https://github.com/GareBear99/Phonk_Producer_Toolkit) | Drift phonk starter kit - 808s, cowbells, drums, MIDI, templates |
-| [**Free Future Bass Producer Kit**](https://github.com/GareBear99/Free-Future-Bass-Producer-Kit) | Loops, fills, drums, bass, synths, pads, and FX |
-
-### Related audio projects
-- [**VF-PlexLab**](https://github.com/GareBear99/VF-PlexLab) - VocalForge PersonaPlex Lab starter repo for a JUCE plugin + local backend + HTML tester around NVIDIA PersonaPlex.
-- [**PAP-Forge-Audio**](https://github.com/GareBear99/PAP-Forge-Audio) - Procedural Autonomous Plugins runtime for generating, branching, validating, and restoring plugin projects from natural-language sound intent.
-
----
+- Issues: [GitHub Issues](https://github.com/GareBear99/GlueMaid/issues)
+- Support development: [GitHub Sponsors](https://github.com/sponsors/GareBear99) · [Ko-fi](https://ko-fi.com/luciferai)
 
 ## Tester Call
 
