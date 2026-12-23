@@ -7,6 +7,7 @@
   // Arrow must START UP: a stale #bottomSection fragment from a
   // previous press would make CSS :target flip it down on load. Clear
   // it before first paint so the page always starts closed, arrow up.
+  document.documentElement.classList.add('js');
   try {
     if (['#bottomSection','#liteCard','#fullCard','#presets'].includes(location.hash))
       history.replaceState(null, '', location.pathname + location.search);
@@ -301,8 +302,8 @@
     position:relative; z-index:2; background:#0a0908; color:#f2ead8;
   }
   body.bottom-open .bottom,
-  .bottom:target,
-  .bottom:has(:target) {
+  html:not(.js) .bottom:target,
+  html:not(.js) .bottom:has(:target) {
     grid-template-rows:1fr;
     opacity:1; visibility:visible;
     transition:grid-template-rows var(--dd-dur) ease,
@@ -477,8 +478,8 @@
     to   { opacity:1; }
   }
   body.bottom-open .bottom-inner,
-  .bottom:target .bottom-inner,
-  .bottom:has(:target) .bottom-inner { animation:bottomIn .55s ease both; }
+  html:not(.js) .bottom:target .bottom-inner,
+  html:not(.js) .bottom:has(:target) .bottom-inner { animation:bottomIn .55s ease both; }
   @keyframes faqAnswerIn {
     from { opacity:0; transform:translateY(-4px); }
     to   { opacity:1; transform:none; }
@@ -492,29 +493,29 @@
   .faq-item[open] { border-color:rgba(233,195,122,.5);
     box-shadow:0 0 14px rgba(216,168,78,.14); }
   body.bottom-open .faq-item,
-  .bottom:target .faq-item,
-  .bottom:has(:target) .faq-item { animation:pluginPop .45s linear both; }
+  html:not(.js) .bottom:target .faq-item,
+  html:not(.js) .bottom:has(:target) .faq-item { animation:pluginPop .45s linear both; }
   body.bottom-open .faq-item:nth-of-type(2),
-  .bottom:target .faq-item:nth-of-type(2),
-  .bottom:has(:target) .faq-item:nth-of-type(2) { animation-delay:.06s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(2),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(2) { animation-delay:.06s; }
   body.bottom-open .faq-item:nth-of-type(3),
-  .bottom:target .faq-item:nth-of-type(3),
-  .bottom:has(:target) .faq-item:nth-of-type(3) { animation-delay:.12s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(3),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(3) { animation-delay:.12s; }
   body.bottom-open .faq-item:nth-of-type(4),
-  .bottom:target .faq-item:nth-of-type(4),
-  .bottom:has(:target) .faq-item:nth-of-type(4) { animation-delay:.18s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(4),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(4) { animation-delay:.18s; }
   body.bottom-open .faq-item:nth-of-type(5),
-  .bottom:target .faq-item:nth-of-type(5),
-  .bottom:has(:target) .faq-item:nth-of-type(5) { animation-delay:.24s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(5),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(5) { animation-delay:.24s; }
   body.bottom-open .faq-item:nth-of-type(6),
-  .bottom:target .faq-item:nth-of-type(6),
-  .bottom:has(:target) .faq-item:nth-of-type(6) { animation-delay:.3s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(6),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(6) { animation-delay:.3s; }
   body.bottom-open .faq-item:nth-of-type(7),
-  .bottom:target .faq-item:nth-of-type(7),
-  .bottom:has(:target) .faq-item:nth-of-type(7) { animation-delay:.36s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(7),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(7) { animation-delay:.36s; }
   body.bottom-open .faq-item:nth-of-type(8),
-  .bottom:target .faq-item:nth-of-type(8),
-  .bottom:has(:target) .faq-item:nth-of-type(8) { animation-delay:.42s; }
+  html:not(.js) .bottom:target .faq-item:nth-of-type(8),
+  html:not(.js) .bottom:has(:target) .faq-item:nth-of-type(8) { animation-delay:.42s; }
   .faq-item > summary { cursor:pointer; padding:14px 0; font-weight:700; letter-spacing:.04em; color:#e9c37a; list-style:none;
     transition:color .25s ease, text-shadow .25s ease; }
   .faq-item > summary:hover, .faq-item > summary:focus-visible {
@@ -543,15 +544,15 @@
      The incoming toggle's arrow runs the shared flip animation,
      so the swap itself flips cleanly instead of snapping. */
   .toggle-close { display:none !important; }
-  .dropdown:target > .toggle-open,
+  html:not(.js) .dropdown:target > .toggle-open,
   .dropdown.open > .toggle-open { display:none !important; }
-  .dropdown:target > .toggle-close,
+  html:not(.js) .dropdown:target > .toggle-close,
   .dropdown.open > .toggle-close { display:flex !important; }
-  body:has(.bottom:target) .arrow-open,
-  body:has(.bottom :target) .arrow-open,
+  html:not(.js) body:has(.bottom:target) .arrow-open,
+  html:not(.js) body:has(.bottom :target) .arrow-open,
   body.bottom-open .arrow-open { display:none !important; }
-  body:has(.bottom:target) .arrow-close,
-  body:has(.bottom :target) .arrow-close,
+  html:not(.js) body:has(.bottom:target) .arrow-close,
+  html:not(.js) body:has(.bottom :target) .arrow-close,
   body.bottom-open .arrow-close { display:flex !important; }
   .dropdown-body {
     display:grid; grid-template-rows:0fr;
@@ -560,7 +561,7 @@
                opacity var(--dd-dur) ease,
                visibility 0s linear var(--dd-dur);
   }
-  .dropdown:target > .dropdown-body,
+  html:not(.js) .dropdown:target > .dropdown-body,
   .dropdown.open > .dropdown-body {
     grid-template-rows:1fr;
     opacity:1; visibility:visible;
@@ -1096,9 +1097,10 @@
   const downloadArrowClose = document.getElementById('downloadArrowClose');
   const bottomSection = document.getElementById('bottomSection');
   function bottomIsOpen() {
-    return document.body.classList.contains('bottom-open') ||
-      location.hash === '#bottomSection' ||
-      !!bottomSection.querySelector(':target');
+    // Never consult :target here: Chromium does not update it on
+    // pushState, so after a #downloads deep link it reported the
+    // bottom open forever and Download Now / HOME appeared dead.
+    return document.body.classList.contains('bottom-open');
   }
   // Chromium does not update CSS :target when the fragment is
   // changed with history.pushState, so the open state is also
@@ -1161,7 +1163,11 @@
   }
   function toggleBottom(e) {
     if (e) e.preventDefault();
-    setBottom(!bottomIsOpen());
+    // Download Now always opens the bottom and travels to it, even
+    // if a deep link already opened it below the hero; closing is
+    // the arrow-close / HOME job. Toggling here made the button
+    // appear dead whenever the bottom was open off-screen.
+    setBottom(true);
   }
   downloadBtn.addEventListener('click', toggleBottom);
   // Arrow open/close anchors are pure CSS; JS adds smooth travel.
@@ -1215,10 +1221,13 @@
       if (['#bottomSection','#liteCard','#fullCard','#presets'].includes(location.hash))
         history.replaceState(null, '', location.pathname + location.search);
     } catch (err) {}
-    if (!['#support','#faq','#paper'].includes(location.hash))
-      window.scrollTo(0, 0);
     syncOpenClasses();
     syncAria();
+    const deep = location.hash.length > 1
+      ? document.querySelector(location.hash) : null;
+    if (deep && bottomSection.contains(deep)) bringTo(deep, true);
+    else if (!['#support','#faq','#paper'].includes(location.hash))
+      window.scrollTo(0, 0);
   }
   resetToStart();
   window.addEventListener('pageshow', resetToStart);
@@ -1363,7 +1372,10 @@
    bar.appendChild(link);bar.appendChild(tag);bar.appendChild(x);document.body.appendChild(bar);
    var closedUntil=0;
    function render(){
-    if(googleOwnsAnchor()||Date.now()<closedUntil){bar.classList.remove('saf-show');return;}
+    // GlueMaid surface: never cover the starting hero (caption and
+    // WATCH THE SHORT sit at its foot); show once content is open.
+    var heroShown=!document.body.classList.contains('bottom-open')&&window.scrollY<window.innerHeight*0.6;
+    if(googleOwnsAnchor()||heroShown||Date.now()<closedUntil){bar.classList.remove('saf-show');return;}
     var c=currentCreative();link.textContent=c.text;link.href=c.url;tag.textContent=c.tag;
     bar.classList.add('saf-show');
    }
