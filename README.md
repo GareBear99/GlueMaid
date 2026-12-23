@@ -281,8 +281,6 @@ release builds to download.
 
 Tracking our first **1,200 users** — at 1,000 we'll run giveaways (sample packs, early access).
 
-> 🤖 **Try Muse:** [muse.ai/join](https://muse.ai/join) — use referral code **7LU3P6** in Settings within 48 hours and we both get 1B tokens.
-
 **Full submission tracker:** [docs/FEATURED_ON.md](docs/FEATURED_ON.md) · [docs/SUBMISSIONS_2026.md](docs/SUBMISSIONS_2026.md)
 
 ## GlueMaid in Ableton Live
