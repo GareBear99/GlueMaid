@@ -104,7 +104,7 @@ jobs:
           test "$(git -C JUCE rev-parse HEAD)" = "61a03097ec9e01693c87ac71935e97b9714cff1a" || { echo "FAIL: JUCE HEAD is $(git -C JUCE rev-parse HEAD), not the pinned 8.0.0 commit"; exit 1; }
           echo "JUCE pinned commit verified: $(git -C JUCE rev-parse HEAD)"
       - name: Install CMake
-        run: brew install cmake
+        run: command -v cmake || brew install cmake
       - name: Configure (universal, Catalina deployment target)
         run: |
           cmake -S GlueMaidJUCE -B build \
