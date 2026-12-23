@@ -82,7 +82,7 @@ jobs:
 
   build-macos:
     needs: test
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       # JUCE passes the deployment target through to its juceaide
