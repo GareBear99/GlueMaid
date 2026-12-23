@@ -185,17 +185,24 @@ Real-time safety, in brief:
 
 ## 🆚 How GlueMaid Compares
 
-|  | GlueMaid Lite | Cytomic The Glue | FabFilter Pro-C 3 | SSL Bus Compressor 2 |
-|---|---|---|---|---|
-| Price | **Free, standalone** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
-| Latency | **Zero, unconditional** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
-| Range cap | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
-| Program release | **Dual release + Smart Glue pattern steering** | Auto release | Auto Release + program-dependent curves | Auto release |
-| Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | Manual SSL controls | Manual, fourteen styles | Manual SSL controls |
-| Sidechain HP | 20–250 Hz | Up to 2,000 Hz | Full sidechain EQ (up to six bands) | Yes |
-| External sidechain | No | Yes | Yes | Yes |
-| Lookahead | No | No | Yes | No |
-| AAX | No | Yes | Yes | Yes |
+|  | GlueMaid Lite | GlueMaid+ (planned) | Cytomic The Glue | FabFilter Pro-C 3 | SSL Bus Compressor 2 |
+|---|---|---|---|---|---|
+| Price | **Free, standalone** | **US$20 individual Plus plugin; US$99 complete Maid suite, US$50 holiday sale** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
+| Latency | **Zero, unconditional** | **Zero by default; planned lookahead mode trades latency, reported to the host** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
+| Range cap | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
+| Program release | **Dual release + Smart Glue pattern steering** | **Dual release + Smart Glue pattern steering** | Auto release | Auto Release + program-dependent curves | Auto release |
+| Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | Manual SSL controls | Manual, fourteen styles | Manual SSL controls |
+| Sidechain HP | 20–250 Hz | **Full sidechain EQ (planned)** | Up to 2,000 Hz | Full sidechain EQ (up to six bands) | Yes |
+| External sidechain | No | **Yes (planned)** | Yes | Yes | Yes |
+| Lookahead | No | **Yes (planned)** | No | Yes | No |
+| AAX | No | Planned, if pursued | Yes | Yes | Yes |
+| Presets | Seven factory presets | **More than Lite's seven (planned)** | — | — | — |
+
+GlueMaid+ is the planned full version, available through the Maid
+suite; the features marked planned above are roadmap items in
+[docs/ROADMAP.md](docs/ROADMAP.md), not features of the Lite Alpha.
+Lite keeps the complete usable core: Smart Glue, CRUSH, Range,
+Feedback, dual release, the pattern analyzer and zero latency.
 
 The bounded claim is best-in-class only for that specific free,
 standalone, zero-latency mix-bus-glue feature combination, on the
