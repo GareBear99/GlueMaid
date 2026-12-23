@@ -1,37 +1,59 @@
-# GlueMaid
+> 🌐 **Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)** · ▶️ **[Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)**
+>
+> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 20+ free audio plugins, creator tools, lists, deconstructed-loop routers, and release surfaces.
+>
+> [FreeEQ8](https://github.com/GareBear99/FreeEQ8) · [FreeVox8](https://github.com/GareBear99/FreeVox8) · [XyloCore](https://github.com/GareBear99/XyloCore) · [Instrudio](https://github.com/GareBear99/Instrudio) · [Therum](https://github.com/GareBear99/Therum_JUCE-Plugin) · [BassMaid](https://github.com/GareBear99/BassMaid) · [SpaceMaid](https://github.com/GareBear99/SpaceMaid) · [GlueMaid](https://github.com/GareBear99/GlueMaid) · [MixMaid](https://github.com/GareBear99/MixMaid) · [MultiMaid](https://github.com/GareBear99/MultiMaid) · [MeterMaid](https://github.com/GareBear99/MeterMaid) · [ChainMaid](https://github.com/GareBear99/ChainMaid) · [PaintMask](https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin) · [WURP](https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE) · [AETHER](https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer) · [WhisperGate](https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin) · [RiftWave](https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite) · [FreeSampler](https://github.com/GareBear99/FreeSampler_v0.3) · [VF-PlexLab](https://github.com/GareBear99/VF-PlexLab) · [PAP-Forge-Audio](https://github.com/GareBear99/PAP-Forge-Audio)
+>
+> 🎧 **SoundCloud:** [TizWildin on SoundCloud](https://soundcloud.com/tizwildin) — original music, remixes, VIP mixes, experimental drops, and underground releases.
+>
+> 🎁 [Free Packs & Samples](#tizwildin-free-sample-packs) — jump to free packs & samples
+>
+> 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — My (FREE) Awesome Audio Dev List
+>
+> ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases · **[GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)**  
+> 🌊 **[Voxel Audio](https://github.com/GareBear99/Voxel_Audio)** — free RGB waveform visualizer and audio export tool  
+> 📘 **[Facebook Page](https://www.facebook.com/profile.php?id=61564485196765)** — TizWildin / GareBearProductionz updates and Media  
+
+🎧 [Awesome Audio Lists](https://github.com/GareBear99/awesome-audio-lists) — even more audio lists, submission routes, and promotional directories
 
 <div align="center">
-
-![GlueMaid Lite editor](assets/editor.png)
-
-*GlueMaid Lite — matte white theme.*
-
-![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
-
-*GlueMaid Lite — warm theme.*
-
-![GlueMaid Lite Void Gold theme (first-Alpha bonus)](assets/editor-void-gold.png)
-
-*GlueMaid Lite — Void Gold theme (first-Alpha bonus).*
-
-![GlueMaid Lite turning everything on](assets/gluemaid-lite-everything-on.gif)
-
-*GlueMaid Lite turning everything on.*
-
+  <a href="docs/FEATURED_ON.md"><sub><b>⭐ Featured / submitted on</b> — full tracker →</sub></a><br>
+  <a href="https://github.com/GareBear99/awesome-audio-plugins-dev"><img src="https://img.shields.io/badge/Listed-Awesome_Audio_Dev_List-6C7BBD?style=for-the-badge&logo=awesomelists&logoColor=white" alt="Listed on Awesome Audio Plugins Dev List" /></a>
+  <a href="https://github.com/GareBear99/awesome-audio-lists"><img src="https://img.shields.io/badge/Listed-Awesome_Audio_Lists-1f6feb?style=for-the-badge&logo=awesomelists&logoColor=white" alt="Listed on Awesome Audio Lists" /></a>
+  <a href="https://youtube.com/shorts/iydhnJxGihM"><img src="https://img.shields.io/badge/Watch-GlueMaid_Lite_Short-ff0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the GlueMaid Lite Short" /></a>
+  <a href="https://garebear99.github.io/GlueMaid/"><img src="https://img.shields.io/badge/Website-GlueMaid-d8a84e?style=for-the-badge&logo=githubpages&logoColor=white" alt="GlueMaid website" /></a>
+  <a href="docs/SUBMISSIONS_2026.md"><img src="https://img.shields.io/badge/Submission_Tracker-2026-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="GlueMaid submission tracker" /></a>
 </div>
 
-## Official website — [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)
-
-The website is the home of GlueMaid: it explains the plugin, shows the
-themes and presets, and its Downloads section always shows the latest
-release automatically, with the correct build for each operating system
-(macOS universal VST3 / AU / Standalone, Windows x86_64 VST3 / Standalone,
-Linux x86_64 VST3 / Standalone, plus SHA-256 checksums and the macOS DMG).
-Download GlueMaid from the website — this repository is the source code,
-paper, benchmarks and issue tracker behind it.
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:0a0b12,50:3a2c14,100:d8a84e&text=GlueMaid&fontSize=52&fontColor=f3ead8&animation=fadeIn&fontAlignY=36&desc=Program-Dependent%20Macro%20Bus%20Glue%20Compressor&descSize=18&descColor=d8c9a8&descAlignY=58" width="100%">
+</div>
 
 <div align="center">
-  <a href="https://garebear99.github.io/GlueMaid/#downloads"><img src="https://img.shields.io/badge/DOWNLOAD_NOW-22c55e?style=for-the-badge" alt="Download now from the GlueMaid website" /></a>
+  <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3800&pause=900&color=D8A84E&center=true&vCenter=true&width=900&lines=One+Glue+Control+%E2%80%A2+Crest-Adaptive+Timing;Zero+Latency+%E2%80%A2+Stereo-Linked+%E2%80%A2+Parallel+Mix;Lite+Free+%26+Standalone;Maid+Audio+Series+for+macOS+%2F+Windows+%2F+Linux" alt="Typing SVG" /></a>
+
+  <br><br>
+  <a href="https://github.com/GareBear99/GlueMaid/actions"><img src="https://img.shields.io/github/actions/workflow/status/GareBear99/GlueMaid/ci.yml?branch=main&label=Build&style=for-the-badge&logo=github" alt="Build status" /></a>
+  <br><br>
+  <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/📥_DOWNLOAD_NOW-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download now" /></a>
+  <br><br>
+  <a href="#-status--roadmap"><img src="https://img.shields.io/badge/Lite_1.0.0_Alpha-not_released_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Lite 1.0.0 Alpha, not released yet" /></a>
+  <br><br>
+  <img src="https://img.shields.io/badge/Licence-MIT-3b82f6?style=flat" alt="MIT" />
+  <img src="https://img.shields.io/badge/Formats-VST3%20%7C%20AU%20%7C%20Standalone-d8a84e?style=flat" alt="Formats" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-94a3b8?style=flat" alt="Platform" />
+  <img src="https://img.shields.io/badge/JUCE-8.0.0-f59e0b?style=flat" alt="JUCE 8.0.0" />
+  <img src="https://img.shields.io/badge/Latency-0_samples-22c55e?style=flat" alt="Zero latency" />
+  <img src="https://img.shields.io/badge/Tested-Ableton%20Live-22c55e?style=flat" alt="Tested in Ableton Live" />
+  <a href="https://github.com/GareBear99/GlueMaid"><img src="https://img.shields.io/github/stars/GareBear99/GlueMaid?style=flat&label=Stars&color=eab308" alt="GitHub stars" /></a>
+</div>
+
+<br>
+
+<div align="center">
+  <a href="https://github.com/sponsors/GareBear99"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=flat&logo=githubsponsors&logoColor=white" alt="Sponsor" /></a>
+  <a href="https://buymeacoffee.com/garebear99"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" /></a>
+  <a href="https://ko-fi.com/luciferai"><img src="https://img.shields.io/badge/Ko--fi-ff5e5b?style=flat&logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
 </div>
 
 GlueMaid is a stereo-linked, program-dependent bus glue compressor from
@@ -40,61 +62,180 @@ moves threshold, ratio and knee together while the detector reads the
 program's crest factor and sets attack and release from the material
 itself, and the release is program-dependent per event — fast after an
 isolated peak, slow under sustained gain reduction, so it recovers
-quickly without pumping — so a mix bus, drum bus or instrument bus sits
-together tighter, smoother and more cohesive without a page of
-compressor controls.
+quickly without pumping — so a mix bus, drum bus or instrument bus sits together tighter,
+smoother and more cohesive without a page of compressor controls.
 
-**GlueMaid Lite is free and standalone.** A fresh instance opens on the
-matte white theme, with three dots under the visualizer's left corner:
-matte white, warm, and Void Gold. The title panel reads GLUEMAID LITE,
-with LITE in translucent grey next to the wordmark. The full version
-will be available through the Maid suite.
+**GlueMaid Lite is free and standalone.** A fresh instance opens on the matte white theme — balanced gold gloss trim, boxed MAID wordmark — with
+three dots under the visualizer's left corner: matte white, warm, and Void Gold.
+The title panel reads GLUEMAID LITE, with LITE in translucent grey
+next to the wordmark. The full version will be available through the Maid suite.
 
 **Themes:** The first Alpha includes matte white and warm, with Void
-Gold included as the first-Alpha bonus. In later releases, Void Gold
-will be available only with the full Maid suite.
+Gold included as the first-Alpha bonus. In later releases, Void Gold will be available only with the
+full Maid suite. A full gold plate treatment is planned for the
+second theme of GlueMaid+ (planned) and for BassMaid. The + in the GlueMaid+ (planned)
+title is rendered in gold. In GlueMaid+ (planned), VOID GOLD
+occupies the title position used by LITE in the Lite edition only
+while the Void Gold dot is selected.
 
-Tested in Ableton Live — AU and VST3 load, editor and audible gain
-reduction verified on an Intel Mac mini (2026-12-22).
+Tested in Ableton Live — AU and VST3 load, editor and audible gain reduction verified on an Intel Mac mini (2026-12-22).
 
-**Watch:** [GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+> 🗂️ **[Release Vault](https://ffm.bio/no4km87)** — official monetized releases, distributed tracks, and catalog proof  
+> 🗂️ **Release Vault Repo:** [https://github.com/GareBear99/TizWildin-Release-Vault](https://github.com/GareBear99/TizWildin-Release-Vault)
 
-### Download Now — Free
+<div align="center">
 
-<a href="https://garebear99.github.io/GlueMaid/#downloads"><img src="https://img.shields.io/badge/macOS_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
-<a href="https://garebear99.github.io/GlueMaid/#downloads"><img src="https://img.shields.io/badge/Windows_(VST3)-6c7bbd?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
-<a href="https://garebear99.github.io/GlueMaid/#downloads"><img src="https://img.shields.io/badge/Linux_(VST3)-eab308?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux" /></a>
+![GlueMaid Lite editor](assets/editor.png)
 
-**[GitHub Releases (all artefacts, including the macOS DMG) →](https://github.com/GareBear99/GlueMaid/releases)**
+*GlueMaid Lite — GLUEMAID LITE title with translucent-grey LITE, matte white theme panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box, five knobs (Glue, SC HP, Mix, Range, Output) and six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue). Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: a fresh instance starts on the first, matte white dot (the selected dot then persists in saved state) (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold (first-Alpha bonus), the only theme with the live equalizer.*
 
-GlueMaid Lite 1.0.0 Alpha is published as a **pre-release**
-(v1.0.0-alpha, 2026-12-23). Download it from the
-[website Downloads section](https://garebear99.github.io/GlueMaid/#downloads),
-or build from source — see [Build Instructions](#-build-instructions).
+![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
+
+*Warm backdrop selected — second dot ringed in the original gold. CRUSH is first in the button panel, above Punch, Soft, Clip, Feedback and Smart Glue; Range sits between Mix and Output. The warm theme keeps the clean gain-reduction trace with no equalizer bars; the live spectrum equalizer is a Void Gold feature specifically. Under the panel, the pattern analyzer meter's eighteen bars display the gain-reduction pattern and its classification (steady, punchy, dense, sparse); Smart Glue adapts the compression to that same pattern.*
+
+![GlueMaid Lite Void Gold theme (first-Alpha bonus)](assets/editor-void-gold.png)
+
+*Void Gold (first-Alpha bonus) selected — third dot ringed in the original gold. Black void panel with gold cracks across the backdrop, animated in response to the audio, with the live spectrum equalizer behind the gain-reduction trace. The equalizer belongs to Void Gold specifically; clicking the first dot returns to the matte white theme and clicking the second dot returns to the warm theme; both keep the clean trace with no equalizer bars.*
+
+![GlueMaid Lite turning everything on](assets/gluemaid-lite-everything-on.gif)
+
+*GlueMaid Lite in Void Gold (first-Alpha bonus) turning everything on in sequence — CRUSH, Punch, Soft, Clip, Feedback, Smart Glue, then Range pulled to −2.0 dB — ending with all six buttons enabled and the pattern meter active.*
+
+### ⬇️ Download Now — Free
+
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_ZIP_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Windows_ZIP_(VST3)-6c7bbd?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Linux_ZIP_(VST3)-eab308?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux" /></a>
+
+**[All releases →](https://github.com/GareBear99/GlueMaid/releases)**
+
+GlueMaid Lite 1.0.0 Alpha is **not released yet**: no release builds are
+published, and no Alpha build is listed on the GitHub Releases page
+until the remaining release gates pass, the signing decision is
+taken, and the exact artefact is approved for publication. Lite will be free and
+standalone, and the first Alpha includes matte white and warm, with
+Void Gold included as the first-Alpha bonus. Until then, the plugin can be built from source —
+see [Build Instructions](#-build-instructions).
+
+When a release is published, it will publish exactly these
+operating-system builds, and the website Downloads table will pull
+each file from the latest release. No release is published yet:
 
 | Operating system | Builds | System |
 |---|---|---|
-| macOS universal | VST3, AU, Standalone, DMG, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
-| Windows x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Windows; unsigned |
-| Linux x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Linux; unsigned |
+| macOS universal | VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
+| Windows x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Windows; minimum Windows version not established; unsigned |
+| Linux x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Linux; minimum distribution / glibc floor not established; unsigned |
 
-AU is macOS only, as Audio Units are, and Lite has no AAX build.
+AU is macOS only, as Audio Units are, and Lite has no AAX build; AAX is planned for GlueMaid+ (planned) only if pursued.
 Artefacts are named `GlueMaid-<tag>-<format>-<os>.zip`, with
 `GlueMaid-<tag>-<os>-SHA256SUMS.txt` beside them.
 
-### Trademark Sound
+<a href="#-build-instructions"><img src="https://img.shields.io/badge/🔨_Build_from_source-94a3b8?style=for-the-badge&logo=github&logoColor=white" alt="Build from source" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/Releases-no_builds_published_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Releases: no builds published yet" /></a>
 
-**The Final Decree** — [play on SoundCloud](https://soundcloud.com/tizwildin/sets/the-final-decree).
+</div>
+
+### 🔊 Trademark Sound
+
+**The Final Decree** — [play on SoundCloud](https://soundcloud.com/tizwildin/sets/the-final-decree)
 The reference song GlueMaid is always shown and judged with.
+
+### 💫 Thanks to our supporters
+
+<a href="https://github.com/GareBear99/GlueMaid/stargazers">
+  <img src="http://reporoster.com/stars/dark/GareBear99/GlueMaid" alt="Stargazers" />
+</a>
+
+<details>
+<summary><strong>📊 Current Status</strong></summary>
 
 | | |
 |---|---|
 | **Product** | GlueMaid Lite — free standalone macro bus glue compressor |
 | **Formats** | VST3 · AU · Standalone |
 | **Platforms** | macOS (universal) · Windows · Linux |
-| **Version** | 1.0.0 Alpha (v1.0.0-alpha pre-release, 2026-12-23) |
+| **Version** | 1.0.0 Alpha (not released yet) |
 | **Licence** | MIT |
-| **Latency** | 0 samples |
+
+**Tested in:** Ableton Live (AU and VST3, Intel Mac mini, 2026-12-22)
+
+**Listed on:** [Awesome Audio Plugins Dev List](https://github.com/GareBear99/awesome-audio-plugins-dev) · [Awesome Audio Lists](https://github.com/GareBear99/awesome-audio-lists) — both self-maintained and labelled as such
+
+THE GLUEMAID MANIFESTO: A NEW STANDARD FOR BUS GLUE
+====================================================
+
+A glue compressor should not need a page of controls, a lookahead
+buffer, or an oversampling stage to hold a mix together. GlueMaid
+breaks that loop: one macro control, a detector that reads the
+programme itself, program-dependent release, and an unconditional
+zero-latency architecture — no oversampling, no lookahead, in every
+mode, format and sample rate.
+
+--------------------------------------------------------------------------------
+1. RADICALLY TRANSPARENT MATHEMATICS
+--------------------------------------------------------------------------------
+
+The detector, static curve, dual release, Range cap, feedback
+topology and zero-latency ceiling are published in full, with
+measurements, in [docs/PAPER.md](docs/PAPER.md) and
+[docs/BENCHMARK.md](docs/BENCHMARK.md). Every claim on this page is
+measured against the real processor or labelled as planned.
+
+--------------------------------------------------------------------------------
+2. PEAK ENGINE TOPOLOGY
+--------------------------------------------------------------------------------
+
+Smart Glue pattern adaptation, one-button adaptive parallel CRUSH,
+exact Range cap, switchable feedback and a causal pre-shaper drive
+cap that holds hard-drive aliasing to a measured −41.44 dBFS at zero
+latency — the mechanism, and its honest costs, are in the paper.
+
+--------------------------------------------------------------------------------
+3. A FOUNDATION FOR PIONEERS
+--------------------------------------------------------------------------------
+
+GlueMaid Lite is free and standalone. The full version comes through
+the Maid suite. By giving the Lite core away, the baseline for what
+a free glue compressor must prove has been permanently elevated.
+
+</details>
+
+## 📰 Press & Coverage
+
+No third-party press coverage yet — GlueMaid Lite 1.0.0 Alpha is not
+released, and nothing here is dressed up as coverage it does not have.
+Self-maintained pages are labelled as such and are not counted as
+third-party validation.
+
+### Directory & registry listings
+
+| Registry | Entry | Lang |
+|----------|-------|:----:|
+| **Awesome Audio Plugins Dev List** | [GlueMaid entry](https://github.com/GareBear99/awesome-audio-plugins-dev) — self-maintained index | EN |
+| **Awesome Audio Lists** | [GlueMaid entry](https://github.com/GareBear99/awesome-audio-lists) — self-maintained index | EN |
+| **YouTube** | [GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM) — three themes, everything on | EN |
+| **Website** | [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) | EN |
+
+### Worth being straight about
+
+KVR, Rekkerd and the other directories that covered FreeEQ8 have not
+covered GlueMaid yet — those submissions belong after the Alpha
+release, and the tracker records them as pending rather than done.
+Full evidence and the pending-submission tracker:
+[`docs/FEATURED_ON.md`](docs/FEATURED_ON.md).
+
+
+## 🌐 Website
+
+**[garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)**
+
+The GlueMaid website presents the Lite panel against a studio-room
+backdrop, with backlight, float and cursor-tilt effects. Its
+Download Now control and arrow open the description section below,
+including the Lite and Full editions, specifications and the complete
+paper; while the Alpha is not released yet, that section lists no
+release builds to download.
 
 ## 📄 Publications
 
@@ -118,12 +259,37 @@ The reference song GlueMaid is always shown and judged with.
 - **[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)** — remaining release
   requirements.
 - **[docs/README.md](docs/README.md)** — documentation index.
+- **[docs/RELEASE_PACKET.md](docs/RELEASE_PACKET.md)** — prepared,
+  unpublished itch.io / KVR release packet.
 - **[docs/RELEASE_NOTES_1.0.0_ALPHA.md](docs/RELEASE_NOTES_1.0.0_ALPHA.md)**
   — draft Alpha release notes.
 - **[docs/SIGNING.md](docs/SIGNING.md)** — signing and notarization
   sequence and current status.
+- **[docs/FEATURED_ON.md](docs/FEATURED_ON.md)** — featured / submitted-on
+  tracker: live listings, coverage and pending routes.
+- **[docs/SUBMISSIONS_2026.md](docs/SUBMISSIONS_2026.md)** — submission
+  tracker 2026, every route with its real status.
+
+## 🎁 TizWildin Hub
+
+<div align="center">
+
+[![Create Account](https://img.shields.io/badge/🔑_Create_Account-22c55e?style=for-the-badge)](https://garebear99.github.io/TizWildinEntertainmentHUB/pages/account.html)
+[![View Docs](https://img.shields.io/badge/📚_Docs-6c7bbd?style=for-the-badge)](https://garebear99.github.io/TizWildinEntertainmentHUB/pages/docs.html)
+
+</div>
+
+Tracking our first **1,200 users** — at 1,000 we'll run giveaways (sample packs, early access).
+
+**Full submission tracker:** [docs/FEATURED_ON.md](docs/FEATURED_ON.md) · [docs/SUBMISSIONS_2026.md](docs/SUBMISSIONS_2026.md)
 
 ## GlueMaid in Ableton Live
+
+<img src="assets/ableton-gluemaid-vst3-gr-live.jpg" width="900">
+
+<img src="assets/ableton-gluemaid-mix0-dry.jpg" width="900">
+
+<img src="assets/ableton-gluemaid-reopened-state.jpg" width="900">
 
 AU and VST3 load, editor and audible gain reduction verified in Ableton
 Live on an Intel Mac mini (2026-12-22), zero samples latency, Mix 0%
@@ -187,8 +353,7 @@ Real-time safety, in brief:
   tag. CI syntax-checks `tools/measure_gluemaid.py`,
   `tools/measure_dsp_fixes.py` and `tools/measure_alias_cap.py`, which
   backs the current alias figures.
-  The v1.0.0-alpha pre-release artefacts were built by that release
-  workflow from the approved commit; CI green on the
+  No published release artefact is claimed yet; CI green on the
   exact approved commit is the proof standard (see
   [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)).
 
@@ -298,7 +463,8 @@ no GPU requirement, verified from the built binary's minimum-OS field
 in CI; Catalina host verification is still pending because no Catalina
 machine has run it yet, and local `build-mac.sh` builds default to an
 11.0 deployment target for the host build tools and are not Catalina
-evidence. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. No Windows or Apple-silicon host result is claimed yet. Minimum Windows and Linux
+evidence. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. No release build is published, and no Windows or
+Apple-silicon host result is claimed. Minimum Windows and Linux
 versions have not been established.
 
 ## 🎛️ Controls
@@ -336,13 +502,12 @@ Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.
 
 ## 🚀 Quick Start
 
-Download GlueMaid Lite 1.0.0 Alpha from the
-[website Downloads section](https://garebear99.github.io/GlueMaid/#downloads)
-— it always shows the latest release automatically — or from
-[GitHub Releases](https://github.com/GareBear99/GlueMaid/releases)
-(all artefacts, including the macOS DMG). You can also build from
-source (see [Build Instructions](#-build-instructions) below). Install
-the plugin by copying it to your platform's plugin folder:
+No release build is published yet, so today GlueMaid is built from source
+(see [Build Instructions](#-build-instructions) below). Once the Alpha is
+published, its archives will appear on the
+[Releases](https://github.com/GareBear99/GlueMaid/releases) page. Either
+way, install the built plugin by copying it to your platform's plugin
+folder:
 
 - **macOS VST3:** copy `GlueMaid.vst3` to `~/Library/Audio/Plug-Ins/VST3/`
 - **macOS AU:** copy `GlueMaid.component` to `~/Library/Audio/Plug-Ins/Components/`
@@ -617,7 +782,7 @@ interaction between tracks.
 | | |
 |---|---|
 | **Product** | GlueMaid Lite — free, standalone bus glue compressor |
-| **Version** | 1.0.0 Alpha (v1.0.0-alpha pre-release published 2026-12-23) |
+| **Version** | 1.0.0 Alpha, **not released yet** (no published builds) |
 | **Formats** | VST3 · AU (macOS) · Standalone |
 | **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI; Catalina host run pending) · Windows · Linux |
 | **Latency** | 0 samples, reported and measured |
@@ -777,16 +942,95 @@ are used here only to identify the products compared or cited.
 GlueMaid is an original design: it does not model, copy or claim
 affiliation with any of those products or companies.
 
-## Support and contact
+## 💖 Support the Project
 
-- Issues: [GitHub Issues](https://github.com/GareBear99/GlueMaid/issues)
-- Support development: [GitHub Sponsors](https://github.com/sponsors/GareBear99) · [Ko-fi](https://ko-fi.com/luciferai)
+If GlueMaid Lite earns a place on your bus, support development:
+
+<a href="https://github.com/sponsors/GareBear99"><img src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&style=for-the-badge" alt="GitHub Sponsors"></a>
+<a href="https://buymeacoffee.com/garebear99"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black&style=for-the-badge" alt="Buy Me a Coffee"></a>
+<a href="https://ko-fi.com/luciferai"><img src="https://img.shields.io/badge/Ko--fi-ff5e5b?logo=ko-fi&logoColor=white&style=for-the-badge" alt="Ko-fi"></a>
+
+Other ways to help:
+- ⭐ **Star this repo** — helps others find GlueMaid
+- 🐛 **Report bugs** — [open an issue](https://github.com/GareBear99/GlueMaid/issues)
+- 🔀 **Contribute** — PRs are welcome
+- 📣 **Spread the word** — tell a producer friend
+
+## 📧 Contact
+
+- **Issues**: [GitHub Issues](https://github.com/GareBear99/GlueMaid/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/GareBear99/GlueMaid/discussions)
+- **Email**: neovectr.inc@gmail.com
+- **SoundCloud**: [TizWildin on SoundCloud](https://soundcloud.com/tizwildin)
+- **YouTube**: [Gary Doman](https://www.youtube.com/@gfgfvmhj)
+
+
+---
+
+**Other Projects by Me!**
+
+https://github.com/GareBear99/TizWildinEntertainmentHUB
+
+https://github.com/GareBear99/awesome-audio-plugins-dev
+
+https://github.com/GareBear99/FreeEQ8
+
+https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin
+
+https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE
+
+https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite
+
+https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer
+
+https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin
+
+https://github.com/GareBear99/Therum_JUCE-Plugin
+
+https://github.com/GareBear99/MixMaid
+
+https://github.com/GareBear99/BassMaid
+
+https://github.com/GareBear99/SpaceMaid
+
+https://github.com/GareBear99/XyloCore
+
+**Built with ❤️ by Gary Doman (GareBear99/TizWildin)**
+
+*"Great sound shouldn't cost anything"*
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=140" alt="footer banner" />
+</p>
+
+## TizWildin FREE sample packs
+
+| Pack | Description |
+|------|-------------|
+| [**TizWildin-Aurora**](https://github.com/GareBear99/TizWildin-Aurora) | 3-segment original synth melody pack with loops, stems, demo renders, and neon/cinematic phrasing |
+| [**TizWildin-Obsidian**](https://github.com/GareBear99/TizWildin-Obsidian) | Dark cinematic sample pack with choir textures, menu loops, transitions, bass, atmosphere, drums, and electric-banjo extensions |
+| [**TizWildin-Skyline**](https://github.com/GareBear99/TizWildin-Skyline) | 30 BPM-tagged synthwave and darkwave loops with generator snapshot and dark neon additions |
+| [**TizWildin-Chroma**](https://github.com/GareBear99/TizWildin-Chroma) | Multi-segment game synthwave loop sample pack from TizWildin Entertainment |
+| [**TizWildin-Chime**](https://github.com/GareBear99/TizWildin-Chime) | Multi-part 88 BPM chime collection spanning glass, void, halo, reed, and neon synthwave lanes |
+| [**Free Violin Synth Sample Kit**](https://github.com/GareBear99/Free-Violin-Synth-Sample-Kit) | Physical-model violin sample kit rendered from the Instrudio violin instrument |
+| [**Free Dark Piano Sound Kit**](https://github.com/GareBear99/Free-Dark-Piano-Sound-Kit) | 88 piano notes + dark/cinematic loops and MIDI |
+| [**Free 808 Producer Kit**](https://github.com/GareBear99/Free-808-Producer-Kit) | 94 hand-crafted 808 bass samples tuned to every chromatic key |
+| [**Free Riser Producer Kit**](https://github.com/GareBear99/Free-Riser-Producer-Kit) | 115+ risers and 63 downlifters - noise, synth, drum, FX, cinematic |
+| [**Phonk Producer Toolkit**](https://github.com/GareBear99/Phonk_Producer_Toolkit) | Drift phonk starter kit - 808s, cowbells, drums, MIDI, templates |
+| [**Free Future Bass Producer Kit**](https://github.com/GareBear99/Free-Future-Bass-Producer-Kit) | Loops, fills, drums, bass, synths, pads, and FX |
+
+### Related audio projects
+- [**VF-PlexLab**](https://github.com/GareBear99/VF-PlexLab) - VocalForge PersonaPlex Lab starter repo for a JUCE plugin + local backend + HTML tester around NVIDIA PersonaPlex.
+- [**PAP-Forge-Audio**](https://github.com/GareBear99/PAP-Forge-Audio) - Procedural Autonomous Plugins runtime for generating, branching, validating, and restoring plugin projects from natural-language sound intent.
+
+---
 
 ## Tester Call
 
-GlueMaid Lite 1.0.0 Alpha is looking for real-world DAW testers
-against the published pre-release builds — download from the
-[website](https://garebear99.github.io/GlueMaid/#downloads).
+GlueMaid Lite 1.0.0 Alpha is looking for real-world DAW testers. No
+release build is published yet, so testing today means building from
+source (see [Build Instructions](#-build-instructions)); once the Alpha
+is published, the same reports are wanted against the release builds.
 
 AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
 Reports from other hosts and from Apple silicon
