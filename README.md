@@ -90,6 +90,19 @@ standalone, and the first Alpha includes all three themes (matte white,
 warm and Void Gold). Until then, the plugin can be built from source —
 see [Build Instructions](#-build-instructions).
 
+Every release publishes exactly these operating-system builds, and the
+website Downloads table pulls each file from the latest release:
+
+| Operating system | Builds | System |
+|---|---|---|
+| macOS universal | VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ |
+| Windows x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Windows |
+| Linux x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Linux |
+
+AU is macOS only, as Audio Units are, and Lite has no AAX build.
+Artefacts are named `GlueMaid-<tag>-<format>-<os>.zip`, with
+`GlueMaid-<tag>-<os>-SHA256SUMS.txt` beside them.
+
 <a href="#-build-instructions"><img src="https://img.shields.io/badge/🔨_Build_from_source-94a3b8?style=for-the-badge&logo=github&logoColor=white" alt="Build from source" /></a>
 <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/Releases-no_builds_published_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Releases: no builds published yet" /></a>
 

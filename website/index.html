@@ -336,28 +336,10 @@
   .release-box { display:inline-flex; flex-direction:column; gap:5px; margin-top:18px;
     padding:12px 16px; border:1px solid rgba(216,168,78,.55); border-radius:10px;
     background:rgba(216,168,78,.06); text-decoration:none; max-width:100%; }
-  .release-box:hover, .release-box:focus-visible { border-color:#e9c37a; background:rgba(216,168,78,.12); }
+  a.release-box[href]:hover, a.release-box[href]:focus-visible { border-color:#e9c37a; background:rgba(216,168,78,.12); }
+  .release-box:not([href]) { cursor:default; }
   .release-box-title { color:#e9c37a; font-size:12px; font-weight:800; letter-spacing:.18em; }
   .release-box-latest { color:rgba(242,234,216,.72); font-size:11px; font-weight:700; letter-spacing:.14em; }
-  /* House-ad anchor: sticky bottom bar for the shared TizWildin
-     house-ad layer, GlueMaid site included in the rotation.
-     Appears once the page content opens so the approved hero is
-     never covered; dismissible for the session, no cookies. */
-  .house-anchor { position:fixed; left:50%; bottom:14px; transform:translate(-50%,140%);
-    z-index:40; display:flex; align-items:center; gap:14px; width:min(720px,calc(100vw - 24px));
-    padding:10px 14px; border:1px solid rgba(216,168,78,.5); border-radius:12px;
-    background:rgba(8,6,4,.92); backdrop-filter:blur(10px);
-    box-shadow:0 12px 36px rgba(0,0,0,.55); transition:transform .45s ease; }
-  .house-anchor.show { transform:translate(-50%,0); }
-  .house-anchor-label { flex:none; font-size:10px; font-weight:800; letter-spacing:.22em; color:rgba(242,234,216,.5); }
-  .house-anchor a { flex:1; min-width:0; text-decoration:none; }
-  .house-anchor a strong { display:block; font-size:12px; font-weight:800; letter-spacing:.16em; color:#e9c37a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .house-anchor a span { display:block; margin-top:2px; font-size:12px; color:rgba(242,234,216,.68); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .house-anchor a:hover strong, .house-anchor a:focus-visible strong { color:#f2ead8; }
-  .house-anchor-close { flex:none; border:none; background:none; color:rgba(242,234,216,.6);
-    font-size:16px; line-height:1; padding:6px; cursor:pointer; }
-  .house-anchor-close:hover, .house-anchor-close:focus-visible { color:#f2ead8; }
-  @media (max-width:560px){ .house-anchor-label{display:none} }
 
   /* Specs: no dropdown. Plain, always shown after the
      Lite/Full links, centred title in the middle, unboxed text. */
@@ -429,6 +411,25 @@
   .downloads { margin-top:72px; }
   .downloads .specs-title { font-size:15px; letter-spacing:.26em; font-weight:800; text-align:center; }
   .downloads .bottom-features { margin-top:14px; }
+  /* Downloads: one clean table, grouped by operating system. Every
+     row is a real release-workflow artefact; the script fills the
+     right-hand cell from the latest GitHub release. */
+  .dl-table { margin-top:30px; border-top:1px solid rgba(216,168,78,.35); }
+  .dl-group { padding:20px 0 6px; border-bottom:1px solid rgba(216,168,78,.22); }
+  .dl-group-head { display:flex; justify-content:space-between; align-items:baseline; gap:20px; }
+  .dl-group-head h3 { margin:0; font-size:14px; font-weight:800; letter-spacing:.22em; color:#e9c37a; }
+  .dl-group-head span { font-size:12px; letter-spacing:.14em; color:rgba(242,234,216,.55); text-align:right; }
+  .dl-group.dl-here .dl-group-head span::after { content:" \00b7 YOUR SYSTEM"; color:#e9c37a; font-weight:800; }
+  .dl-row { display:flex; justify-content:space-between; align-items:baseline; gap:24px; padding:11px 0; }
+  .dl-row + .dl-row { border-top:1px solid rgba(242,234,216,.08); }
+  .dl-row .dl-what { font-size:15px; }
+  .dl-row .dl-what small { display:block; margin-top:3px; font-size:12.5px; color:rgba(242,234,216,.55); }
+  .dl-row .dl-get { flex:none; font-size:12px; font-weight:700; letter-spacing:.16em;
+    color:rgba(242,234,216,.5); text-align:right; }
+  .dl-row .dl-get a { color:#e9c37a; text-decoration:none; border-bottom:1px solid rgba(233,195,122,.6); padding-bottom:2px; }
+  .dl-row .dl-get a:hover, .dl-row .dl-get a:focus-visible { color:#f2ead8; }
+  .dl-note { margin-top:22px; font-size:13.5px; line-height:1.65; color:rgba(242,234,216,.6); }
+  @media (max-width:640px){ .dl-row{flex-direction:column; gap:5px} .dl-row .dl-get{text-align:left} }
 
   /* Support form: fill it in on this site, it pre-fills a
      GitHub Issue on the GlueMaid repo, ready to submit there.
@@ -693,7 +694,7 @@
             <li><a href="#presets" style="color:#e9c37a">Seven factory presets</a> — listed under PRESETS below</li>
             <li>Zero latency</li>
           </ul>
-          <p><a class="release-box" data-release-box="lite" href="#downloads"><span class="release-box-title">GLUEMAID LITE</span><span class="release-box-latest" data-latest>LATEST RELEASE &middot; 1.0.0 ALPHA &middot; NOT RELEASED YET</span></a></p>
+          <p><a class="release-box" data-release-box="lite" aria-disabled="true"><span class="release-box-title">GLUEMAID LITE</span><span class="release-box-latest" data-latest>LATEST RELEASE &middot; 1.0.0 ALPHA &middot; NOT RELEASED YET</span></a></p>
         </div>
         <div class="bottom-card" id="fullCard">
           <h3>FULL — GLUE<span class="maid">MAID</span>+</h3>
@@ -704,7 +705,7 @@
             <li>Everything in Lite, including Smart Glue and CRUSH</li>
             <li>Zero latency in Lite; GlueMaid+ lookahead latency reported to the host</li>
           </ul>
-          <p><a class="release-box" data-release-box="plus" href="https://garebear99.github.io/TizWildinEntertainmentHUB/" target="_blank" rel="noopener"><span class="release-box-title">GLUEMAID+ &mdash; MAID SUITE</span><span class="release-box-latest" data-latest>LATEST RELEASE &middot; MAID SUITE &middot; NO RELEASE YET</span></a></p>
+          <p><a class="release-box" data-release-box="plus" aria-disabled="true"><span class="release-box-title">GLUEMAID+ &mdash; MAID SUITE</span><span class="release-box-latest" data-latest>LATEST RELEASE &middot; MAID SUITE &middot; NO RELEASE YET</span></a></p>
         </div>
       </div>
       <div class="specs-plain" id="presets">
@@ -902,15 +903,29 @@
       </div>
       <div class="downloads" id="downloads">
         <h2 class="specs-title">DOWNLOADS</h2>
-        <p class="lede">GlueMaid Lite 1.0.0 Alpha is not released yet: no release builds are published, so nothing is listed below until the remaining release gates pass, the signing decision is taken, and the exact artefact is approved for publication. The Alpha includes Void Gold.</p>
-        <div class="bottom-features">
-          <div><span>GLUEMAID LITE 1.0.0 ALPHA</span><span>Free · standalone · matte white, warm and Void Gold</span></div>
-          <div><span>GLUEMAID+ / MAID SUITE</span><span>Maid suite · gold + in title</span></div>
-          <div><span>VERSION</span><span>1.0.0 Alpha · not released yet · Void Gold included</span></div>
+        <p class="lede" id="downloadStatus">GlueMaid Lite 1.0.0 Alpha is not released yet, so there is nothing to download below. These are every operating-system build the release workflow produces; when a release is published, each row pulls its own file directly from the latest release in the GlueMaid repository.</p>
+        <div class="dl-table">
+        <div class="dl-group" data-os="macos">
+          <div class="dl-group-head"><h3>MACOS — UNIVERSAL</h3><span>Intel macOS 10.15+ · Apple silicon macOS 11+</span></div>
+          <div class="dl-row"><span class="dl-what">VST3<small>For VST3 hosts on Intel and Apple silicon Macs</small></span><span class="dl-get" data-asset-suffix="VST3-macOS-universal.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">AU<small>Audio Unit for Logic Pro, GarageBand and other AU hosts</small></span><span class="dl-get" data-asset-suffix="AU-macOS-universal.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">Standalone<small>Runs on its own, no DAW needed</small></span><span class="dl-get" data-asset-suffix="Standalone-macOS-universal.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">SHA-256 checksums<small>Verify the three macOS downloads above</small></span><span class="dl-get" data-asset-suffix="macOS-SHA256SUMS.txt">NOT RELEASED YET</span></div>
         </div>
-        <p><a class="release-box" data-release-box="lite" href="#downloads"><span class="release-box-title">GLUEMAID LITE</span><span class="release-box-latest" data-latest>LATEST RELEASE &middot; 1.0.0 ALPHA &middot; NOT RELEASED YET</span></a></p>
-        <p><a class="release-box" data-release-box="plus" href="https://garebear99.github.io/TizWildinEntertainmentHUB/" target="_blank" rel="noopener"><span class="release-box-title">GLUEMAID+ &mdash; MAID SUITE</span><span class="release-box-latest" data-latest>LATEST RELEASE &middot; MAID SUITE &middot; NO RELEASE YET</span></a></p>
-        <div id="releaseDownloads" aria-live="polite"></div>
+        <div class="dl-group" data-os="windows">
+          <div class="dl-group-head"><h3>WINDOWS — X86_64</h3><span>64-bit Windows</span></div>
+          <div class="dl-row"><span class="dl-what">VST3<small>For VST3 hosts on 64-bit Windows</small></span><span class="dl-get" data-asset-suffix="VST3-Windows-x86_64.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">Standalone<small>Runs on its own, no DAW needed</small></span><span class="dl-get" data-asset-suffix="Standalone-Windows-x86_64.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">SHA-256 checksums<small>Verify the two Windows downloads above</small></span><span class="dl-get" data-asset-suffix="Windows-SHA256SUMS.txt">NOT RELEASED YET</span></div>
+        </div>
+        <div class="dl-group" data-os="linux">
+          <div class="dl-group-head"><h3>LINUX — X86_64</h3><span>64-bit Linux</span></div>
+          <div class="dl-row"><span class="dl-what">VST3<small>For VST3 hosts on 64-bit Linux</small></span><span class="dl-get" data-asset-suffix="VST3-Linux-x86_64.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">Standalone<small>Runs on its own, no DAW needed</small></span><span class="dl-get" data-asset-suffix="Standalone-Linux-x86_64.zip">NOT RELEASED YET</span></div>
+          <div class="dl-row"><span class="dl-what">SHA-256 checksums<small>Verify the two Linux downloads above</small></span><span class="dl-get" data-asset-suffix="Linux-SHA256SUMS.txt">NOT RELEASED YET</span></div>
+        </div>
+        </div>
+        <p class="dl-note">AU is macOS only, as Audio Units are. Lite has no AAX build. GlueMaid+ comes through the Maid suite and has no release yet, so it has no download link until a suite release exists.</p>
       </div>
       <div class="dropdown support-section" id="support"><span id="supportClosed"></span>
         <a class="dropdown-toggle toggle-open" href="#support" aria-label="Open GlueMaid support" aria-expanded="false" aria-controls="supportBody"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a><a class="dropdown-toggle toggle-close" href="#supportClosed" aria-label="Close GlueMaid support" aria-expanded="true" aria-controls="supportBody"><span class="specs-label">SUPPORT</span><svg viewBox="0 0 24 24" fill="none" stroke="#e9c37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 L12 8 L19.5 15.5"/></svg></a>
@@ -984,7 +999,7 @@
       </div><!-- /faq -->
       <div class="house-ads" id="moreFromTizwildin" aria-label="More from TizWildin">
         <h2 class="specs-title">MORE FROM TIZWILDIN</h2>
-        <p class="house-note">GlueMaid Lite is free. These are other TizWildin releases &mdash; no third-party ads on this page.</p>
+        <p class="house-note">GlueMaid Lite is free. These are other TizWildin releases.</p>
         <div class="house-grid">
           <a href="https://garebear99.github.io/TizWildinEntertainmentHUB/" target="_blank" rel="noopener"><strong>THE <span class="maid">MAID</span> SUITE &rarr;</strong><span>GlueMaid+, SpaceMaid, BassMaid and the rest of the Maid Audio Series, in one place.</span></a>
           <a href="https://github.com/GareBear99/FreeEQ8" target="_blank" rel="noopener"><strong>FREEQ8 &rarr;</strong><span>Free 8-band EQ from the same series. ProEQ8 is the 24-band version.</span></a>
@@ -1000,11 +1015,6 @@
   </section>
 
 
-<div class="house-anchor" id="houseAnchor" aria-label="More from TizWildin">
-  <span class="house-anchor-label">MORE FROM<br>TIZWILDIN</span>
-  <a id="houseAnchorLink" href="#downloads"><strong id="houseAnchorTitle">GLUEMAID LITE</strong><span id="houseAnchorText">Latest release &middot; 1.0.0 Alpha &middot; not released yet</span></a>
-  <button class="house-anchor-close" id="houseAnchorClose" type="button" aria-label="Dismiss house ad">&times;</button>
-</div>
 
 <script>
   document.documentElement.classList.add('js');
@@ -1215,16 +1225,33 @@
   window.addEventListener('pageshow', resetToStart);
 </script>
 <script>
-  // Release builds are listed from GitHub Releases, newest first.
+  // Downloads pull from the latest published GitHub release.
+  // The release workflow produces exactly these artefacts per tag:
+  //   macOS universal : VST3, AU, Standalone, macOS-SHA256SUMS.txt
+  //   Windows x86_64  : VST3, Standalone, Windows-SHA256SUMS.txt
+  //   Linux x86_64    : VST3, Standalone, Linux-SHA256SUMS.txt
+  // named GlueMaid-<tag>-<suffix>. Each table row carries its suffix
+  // and is filled with that asset's own download link. Until a
+  // release exists the rows stay plain text and the Lite/Plus boxes
+  // are not links at all.
   (async () => {
-    const box = document.getElementById('releaseDownloads');
+    const status = document.getElementById('downloadStatus');
     const setLatest = (kind, text, href) => {
       document.querySelectorAll('[data-release-box="' + kind + '"]').forEach(el => {
         const slot = el.querySelector('[data-latest]');
         if (slot) slot.textContent = text;
-        if (href) el.href = href;
+        if (href) { el.href = href; el.removeAttribute('aria-disabled'); }
       });
     };
+    // Mark the visitor's own operating-system group.
+    const ua = (navigator.userAgentData && navigator.userAgentData.platform) ||
+               navigator.platform || navigator.userAgent || '';
+    const mine = /mac/i.test(ua) ? 'macos' : /win/i.test(ua) ? 'windows'
+               : /linux|x11/i.test(ua) ? 'linux' : null;
+    if (mine) {
+      const g = document.querySelector('.dl-group[data-os="' + mine + '"]');
+      if (g) g.classList.add('dl-here');
+    }
     window.__gluemaidLatest = null;
     try {
       const r = await fetch('https://api.github.com/repos/GareBear99/GlueMaid/releases?per_page=20');
@@ -1232,25 +1259,29 @@
       const releases = (await r.json()).filter(x => !x.draft);
       if (!releases.length) return;
       const latest = releases[0];
-      const latestText = 'LATEST RELEASE \u00b7 ' + latest.tag_name +
-        (latest.published_at ? ' \u00b7 ' + latest.published_at.slice(0, 10) : '');
-      setLatest('lite', latestText, latest.html_url);
-      window.__gluemaidLatest = { tag: latest.tag_name, url: latest.html_url,
-        date: (latest.published_at || '').slice(0, 10) };
+      const date = (latest.published_at || '').slice(0, 10);
+      setLatest('lite', 'LATEST RELEASE \u00b7 ' + latest.tag_name +
+        (date ? ' \u00b7 ' + date : ''), latest.html_url);
+      window.__gluemaidLatest = { tag: latest.tag_name, url: latest.html_url, date };
       const suite = releases.find(x => /plus|suite/i.test((x.tag_name || '') + ' ' + (x.name || '')));
       if (suite) setLatest('plus', 'LATEST RELEASE \u00b7 ' + suite.tag_name +
         (suite.published_at ? ' \u00b7 ' + suite.published_at.slice(0, 10) : ''), suite.html_url);
-      if (!box) return;
-      const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      box.innerHTML = releases.map(rel => {
-        const assets = (rel.assets || []).map(a =>
-          '<div><span>' + esc(a.name) + '</span><span><a href="' + esc(a.browser_download_url) + '">DOWNLOAD</a> · ' +
-          (a.size / 1048576).toFixed(1) + ' MB</span></div>').join('');
-        return '<div class="bottom-features"><div><span>' + esc(rel.tag_name) +
-          (rel.prerelease ? ' (PRE-RELEASE)' : '') + '</span><span>' +
-          esc((rel.published_at || '').slice(0, 10)) + '</span></div>' + assets + '</div>';
-      }).join('');
-    } catch (e) { /* Release list unavailable. */ }
+      if (status) status.innerHTML = 'Latest release: <a href="' + latest.html_url +
+        '" style="color:#e9c37a">' + latest.tag_name + '</a>' +
+        (date ? ' \u00b7 ' + date : '') +
+        (latest.prerelease ? ' \u00b7 pre-release' : '') +
+        '. Every row below downloads its own file from that release.';
+      const byName = {};
+      (latest.assets || []).forEach(a => { byName[a.name] = a; });
+      document.querySelectorAll('[data-asset-suffix]').forEach(cell => {
+        const name = 'GlueMaid-' + latest.tag_name + '-' + cell.dataset.assetSuffix;
+        const a = byName[name];
+        if (!a) { cell.textContent = 'NOT IN LATEST RELEASE'; return; }
+        const mb = a.size >= 1048576 ? (a.size / 1048576).toFixed(1) + ' MB'
+                 : Math.max(1, Math.round(a.size / 1024)) + ' KB';
+        cell.innerHTML = '<a href="' + a.browser_download_url + '">DOWNLOAD</a> \u00b7 ' + mb;
+      });
+    } catch (e) { /* No release list: rows keep their plain state. */ }
   })();
 </script>
 
@@ -1294,51 +1325,62 @@
   })();
 </script>
 <script>
-  // House-ad anchor: shared TizWildin rotation, GlueMaid site itself
-  // included. Shows once content opens / page scrolls, dismissible
-  // for the session only (no cookies, no storage).
-  (() => {
-    const bar = document.getElementById('houseAnchor');
-    const link = document.getElementById('houseAnchorLink');
-    const title = document.getElementById('houseAnchorTitle');
-    const text = document.getElementById('houseAnchorText');
-    const close = document.getElementById('houseAnchorClose');
-    if (!bar || !link) return;
-    const items = [
-      { t:'GLUEMAID LITE', s:'Latest release \u00b7 1.0.0 Alpha \u00b7 not released yet', h:'#downloads', glue:true },
-      { t:'THE MAID SUITE', s:'GlueMaid+, SpaceMaid, BassMaid and the rest, in one place', h:'https://garebear99.github.io/TizWildinEntertainmentHUB/' },
-      { t:'FREEQ8', s:'Free 8-band EQ from the same series', h:'https://github.com/GareBear99/FreeEQ8' },
-      { t:'ITCH.IO PACKS & GAMES', s:'Asset packs, sample packs and games by GareBear Productionz', h:'https://garebearproductionz.itch.io/' },
-      { t:'WATCH THE SHORT', s:'GlueMaid in action, in under a minute', h:'https://youtube.com/shorts/iydhnJxGihM' },
-      { t:'TRY MUSE', s:'Referral code 7LU3P6 in Settings within 48 hours \u2014 we both get 1B tokens', h:'https://muse.ai/join' },
-      { t:'SUPPORT ON KO-FI', s:'GlueMaid Lite stays free; tips keep the Maid series coming', h:'https://ko-fi.com/luciferai' }
-    ];
-    let i = 0, dismissed = false, paused = false;
-    function showItem() {
-      const it = items[i];
-      title.textContent = it.t;
-      text.textContent = (it.glue && window.__gluemaidLatest)
-        ? 'Latest release \u00b7 ' + window.__gluemaidLatest.tag +
-          (window.__gluemaidLatest.date ? ' \u00b7 ' + window.__gluemaidLatest.date : '')
-        : it.s;
-      link.href = (it.glue && window.__gluemaidLatest) ? window.__gluemaidLatest.url : it.h;
-      if (/^https:/.test(link.href)) { link.target = '_blank'; link.rel = 'noopener'; }
-      else { link.removeAttribute('target'); link.removeAttribute('rel'); }
-    }
-    function syncShow() {
-      const open = document.body.classList.contains('bottom-open') || scrollY > innerHeight * 0.55;
-      bar.classList.toggle('show', open && !dismissed);
-    }
-    showItem(); syncShow();
-    addEventListener('scroll', syncShow, { passive:true });
-    new MutationObserver(syncShow).observe(document.body, { attributes:true, attributeFilter:['class'] });
-    close.addEventListener('click', () => { dismissed = true; syncShow(); });
-    bar.addEventListener('pointerenter', () => paused = true);
-    bar.addEventListener('pointerleave', () => paused = false);
-    bar.addEventListener('focusin', () => paused = true);
-    bar.addEventListener('focusout', () => paused = false);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      setInterval(() => { if (!paused && !dismissed && bar.classList.contains('show')) { i = (i + 1) % items.length; showItem(); } }, 8000);
+  // Shared TizWildin house/AdSense footer (shared-ads layer v1, same
+  // component as the HUB): one footer anchor, house creatives rotate
+  // every 30 seconds, it appears after 10 seconds, closing it reopens
+  // after 120 seconds. This component never injects a Google script
+  // and invents no slot IDs; google_enabled stays false until AdSense
+  // approval lands, and when it is enabled on an allowed surface with
+  // the AdSense script already on the page, the house footer yields
+  // so the two anchors never double up.
+  (function(){
+  'use strict';
+  var surface='gluemaid', adsenseAllowed=true;
+  var CFG={google_enabled:false,
+   footer:{height_px:80,show_after_seconds:10,reopen_after_close_seconds:120,rotation_seconds:30,z_index:9998},
+   creatives:[
+    {id:'gluemaid',text:'GlueMaid Lite \u2014 free mix-bus glue, zero latency.',url:'https://garebear99.github.io/GlueMaid/',glue:true},
+    {id:'winter-sale',text:'itch Winter Sale: 18 packs, all for $6.50 \u2014 ends Jan 5.',url:'https://itch.io/s/233015/winter-sale-2026'},
+    {id:'hub-plugins',text:'FreeEQ8 and more plugins at TizWildin Entertainment HUB.',url:'https://garebear99.github.io/TizWildinEntertainmentHUB/'},
+    {id:'geometric-relic-ciphers',text:'Geometric Relic Ciphers \u2014 $1 on itch.io.',url:'https://garebearproductionz.itch.io/geometric-relic-ciphers'},
+    {id:'void-relic-gate',text:'Void Relic Gate \u2014 $2.50 on itch.io.',url:'https://garebearproductionz.itch.io/void-relic-gate'},
+    {id:'stone-throne',text:'Stone Throne \u2014 free on itch.io.',url:'https://garebearproductionz.itch.io/stone-throne'},
+    {id:'gatorrent',text:'Gatorrent pool: share 2% of verified bandwidth, earn eggs in-platform.',url:'https://garebear99.github.io/Gatorrent/'},
+    {id:'lucid',text:'Lucid Terminal \u2014 LuciferAI built in.',url:'https://github.com/GareBear99/lucid-terminal'}]};
+  function googleOwnsAnchor(){
+   if(!adsenseAllowed||!CFG.google_enabled)return false;
+   return !!document.querySelector('script[src*="adsby'+'google"]');
+  }
+  function currentCreative(){
+   var n=CFG.creatives.length,rot=CFG.footer.rotation_seconds*1000;
+   var c=CFG.creatives[Math.floor(Date.now()/rot)%n];
+   if(c.glue&&window.__gluemaidLatest)
+     return{text:'GlueMaid Lite '+window.__gluemaidLatest.tag+' \u2014 free mix-bus glue, zero latency.',
+            url:window.__gluemaidLatest.url,tag:'House'};
+   return Object.assign({tag:'House'},c);
+  }
+  function start(){
+   if(document.getElementById('shared-ad-footer'))return;
+   var style=document.createElement('style');
+   style.textContent='#shared-ad-footer{position:fixed;left:0;right:0;bottom:0;height:'+CFG.footer.height_px+'px;z-index:'+CFG.footer.z_index+';background:rgba(12,12,18,.96);color:#eee;display:flex;align-items:center;justify-content:center;padding:10px 44px;box-sizing:border-box;font:14px system-ui,sans-serif;transform:translateY(100%);transition:transform .35s}#shared-ad-footer.saf-show{transform:translateY(0)}#shared-ad-footer a{color:#eee;text-decoration:none;text-align:center}#shared-ad-footer a:hover{text-decoration:underline}#shared-ad-footer .saf-tag{position:absolute;left:8px;bottom:4px;font-size:10px;opacity:.6}#shared-ad-footer .saf-x{position:absolute;right:8px;top:8px;width:24px;height:24px;background:none;border:0;color:#eee;cursor:pointer;font-size:16px}';
+   document.head.appendChild(style);
+   var bar=document.createElement('div');
+   bar.id='shared-ad-footer';bar.setAttribute('role','complementary');bar.setAttribute('aria-label','Advertisement');
+   bar.setAttribute('data-surface',surface);
+   var link=document.createElement('a');link.target='_blank';link.rel='noopener';
+   var tag=document.createElement('span');tag.className='saf-tag';
+   var x=document.createElement('button');x.className='saf-x';x.textContent='\u00d7';x.setAttribute('aria-label','Close advertisement');
+   bar.appendChild(link);bar.appendChild(tag);bar.appendChild(x);document.body.appendChild(bar);
+   var closedUntil=0;
+   function render(){
+    if(googleOwnsAnchor()||Date.now()<closedUntil){bar.classList.remove('saf-show');return;}
+    var c=currentCreative();link.textContent=c.text;link.href=c.url;tag.textContent=c.tag;
+    bar.classList.add('saf-show');
+   }
+   x.onclick=function(){closedUntil=Date.now()+CFG.footer.reopen_after_close_seconds*1000;bar.classList.remove('saf-show');};
+   setTimeout(function(){render();setInterval(render,1000);},CFG.footer.show_after_seconds*1000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   })();
 </script>
 </body>
