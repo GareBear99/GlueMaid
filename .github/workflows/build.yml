@@ -182,6 +182,32 @@ jobs:
           done
           test -f "/tmp/gluemaid-zip-verify/GlueMaid-${RELEASE_TAG}-VST3-macOS-universal/GlueMaid.vst3/Contents/Resources/moduleinfo.json" || { echo "FAIL: packaged VST3 has no moduleinfo.json"; exit 1; }
           echo "Packaged macOS zips re-verified: seals, moduleinfo.json, LICENSE, notices."
+
+      - name: Package proper installer DMG (every release)
+        # The DMG is the Catalina test / macOS install artefact: HFS+,
+        # branded background, fixed Finder layout, drag-target aliases
+        # for VST3 / AU / Applications. See packaging/macos/make_dmg.sh.
+        run: |
+          STAGE=dist/dmg-staging
+          rm -rf "$STAGE" && mkdir -p "$STAGE"
+          cp -RP build/GlueMaid_artefacts/Release/VST3/GlueMaid.vst3 "$STAGE/"
+          cp -RP build/GlueMaid_artefacts/Release/AU/GlueMaid.component "$STAGE/"
+          cp -RP "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app" "$STAGE/"
+          ln -s "/Library/Audio/Plug-Ins/VST3" "$STAGE/VST3 Plug-Ins"
+          ln -s "/Library/Audio/Plug-Ins/Components" "$STAGE/AU Components"
+          ln -s "/Applications" "$STAGE/Applications"
+          cp packaging/macos/INSTALL.txt "$STAGE/"
+          { echo; echo "===== LICENSE ====="; cat LICENSE; echo; echo "===== THIRD-PARTY NOTICES ====="; cat GlueMaidJUCE/THIRD_PARTY_NOTICES.md; } >> "$STAGE/INSTALL.txt"
+          VERSION="${RELEASE_TAG#v}"
+          packaging/macos/make_dmg.sh \
+            --volname "GlueMaid $VERSION" \
+            --staging "$STAGE" \
+            --background packaging/macos/background.png \
+            --layout packaging/macos/layout.tsv \
+            --window 720x540 --icon-size 80 \
+            --out "dist/GlueMaid-${RELEASE_TAG}-macOS-universal.dmg"
+          rm -rf "$STAGE"
+          (cd dist && shasum -a 256 *.zip *.dmg > "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt" && cat "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt")
       - name: Upload build artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -364,7 +390,7 @@ jobs:
           pattern: GlueMaid-${{ env.RELEASE_TAG }}-*
           path: dist
           merge-multiple: true
-      - name: Verify exactly the 10 expected artefacts and their checksums
+      - name: Verify exactly the 11 expected artefacts and their checksums
         run: |
           cd dist
           ls -1
@@ -379,11 +405,12 @@ jobs:
           GlueMaid-${RELEASE_TAG}-VST3-macOS-universal.zip
           GlueMaid-${RELEASE_TAG}-Windows-SHA256SUMS.txt
           GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt
+          GlueMaid-${RELEASE_TAG}-macOS-universal.dmg
           EOF
           )
           actual=$(ls -1 | sort)
           if [ "$actual" != "$(echo "$expected" | sort)" ]; then
-            echo "FAIL: artefact set does not match the expected 10 files"
+            echo "FAIL: artefact set does not match the expected 11 files"
             echo "--- expected ---"; echo "$expected" | sort
             echo "--- actual ---"; echo "$actual"
             exit 1
@@ -394,7 +421,7 @@ jobs:
             echo "=== $sums ==="
             sha256sum -c "$sums"
           done
-      - name: Create the single draft release with all 10 artefacts
+      - name: Create the single draft release with all 11 artefacts
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           tag_name: ${{ env.RELEASE_TAG }}
