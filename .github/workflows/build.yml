@@ -204,7 +204,7 @@ jobs:
             --staging "$STAGE" \
             --background packaging/macos/background.png \
             --layout packaging/macos/layout.tsv \
-            --window 720x540 --icon-size 80 \
+            --window 720x600 --icon-size 80 \
             --out "dist/GlueMaid-${RELEASE_TAG}-macOS-universal.dmg"
           rm -rf "$STAGE"
           (cd dist && shasum -a 256 *.zip *.dmg > "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt" && cat "GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt")
