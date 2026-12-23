@@ -11,6 +11,10 @@
 > 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — Awesome Audio development resources
 >
 > ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases · **[GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)**
+> 🌊 **[Voxel Audio](https://github.com/GareBear99/Voxel_Audio)** — free RGB waveform visualizer and audio export tool
+> 📘 **[Facebook Page](https://www.facebook.com/profile.php?id=61564485196765)** — TizWildin / GareBearProductionz updates and Media
+
+🎧 [Awesome Audio Lists](https://github.com/GareBear99/awesome-audio-lists) — even more audio lists, submission routes, and promotional directories
 
 <div align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:0a0b12,50:3a2c14,100:d8a84e&text=GlueMaid&fontSize=52&fontColor=f3ead8&animation=fadeIn&fontAlignY=36&desc=Program-Dependent%20Macro%20Bus%20Glue%20Compressor&descSize=18&descColor=d8c9a8&descAlignY=58" width="100%">
@@ -150,6 +154,22 @@ release builds to download.
   — draft Alpha release notes.
 - **[docs/SIGNING.md](docs/SIGNING.md)** — signing and notarization
   sequence and current status.
+
+## 🎁 TizWildin Hub
+
+<div align="center">
+
+[![Create Account](https://img.shields.io/badge/🔑_Create_Account-22c55e?style=for-the-badge)](https://garebear99.github.io/TizWildinEntertainmentHUB/pages/account.html)
+[![View Docs](https://img.shields.io/badge/📚_Docs-6c7bbd?style=for-the-badge)](https://garebear99.github.io/TizWildinEntertainmentHUB/pages/docs.html)
+
+</div>
+
+Tracking our first **1,200 users** — at 1,000 we'll run giveaways (sample packs, early access).
+
+> 🗂️ **[Release Vault](https://ffm.bio/no4km87)** — official monetized releases, distributed tracks, and catalog proof
+> 🗂️ **Release Vault Repo:** [https://github.com/GareBear99/TizWildin-Release-Vault](https://github.com/GareBear99/TizWildin-Release-Vault)
+
+> 🤖 **Try Muse:** [muse.ai/join](https://muse.ai/join) — use referral code **7LU3P6** in Settings within 48 hours and we both get 1B tokens.
 
 ## 🔍 Code Audit
 
@@ -791,10 +811,17 @@ TizWildin Entertainment.
 
 ## 💖 Support the Project
 
-If GlueMaid Lite earns a place on your bus, support development through
-[GitHub Sponsors](https://github.com/sponsors/GareBear99),
-[Buy Me a Coffee](https://buymeacoffee.com/garebear99), or
-[Ko-fi](https://ko-fi.com/luciferai).
+If GlueMaid Lite earns a place on your bus, support development:
+
+<a href="https://github.com/sponsors/GareBear99"><img src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&style=for-the-badge" alt="GitHub Sponsors"></a>
+<a href="https://buymeacoffee.com/garebear99"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black&style=for-the-badge" alt="Buy Me a Coffee"></a>
+<a href="https://ko-fi.com/luciferai"><img src="https://img.shields.io/badge/Ko--fi-ff5e5b?logo=ko-fi&logoColor=white&style=for-the-badge" alt="Ko-fi"></a>
+
+Other ways to help:
+- ⭐ **Star this repo** — helps others find GlueMaid
+- 🐛 **Report bugs** — [open an issue](https://github.com/GareBear99/GlueMaid/issues)
+- 🔀 **Contribute** — PRs are welcome
+- 📣 **Spread the word** — tell a producer friend
 
 ## 📧 Contact
 
@@ -841,3 +868,43 @@ affiliation with any of those products or companies.
 | [**Free Riser Producer Kit**](https://github.com/GareBear99/Free-Riser-Producer-Kit) | 115+ risers and 63 downlifters - noise, synth, drum, FX, cinematic |
 | [**Phonk Producer Toolkit**](https://github.com/GareBear99/Phonk_Producer_Toolkit) | Drift phonk starter kit - 808s, cowbells, drums, MIDI, templates |
 | [**Free Future Bass Producer Kit**](https://github.com/GareBear99/Free-Future-Bass-Producer-Kit) | Loops, fills, drums, bass, synths, pads, and FX |
+
+### Related audio projects
+- [**VF-PlexLab**](https://github.com/GareBear99/VF-PlexLab) - VocalForge PersonaPlex Lab starter repo for a JUCE plugin + local backend + HTML tester around NVIDIA PersonaPlex.
+- [**PAP-Forge-Audio**](https://github.com/GareBear99/PAP-Forge-Audio) - Procedural Autonomous Plugins runtime for generating, branching, validating, and restoring plugin projects from natural-language sound intent.
+
+---
+
+**Other Projects by Me!**
+
+https://github.com/GareBear99/TizWildinEntertainmentHUB
+
+https://github.com/GareBear99/awesome-audio-plugins-dev
+
+https://github.com/GareBear99/FreeEQ8
+
+https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin
+
+https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE
+
+https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite
+
+https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer
+
+https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin
+
+https://github.com/GareBear99/Therum_JUCE-Plugin
+
+https://github.com/GareBear99/MixMaid
+
+https://github.com/GareBear99/BassMaid
+
+https://github.com/GareBear99/SpaceMaid
+
+https://github.com/GareBear99/XyloCore
+
+**Built with ❤️ by Gary Doman (GareBear99/TizWildin)**
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=140" alt="footer banner" />
+</p>
