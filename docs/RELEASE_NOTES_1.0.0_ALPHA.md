@@ -47,8 +47,11 @@ Packaged macOS builds carry only an ad-hoc seal and are not Developer ID signed 
 by the pre-shaper drive cap. First isolated driven peak
 −0.641 dBTP measured, with the causal cap still approximate. True-peak cap
 accuracy about ±0.5 dB. VCA harmonic character unmodelled. No
-external sidechain, lookahead, full sidechain EQ or AAX. These
-features are planned for GlueMaid+ (planned) — AAX only if pursued — whose title + is
-rendered in gold. Planned pricing: individual Plus plugins $20 USD,
+external sidechain, a causal anticipatory detector, full sidechain
+EQ, sidechain listening, mid-side glue, a saturation stage, causal
+auto gain, deeper metering, an expert drawer or AAX. These features
+are planned for GlueMaid+ (planned) at unconditional zero latency,
+Lite and Plus alike, with no oversampling anywhere — AAX only if
+pursued — whose title + is rendered in gold. Planned pricing: individual Plus plugins $20 USD,
 the complete Maid suite $99 USD, and the suite $50 USD during
 holiday sales; Lite remains free and standalone.

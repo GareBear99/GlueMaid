@@ -1478,12 +1478,25 @@ Smart Glue pattern adaptation with the pattern analyzer, and in
 one-button CRUSH density first in the panel. It matches them on
 stereo-linked glue character, soft-knee curve, sidechain high-pass,
 parallel mix, presets, automation, state recall and mono support. It
-does not provide external sidechain, lookahead, sidechain EQ range
+does not provide external sidechain, sidechain EQ range
 (Lite's high-pass reaches 250 Hz where The Glue reaches 2,000 Hz and
 Pro-C 3 has a full sidechain EQ), AAX, or oversampled-ceiling
-aliasing. Those professional features are GlueMaid+ (planned)
-roadmap items, with AAX only if pursued; they do not exist in Lite
-and are not claimed here. Host proof is bounded to the Ableton Live
+aliasing. The professional features planned for GlueMaid+ are
+external sidechain, a causal anticipatory detector (transient
+pre-emphasis in the detector path plus programme-dependent attack,
+using only current and past samples), full sidechain EQ, sidechain
+listening, mid-side glue with a stereo-link amount control, a
+saturation stage built on a pre-shaper drive cap plus first-order
+ADAA with no oversampling, causal auto gain, deeper metering
+(gain-reduction histogram and the causal true-peak estimate,
+labelled an estimate), an expert drawer, more presets, and AAX only
+if pursued. GlueMaid is a zero-latency architecture with no
+oversampling anywhere, and that rule governs Plus exactly as it
+governs Lite, so every planned Plus feature is designed for
+unconditional zero latency. Multiband compression and dynamic EQ
+are deliberately excluded as MultiMaid and FreeEQ8/ProEQ8
+territory. Those professional features are GlueMaid+ (planned)
+roadmap items; they do not exist in Lite and are not claimed here. Host proof is bounded to the Ableton Live
 session stated in Section 9, and no studio-trust claim is made;
 neither is a roadmap feature. Planned pricing:
 individual Plus plugins $20 USD, the complete Maid suite $99 USD,
@@ -1505,10 +1518,17 @@ compression, and Section 9 lists those limitations.
 - **No expert controls.** Threshold, ratio, attack and release cannot be
   set independently; if the macro trajectory is wrong for the material,
   GlueMaid is the wrong tool.
-- **No lookahead, no external sidechain, no multiband, no mid/side,
-  no AAX in Lite.** De-essing, ducking and frequency-selective glue are
-  out of scope for Lite; external sidechain, lookahead, full sidechain
-  EQ and AAX, if pursued, are GlueMaid+ (planned) roadmap items (docs/ROADMAP.md;
+- **No external sidechain, no multiband, no mid/side, no AAX in
+  Lite.** De-essing, ducking and frequency-selective glue are out of
+  scope for Lite, and multiband compression and dynamic EQ stay with
+  MultiMaid and FreeEQ8/ProEQ8. External sidechain, a causal
+  anticipatory detector, full sidechain EQ, sidechain listening,
+  mid-side glue with a stereo-link amount control, a cap-plus-ADAA
+  saturation stage with no oversampling, causal auto gain, deeper
+  metering (gain-reduction histogram; causal true-peak estimate
+  labelled an estimate), an expert drawer, more presets, and AAX, if
+  pursued, are GlueMaid+ (planned) roadmap items at unconditional
+  zero latency, Lite and Plus alike (docs/ROADMAP.md;
   planned pricing $20 USD individual Plus, $99 USD complete Maid
   suite, $50 USD during holiday sales), not hidden
   Lite features. Lite's sidechain high-pass reaches 250 Hz only.

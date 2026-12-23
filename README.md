@@ -215,19 +215,30 @@ Real-time safety, in brief:
 |  | GlueMaid Lite | GlueMaid+ (planned) | Cytomic The Glue | FabFilter Pro-C 3 | SSL Bus Compressor 2 |
 |---|---|---|---|---|---|
 | Price | **Free, standalone** | **US$20 individual Plus plugin; US$99 complete Maid suite, US$50 during holiday sales (planned)** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
-| Latency | **Zero, unconditional** | **Zero by default (planned); planned lookahead mode trades latency, reported to the host** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
+| Latency | **Zero, unconditional** | **Zero, unconditional (planned); causal anticipatory detector, no oversampling** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
 | Range cap | **−70 FULL to 0 dB, main path exact at a settled setting (20 ms ramp while moving), CRUSH uncapped** | **−70 FULL to 0 dB, main path exact at a settled setting (20 ms ramp while moving), CRUSH uncapped (planned)** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
 | Program release | **Dual release + Smart Glue pattern steering** | **Dual release + Smart Glue pattern steering (planned)** | Auto release | Auto Release + program-dependent curves | Auto release |
 | Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | **Macro: crest analysis drives attack, release, threshold, ratio, knee together (planned)** | Manual SSL controls | Manual, fourteen styles | Manual SSL controls |
 | Sidechain HP | 20–250 Hz | **Full sidechain EQ (planned)** | Up to 2,000 Hz | Full sidechain EQ (up to six bands) | Yes |
 | External sidechain | No | **Yes (planned)** | Yes | Yes | Yes |
-| Lookahead | No | **Yes (planned)** | No | Yes | No |
+| Transient anticipation | No | **Causal anticipatory detector (planned), zero latency** | No | Lookahead (adds latency) | No |
 | AAX | No | Planned, if pursued (planned) | Yes | Yes | Yes |
 | Presets | Seven factory presets | **More than Lite's seven (planned)** | — | — | — |
 
 GlueMaid+ (planned) is the planned full version, available through the Maid
 suite; the features marked planned above are roadmap items in
 [docs/ROADMAP.md](docs/ROADMAP.md), not features of the Lite Alpha.
+GlueMaid is a zero-latency architecture with no oversampling anywhere,
+and that rule governs Plus exactly as it governs Lite, so Plus is
+planned at unconditional zero latency in every mode. Beyond the table,
+GlueMaid+ (planned) adds sidechain listening, mid-side glue with a
+stereo-link amount control, a saturation stage built on a pre-shaper
+drive cap plus first-order ADAA with no oversampling, causal auto
+gain, deeper metering (including a gain-reduction histogram and the
+causal true-peak estimate, labelled an estimate), and an expert
+drawer exposing ratio, knee, attack and release. Multiband
+compression and dynamic EQ are deliberately excluded: that is
+MultiMaid and FreeEQ8/ProEQ8 territory.
 Lite keeps the complete usable core: Smart Glue, CRUSH, Range,
 Feedback, dual release, the pattern analyzer and zero latency.
 
@@ -643,9 +654,14 @@ interaction between tracks.
   Void Gold are on the other two dots, Void Gold as the first-Alpha bonus.
 
 - **GlueMaid+ (planned) / Full (planned)** — planned to be available through the Maid suite.
-  GlueMaid+ (planned) is planned to add external sidechain,
-  lookahead, full sidechain EQ and AAX if pursued. A full gold plate treatment
-  is planned for its second theme.
+  GlueMaid+ (planned) is planned to add external sidechain, a causal
+  anticipatory detector, full sidechain EQ, sidechain listening,
+  mid-side glue with a stereo-link amount control, a cap-plus-ADAA
+  saturation stage with no oversampling, causal auto gain, deeper
+  metering (gain-reduction histogram and the causal true-peak
+  estimate, labelled an estimate), an expert drawer, more presets,
+  and AAX if pursued — at unconditional zero latency, Lite and Plus
+  alike. A full gold plate treatment is planned for its second theme.
 
 **Planned suite pricing:** individual Plus plugins are planned at $20 USD, the complete
 Maid suite is planned at $99 USD, and the suite is planned at $50 USD during holiday sales.
@@ -668,9 +684,14 @@ Maid suite is planned at $99 USD, and the suite is planned at $50 USD during hol
    AU/VST3/Standalone and Windows/Linux VST3/Standalone with checksums,
    download and verify the hashes, load-check the universal build,
    publish the pre-release and update the website and store listings.
-6. **GlueMaid+ (planned)** — planned external sidechain, lookahead, full
-   sidechain EQ and AAX if pursued. A full gold plate treatment is planned
-   for the second theme.
+6. **GlueMaid+ (planned)** — planned external sidechain, causal
+   anticipatory detector, full sidechain EQ, sidechain listening,
+   mid-side glue with stereo-link amount, cap-plus-ADAA saturation
+   with no oversampling, causal auto gain, deeper metering
+   (gain-reduction histogram; true-peak estimate labelled an
+   estimate), expert drawer, more presets, and AAX if pursued, all
+   at unconditional zero latency. A full gold plate treatment is
+   planned for the second theme.
    Void Gold is included in the first Alpha as the bonus and will be available
    only with the full suite in later releases.
 7. **Suite completion** — SpaceMaid and ChainMaid are the next Maid
@@ -695,8 +716,13 @@ Maid suite is planned at $99 USD, and the suite is planned at $50 USD during hol
   original macro glue (mean-absolute, stereo-linked, feedforward
   default with switchable feedback topology), not a model of an SSL
   VCA or any hardware unit, and is not claimed as one.
-- No external sidechain, lookahead, full sidechain EQ, or AAX in
-  Lite — those are GlueMaid+ (planned) roadmap items, with AAX only if pursued.
+- No external sidechain, causal anticipatory detector, full
+  sidechain EQ, sidechain listening, mid-side glue, saturation
+  stage, causal auto gain, deeper metering, expert drawer or AAX in
+  Lite — those are GlueMaid+ (planned) roadmap items, with AAX only
+  if pursued. Zero latency and no oversampling apply to Lite and
+  GlueMaid+ (planned) alike; multiband compression and dynamic EQ
+  belong to MultiMaid and FreeEQ8/ProEQ8, not GlueMaid.
 
 ## 💡 Tips & Tricks
 

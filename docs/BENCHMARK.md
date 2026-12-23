@@ -421,8 +421,8 @@ Where it matches them: stereo-linked bus glue character, soft-knee
 static curve, sidechain high-pass, parallel mix, presets, automation,
 state recall, mono support — all measured above.
 
-Where it still loses: no external sidechain, no lookahead,
-sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 3
+Where it still loses: no external sidechain, no causal anticipatory
+detector, sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 3
 has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
 alias floor −41.44 dBFS worst bin at 9970 Hz with the pre-shaper
 drive cap, −42.92 dBFS at amplitude 1.26 into the ceiling (moderate drive); oversampling reaches far lower
@@ -431,9 +431,17 @@ at the cost of latency), causal true-peak cap approximate
 measured), VCA
 character unmodelled, ad-hoc sealed only (not Developer ID signed
 or notarized), and host proof bounded to the Ableton Live session above (AU/VST3 load, editor and audible gain reduction; VST3 state save/reopen) on one Intel Mac mini (macOS 15.8.1, 2026-12-22) — AU state save/reopen, other DAWs, Apple silicon and a Catalina host remain unproven, and the rivals carry
-years of studio trust we have not earned yet. External sidechain, lookahead, full sidechain EQ and
-AAX, if pursued, are GlueMaid+ (planned) roadmap items; they do not exist in Lite and are
-not claimed here.
+years of studio trust we have not earned yet. External sidechain, a
+causal anticipatory detector, full sidechain EQ, sidechain
+listening, mid-side glue with a stereo-link amount control, a
+cap-plus-ADAA saturation stage with no oversampling, causal auto
+gain, deeper metering (gain-reduction histogram; causal true-peak
+estimate labelled an estimate), an expert drawer, more presets, and
+AAX, if pursued, are GlueMaid+ (planned) roadmap items at
+unconditional zero latency, Lite and Plus alike; they do not exist
+in Lite and are not claimed here. Multiband compression and dynamic
+EQ are deliberately excluded as MultiMaid and FreeEQ8/ProEQ8
+territory.
 
 ## Flagged, not defended
 

@@ -69,17 +69,55 @@ selected (the GLUEMAID_PLUS title treatment is dot-dependent).
 
 ### 4. GlueMaid+ (planned) professional features
 
+GlueMaid is a zero-latency architecture, and that rule governs
+GlueMaid+ (planned) exactly as it governs Lite: no oversampling
+anywhere, and unconditional zero latency in every mode, every format
+and every sample rate, Lite and Plus alike. Transient anticipation
+is handled causally in the detector path, never by delaying the
+audio.
+
 GlueMaid+ (planned) will add the following features, which are not included
 in Lite:
 
 - External sidechain input, so another track can control the glue.
-- Lookahead mode, deliberately trading latency for transient
-  anticipation; Lite's identity remains unconditional zero latency.
+- Causal anticipatory detector: transient pre-emphasis in the
+  detector path plus programme-dependent attack, so the detector
+  reacts earlier to onsets using only current and past samples, at
+  zero latency.
 - Full sidechain EQ for shaping the detector, beyond Lite's
-  20–250 Hz sidechain high-pass.
+  20–250 Hz sidechain high-pass: high-pass, low-pass and a bell, all
+  in the detector path only, so shaping costs no audio-path latency.
+- Sidechain listening: solo the detector signal after the sidechain
+  EQ, so the user hears exactly what the compressor hears.
+- Mid-side glue, with independent mid and side Glue amounts or
+  side-only glue for width control, plus a stereo-link amount
+  control (0–100%) for the normal stereo mode. Mid/side encode and
+  decode are sample-wise arithmetic, so this is zero latency by
+  construction.
+- Saturation stage: a drive/tone/mix character stage, placeable pre-
+  or post-compression, built on the same causal anti-aliasing as the
+  ceiling — a pre-shaper drive cap plus first-order ADAA, with no
+  oversampling — so its alias floor is bounded and measured the same
+  way.
+- Causal auto gain: loudness-matched makeup from a causal short-term
+  loudness estimate that only ever looks backward, with slow
+  programme-dependent tracking, a hard cap, and a full defeat.
+- Deeper metering: gain-reduction histogram, per-channel and
+  mid/side gain reduction, crest factor, correlation, momentary and
+  short-term loudness in and out, and the causal true-peak estimate
+  as a readout, labelled an estimate and never sold as a delivery
+  limiter.
+- Expert drawer: ratio, knee, attack and release exposed directly
+  behind a drawer, so the approved panel is untouched at rest, with
+  Smart Glue steering around the centre the drawer sets.
 - AAX for Pro Tools, if pursued, with its signing, testing and
   support obligations.
 - Additional presets beyond Lite's seven factory presets.
+
+Multiband compression and dynamic EQ are deliberately not part of
+GlueMaid+: that is MultiMaid and FreeEQ8/ProEQ8 territory, and Maid
+plugins are non-conflicting and complement one another, so GlueMaid
+stays the broadband glue specialist.
 
 Lite keeps everything that makes it immediately usable and recognizably
 GlueMaid: the core glue, Smart Glue, CRUSH, Range, Feedback, the
@@ -111,8 +149,12 @@ Alpha terms. GlueMaid Lite remains free and standalone.
   documented in [BENCHMARK.md](BENCHMARK.md) and
   [MEASUREMENTS.md](MEASUREMENTS.md). Packaged builds carry only an
   ad-hoc seal and are not Developer ID signed or notarized.
-- Lite does not include external sidechain, lookahead, full
-  sidechain EQ or AAX; those are GlueMaid+ (planned) items, with AAX only if pursued.
+- Lite does not include external sidechain, a causal anticipatory
+  detector, full sidechain EQ, sidechain listening, mid-side glue,
+  a saturation stage, causal auto gain, deeper metering, an expert
+  drawer or AAX; those are GlueMaid+ (planned) items, with AAX only
+  if pursued. Zero latency and no oversampling apply to Lite and
+  GlueMaid+ (planned) alike.
 - Ceiling limitations (causal, zero latency, PAPER §4.11):
   hard-drive alias floor -41.44 dBFS worst bin at 9970 Hz,
   bounded there at any drive level by the pre-shaper drive cap
