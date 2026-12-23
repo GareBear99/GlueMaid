@@ -20,7 +20,7 @@ jobs:
           g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
           /tmp/lockfree_test
       - name: Measurement harness syntax
-        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py
+        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py tools/measure_alias_cap.py
 
   build-linux:
     needs: test
@@ -40,7 +40,21 @@ jobs:
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
-
+      - name: Verify x86_64 architecture and report glibc floor
+        # Asserted, not assumed from the runner default. The glibc
+        # floor is reported only: built on ubuntu-24.04, no older-
+        # distribution compatibility is claimed (see
+        # docs/RELEASE_GATES.md).
+        run: |
+          test "$(uname -m)" = "x86_64" || { echo "FAIL: runner arch is $(uname -m), not x86_64"; exit 1; }
+          so=$(find build/GlueMaid_artefacts/Release/VST3 -name '*.so' | head -n 1)
+          test -n "$so" || { echo "FAIL: no VST3 .so found"; exit 1; }
+          for f in "$so" build/GlueMaid_artefacts/Release/Standalone/GlueMaid; do
+            echo "=== $f ==="; file "$f"
+            file "$f" | grep -q 'x86-64' || { echo "FAIL: $f is not x86-64"; exit 1; }
+            echo "Highest GLIBC_ symbol versions required by $f:"
+            objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 3 || true
+          done
 
   build-macos:
     needs: test
@@ -76,6 +90,9 @@ jobs:
                    build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid \
                    "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
             echo "=== $f ==="; file "$f"; lipo -info "$f"
+            archs=$(lipo -archs "$f")
+            case " $archs " in *" x86_64 "*) ;; *) echo "FAIL: $f missing x86_64 slice (archs: $archs)"; exit 1;; esac
+            case " $archs " in *" arm64 "*) ;; *) echo "FAIL: $f missing arm64 slice (archs: $archs)"; exit 1;; esac
           done
       - name: Verify minimum macOS per slice
         run: |

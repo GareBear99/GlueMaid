@@ -1,5 +1,7 @@
 # GlueMaid — Measurements (core DSP 2026-12-20; 1.0.0 Alpha audit in BENCHMARK.md)
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 Status: 1.0.0 Alpha, **not released yet** (no published builds).
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
@@ -15,10 +17,14 @@ they describe is unchanged, but every clip and latency figure from that
 pass is superseded by the zero-latency ADAA revision section at the end
 of this document, which is the current truth for the ceiling. The
 ceiling figures in the final sections are superseded again by
-PAPER §4.11 (envelope-faded compensation + causal true-peak gain;
-plugin-measured driven 9970 Hz sample peak -0.62 dBFS, ARC
-true-peak estimate -0.07 dBTP whole-file, worst alias -25.4 dBFS
-hard drive), the finish-Lite audit, and the 2026-12-22 DSP fixes
+PAPER §4.11. Current ceiling figures (2026-12-22 pre-shaper drive
+cap): driven 9970 Hz hard-drive worst alias -41.44 dBFS, settled
+sample peak -0.918 dBFS, settled true peak -0.576 dBTP, first
+isolated peak -0.641 dBTP. Historical, superseded: envelope-faded
+compensation + causal true-peak gain before the drive cap measured
+sample peak -0.62 dBFS, ARC true-peak estimate -0.07 dBTP
+whole-file, worst alias -25.4 dBFS hard drive. See also the
+finish-Lite audit and the 2026-12-22 DSP fixes
 section at the end of this document (Range makeup scaling,
 -0.55 dBTP estimator ceiling, Mix 0 genuinely dry); state-size and preset/state
 figures below predate Range/Feedback/dot persistence and are dated
@@ -155,9 +161,9 @@ ceiling engagement on already-mastered material, as intended.
 ## Editor
 
 Standalone build launches and renders the editor (screenshots in
-README, recaptured at final HEAD in all three themes): GLUEMAID
+README, recaptured at the then-current commit in all three themes): GLUEMAID
 LITE title, five knobs incl. Range, six buttons incl. Feedback,
-clean white marble panel with balanced gold gloss
+matte white theme panel with balanced gold gloss
 trim and knob bezels, boxed MAID wordmark, cyber-angle toggle box,
 knobs with unit readouts, preset selector, GR bar meter, tooltips,
 960x625 by default and resizable from 800x521 to 1440x938. Metering is
@@ -182,12 +188,13 @@ no-latency ruling. Re-measured through the rebuilt Linux VST3
   interval, which for small signals is a two-point moving average and
   dulled quiet material by -2.03 dB at 10 kHz and -11.75 dB at
   20 kHz (48 kHz, -20 dBFS sine, ceiling nowhere near engaging). The
-  shipped ceiling adds an extrapolation compensation term (half the
+  ceiling in that build adds an extrapolation compensation term (half the
   tanh difference, exact for small signals, faded out between
   |x| = 0.25 and 0.75 so deep saturation keeps pure ADAA). Measured
-  response was flat at -0.02 dB at 1/5/10/15/20 kHz (tanh's own
-  gentle compression); after the 2026-12-21 transparent-ceiling
-  fix it measures 0.00 dB at 20 Hz-20 kHz (48 kHz harness).
+  response was flat at -0.02 dB at 1/5/10/15/20 kHz in that build
+  (tanh's own gentle compression; superseded); after the
+  2026-12-21 transparent-ceiling fix it measures flat at 0.00 dB
+  at 20 Hz-20 kHz (48 kHz harness).
 - Aliasing, 10 kHz sine under hard drive: strongest alias bin
   -24.4 dB relative to fundamental after the transparent-ceiling
   fix (-26.3 dB for the previous always-on tanh ADAA at a lower

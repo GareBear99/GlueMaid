@@ -24,11 +24,19 @@ Exactly one of these two routes ships the Alpha:
    workarounds, and the AU passes host validation as an identified
    developer's component.
 2. **Ship the ad-hoc-sealed Alpha as-is**, with explicit Gatekeeper
-   instructions in the release notes: right-click → Open on first use,
-   or remove the quarantine attribute
-   (`xattr -dr com.apple.quarantine GlueMaid.vst3 GlueMaid.component`)
-   after copying into the plug-in folders. This is workable for a free
-   Alpha but will cost some users at install time.
+   instructions in the release notes. The instructions must be the
+   current ones: right-click → Open was removed in macOS 15 and never
+   applied to `.vst3`/`.component` plug-in bundles in the first place,
+   so it must not appear in any user-facing text. Instead:
+   - **Standalone app** (`GlueMaid.app`): try to open it once, then
+     allow it under **System Settings → Privacy & Security → Open
+     Anyway**.
+   - **Plug-in bundles** (`GlueMaid.vst3`, `GlueMaid.component`):
+     after copying them into the plug-in folders, remove the
+     quarantine attribute:
+     `xattr -dr com.apple.quarantine GlueMaid.vst3 GlueMaid.component`
+   This is workable for a free Alpha but will cost some users at
+   install time.
 
 ## Exact Developer ID sequence (when route 1 is chosen)
 
@@ -43,39 +51,114 @@ the bundle modified afterwards. Signing an already-sealed bundle with
 ```sh
 # 1. Build universal (CI does this; locally use the release workflow
 #    artefacts or a universal configure at deployment target 10.15).
-# 2. Sign each bundle, hardened runtime, secure timestamp. GlueMaid
-#    needs no special entitlements: no JIT, no unsigned executable
-#    memory, no library-validation exemption (it loads no third-party
-#    code), so no --entitlements file is passed. If a future feature
-#    needs one, add it here and re-notarize.
+#    Unzip the three macOS draft artefacts:
+#      GlueMaid-v1.0.0-alpha-VST3-macOS-universal.zip
+#      GlueMaid-v1.0.0-alpha-AU-macOS-universal.zip
+#      GlueMaid-v1.0.0-alpha-Standalone-macOS-universal.zip
+# 2. Sign each bundle, hardened runtime, secure timestamp. The
+#    plug-in bundles need no special entitlements (no JIT, no
+#    unsigned executable memory, no library-validation exemption --
+#    they load no third-party code). The Standalone is different:
+#    under the hardened runtime, audio *input* requires the
+#    com.apple.security.device.audio-input entitlement, and whether
+#    the signed Standalone still opens an input device without it is
+#    UNVERIFIED. Test standalone audio input with the signed build;
+#    if it is blocked, add that entitlement (only that one) via an
+#    --entitlements file for GlueMaid.app, then re-sign and
+#    re-notarize. Do not claim "no entitlements needed" for the
+#    Standalone until that test has passed.
 for b in GlueMaid.vst3 GlueMaid.component GlueMaid.app; do
   codesign --force --options runtime --timestamp \
     --sign "Developer ID Application: <name> (<team id>)" "$b"
   codesign --verify --deep --strict --verbose=2 "$b"
 done
 
-# 3. Zip the signed bundles exactly as they will ship, then notarize
-#    the archive (credentials via a stored notarytool keychain profile,
-#    never on the command line or in the repo).
-ditto -c -k --keepParent GlueMaid.vst3 GlueMaid-VST3.zip   # etc.
-xcrun notarytool submit GlueMaid-VST3.zip \
-  --keychain-profile "<profile>" --wait
+# 3. Zip each signed bundle under its exact release name, then
+#    notarize each archive (credentials via a stored notarytool
+#    keychain profile, never on the command line or in the repo).
+ditto -c -k --keepParent GlueMaid.vst3 \
+  GlueMaid-v1.0.0-alpha-VST3-macOS-universal.zip
+ditto -c -k --keepParent GlueMaid.component \
+  GlueMaid-v1.0.0-alpha-AU-macOS-universal.zip
+ditto -c -k --keepParent GlueMaid.app \
+  GlueMaid-v1.0.0-alpha-Standalone-macOS-universal.zip
+for z in GlueMaid-v1.0.0-alpha-VST3-macOS-universal.zip \
+         GlueMaid-v1.0.0-alpha-AU-macOS-universal.zip \
+         GlueMaid-v1.0.0-alpha-Standalone-macOS-universal.zip; do
+  xcrun notarytool submit "$z" --keychain-profile "<profile>" --wait
+done
 
 # 4. Staple the ticket to each bundle (stapling modifies the bundle
-#    wrapper, which is expected and does not break the seal), re-zip
-#    for distribution, and verify the way a user's Mac will.
-xcrun stapler staple GlueMaid.vst3
-codesign --verify --deep --strict --verbose=2 GlueMaid.vst3
+#    wrapper, which is expected and does not break the seal), then
+#    RE-ZIP each stapled bundle under the same exact release name --
+#    the zips submitted for notarization do not contain the stapled
+#    ticket, so they are not the files that ship.
+for b in GlueMaid.vst3 GlueMaid.component GlueMaid.app; do
+  xcrun stapler staple "$b"
+  codesign --verify --deep --strict --verbose=2 "$b"
+done
+ditto -c -k --keepParent GlueMaid.vst3 \
+  GlueMaid-v1.0.0-alpha-VST3-macOS-universal.zip
+ditto -c -k --keepParent GlueMaid.component \
+  GlueMaid-v1.0.0-alpha-AU-macOS-universal.zip
+ditto -c -k --keepParent GlueMaid.app \
+  GlueMaid-v1.0.0-alpha-Standalone-macOS-universal.zip
 spctl --assess --type execute --verbose GlueMaid.app
 # For plug-in bundles spctl has no direct type; the practical checks
 # are codesign --verify above, a clean notarytool log, and loading the
 # stapled bundles in Ableton Live and auval on a machine that did not
 # build them:
 auval -v aufx GlMd GaBr
+
+# 5. Regenerate the macOS checksums from the FINAL re-zipped files.
+shasum -a 256 GlueMaid-v1.0.0-alpha-VST3-macOS-universal.zip \
+              GlueMaid-v1.0.0-alpha-AU-macOS-universal.zip \
+              GlueMaid-v1.0.0-alpha-Standalone-macOS-universal.zip \
+  > GlueMaid-v1.0.0-alpha-macOS-SHA256SUMS.txt
+cat GlueMaid-v1.0.0-alpha-macOS-SHA256SUMS.txt
 ```
 
-After stapling, regenerate the SHA256 checksums from the final zips;
-checksums taken before signing or stapling describe different files.
+### Signing replaces the approved artefacts -- re-approval gate
+
+Signing, notarizing and stapling change every macOS bundle, and the
+re-zipped files therefore have different SHA256 hashes from the
+draft artefacts the release workflow produced. A signed release is
+**not** the exact draft that was downloaded, checksum-verified,
+load-checked and approved, and the workflow's
+`GlueMaid-v1.0.0-alpha-macOS-SHA256SUMS.txt` no longer describes the
+files being shipped. So, as a hard release gate:
+
+1. Replace the three macOS zips **and** the macOS SHA256SUMS file on
+   the draft release with the signed, stapled, re-zipped versions
+   and the regenerated checksums from step 5 above. Never publish a
+   draft whose macOS checksums were taken before signing/stapling.
+2. Re-download the replaced artefacts from the draft, verify them
+   against the regenerated SHA256SUMS, and load-check them (AU +
+   VST3 in a host, Standalone launch including audio input, auval).
+3. Get explicit re-approval of those exact final hashes before
+   publishing. Approval of the unsigned draft does not carry over.
+
+## Windows and Linux: unsigned
+
+Only macOS has a signing route above. The Windows and Linux
+artefacts ship **unsigned**, and the release notes must say so:
+
+- **Windows** (`GlueMaid-v1.0.0-alpha-VST3-Windows-x86_64.zip`,
+  `GlueMaid-v1.0.0-alpha-Standalone-Windows-x86_64.zip`,
+  `GlueMaid-v1.0.0-alpha-Windows-SHA256SUMS.txt`): no Authenticode
+  signature and no signing certificate exists today, so Windows
+  SmartScreen may warn on first run of the Standalone. The SHA256SUMS
+  file is an integrity check against the published hashes, not a
+  signature.
+- **Linux** (`GlueMaid-v1.0.0-alpha-VST3-Linux-x86_64.zip`,
+  `GlueMaid-v1.0.0-alpha-Standalone-Linux-x86_64.zip`,
+  `GlueMaid-v1.0.0-alpha-Linux-SHA256SUMS.txt`): no package
+  signature; the SHA256SUMS file is the only integrity check. The
+  binaries are built on ubuntu-24.04 and the minimum supported
+  distribution / glibc floor is not established below the highest
+  `GLIBC_` symbol version the release workflow prints -- do not
+  state an unqualified minimum Linux version until that is recorded
+  and host-tested (see RELEASE_GATES.md).
 
 ## JUCE licence election
 

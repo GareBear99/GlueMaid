@@ -1,4 +1,6 @@
-# GlueMaid 1.0.0 Alpha — Feature Benchmark and Top-of-the-Line Audit
+# GlueMaid 1.0.0 Alpha — Feature Benchmark and Audit
+
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 Measured 2026-12-21 against the real processor and real editor from
 this repo, playing The Final Decree on Mix Bus Glue,
@@ -8,8 +10,8 @@ sections measured before the dual-release / Range / Feedback rounds
 landed later on 2026-12-21 are labelled pre-dual where their tables
 predate those features; the dedicated dual, Range and Feedback
 sections are the current truth for those behaviours, and the finish
-pass re-ran the full benchmark at final HEAD (see the finish
-report). CPU figures state their method: the ~90x figure below is
+pass re-ran the full benchmark at the then-current commit (see the
+finish report; later 2026-12-22 changes are dated where they appear). CPU figures state their method: the ~90x figure below is
 14 s of music on this bench machine; MEASUREMENTS.md's ~160x is a
 35 s render-host pass — different material and host overhead, both
 labelled, neither a universal CPU claim. The Alpha is **not released
@@ -68,9 +70,9 @@ The design follows the primary compressor literature, verified
 |---|---|
 | Latency | 0 samples reported; impulse first-nonzero at sample 0 |
 | Frequency response, small signal | 0.00 dB at 20 Hz–20 kHz after the clean-ceiling fix (supersedes the pre-fix −0.02 dB figure) |
-| Ceiling, +12 dB drive, 1 kHz | peak −2.56 dBFS, never above 0 dBFS |
-| Ceiling, +12 dB drive, 10 kHz | peak −3.86 dBFS |
-| Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True-peak estimator ceiling -0.55 dBTP since 2026-12-22 (safety margin, was -0.3): driven 9970 Hz cold-start ARC estimate +0.150 to -0.100 dBTP whole-file, settled +0.216 to -0.033 dBTP by 16x, first isolated peak +0.159 to -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard / -42.71 to -42.92 moderate / -44.37 low (bit-identical), driven-level cost 0.25 dB. Pre-shaper drive cap (2026-12-22, PAPER 4.11): g = min(1, 1.26/envelope) before the waveshaper, so excess drive never squares off; hard-drive worst alias -25.61 to -41.44 dBFS at 18091 Hz (-24.6 to -40.5 dB rel. fundamental) at slightly higher level (fundamental -1.027 to -0.939 dBFS, settled RMS -3.963 to -3.899 dBFS), settled true peak -0.033 to -0.576 dBTP, first isolated peak -0.101 to -0.641 dBTP, extreme drive (~2.99 into ceiling) bounded at the same -41.44 dBFS / -0.576 dBTP (was -21.94 dBFS / +0.229 dBTP whole-file); moderate (1.26) and low (0.90) renders bit-identical, all seven presets bit-identical on hot programme, Mix 0 still genuinely dry, latency 0. Cost: hard drive becomes limiter-then-clip; 50 Hz hard-drive settled RMS -0.11 dB. Retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
+| Ceiling, +12 dB drive, 1 kHz (bench drive conditions as stated in PAPER §7; condition-specific, not an unconditioned ceiling figure) | peak −2.56 dBFS, never above 0 dBFS under that condition |
+| Ceiling, +12 dB drive, 10 kHz (same stated bench drive condition) | peak −3.86 dBFS |
+| Aliasing, driven 10 kHz sine | Current (2026-12-22 pre-shaper drive cap, PAPER 4.11): driven 9970 Hz hard-drive worst alias -41.44 dBFS, settled sample peak -0.918 dBFS, settled true peak -0.576 dBTP by 16x, first isolated peak -0.641 dBTP, zero latency, no oversampling/lookahead. Historical, superseded: envelope-faded compensation + causal true-peak gain before the drive cap measured worst alias 9970 Hz -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (before that -28.0/-14.1/-22.4); true-peak estimator ceiling -0.55 dBTP since 2026-12-22 (safety margin, was -0.3) then measured driven 9970 Hz cold-start ARC estimate +0.150 to -0.100 dBTP whole-file, settled +0.216 to -0.033 dBTP by 16x, first isolated peak +0.159 to -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard / -42.71 to -42.92 moderate / -44.37 low, driven-level cost 0.25 dB. Pre-shaper drive cap (2026-12-22, PAPER 4.11): g = min(1, 1.26/envelope) before the waveshaper, so excess drive never squares off; hard-drive worst alias -25.61 to -41.44 dBFS at 18091 Hz (-24.6 to -40.5 dB rel. fundamental) at slightly higher level (fundamental -1.027 to -0.939 dBFS, settled RMS -3.963 to -3.899 dBFS), settled true peak -0.033 to -0.576 dBTP, first isolated peak -0.101 to -0.641 dBTP, extreme drive (~2.99 into ceiling) bounded at the same -41.44 dBFS / -0.576 dBTP (was -21.94 dBFS / +0.229 dBTP whole-file); moderate (1.26) and low (0.90) renders bit-identical, all seven presets bit-identical on hot programme, Mix 0 still genuinely dry, latency 0. Cost: hard drive becomes limiter-then-clip; 50 Hz hard-drive settled RMS -0.11 dB. Retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
 | Block sizes 16/64/512/8192 | settled RMS −14.564/−14.564/−14.562/−14.562 dBFS (0.002 dB spread) |
 | Mono vs stereo | max sample difference 0.000000 on identical material |
 | State save/recall (program, Glue, CRUSH, Output) | all restored; re-render max difference 0.000000 |
@@ -84,7 +86,7 @@ The design follows the primary compressor literature, verified
 | Control | Mechanism and why it exists | Measured effect |
 |---|---|---|
 | Glue 0→100 | Macro: threshold −8→−30 dB, ratio 1.4→4:1, knee 4→8 dB move together, so one knob is the whole glue decision | −8.43 → −25.32 dBFS |
-| CRUSH (first button) | Parallel path: threshold 14 dB lower, 1.2 ms attack, ratio 3x firmer (6–12:1), +9 dB makeup, blended underneath; density without flattening the main path's transients | sine −13.79 dBFS (+0.77); music below |
+| CRUSH (first button) | Parallel path: threshold 14 dB lower, 1.2 ms attack, ratio 3x nominal, clamped to 6–12:1 (2x–5x in fact), +9 dB makeup, blended underneath; density without flattening the main path's transients | sine −13.79 dBFS (+0.77); music below |
 | Punch | Slower attack, detector HP +30 Hz: transients and low end pass | settled −0.08 dB; timing change is the point |
 | Soft | Wider knee, ratio x0.75, slower timing: vintage-leaning | +1.38 dB settled |
 | Clip | Envelope-faded ADAA + causal true-peak gain, transparent below −2.5 dBFS, zero latency (PAPER §4.11) | on programme at preset levels Clip on/off renders are identical (peak −2.78 dBFS never engages it); clean-sound table below |
@@ -111,9 +113,9 @@ crest by about 0.29 dB. That is density, not merely loudness, and the
 peak stays far from clipping. Smart Glue alone adds +0.23 dB RMS on
 this dense stretch by gluing firmer; its larger effect is timing and
 threshold adaptation on changing material, which a single RMS number
-understates — labelled honestly as such.
+understates — labelled as such.
 
-## Smart Glue utilization and hinderance audit, 2026-12-21
+## Smart Glue utilization and hindrance audit, 2026-12-21
 
 Measured against the real processor and editor. Steady, dense Final
 Decree, punchy, sparse and silent material were each rendered with
@@ -150,14 +152,14 @@ smoothed quiet-time share for SPARSE, and holds every candidate label
 for 0.4 s before displaying it. In the real editor the silent, steady,
 dense, punchy, sparse and changing sequences then ended SILENT, DENSE,
 DENSE, PUNCHY, SPARSE and DENSE, with no sparse-gap flicker. The steady
-chord reading DENSE is flagged honestly: its averaged gain reduction
+chord reading DENSE is flagged: its averaged gain reduction
 really does exceed 4 dB, so the label describes the compression state,
 not the source genre. Classification also lags abrupt changes because
 its features are multi-second measurements; the DSP steering is
 continuous from crest and averaged gain reduction and does not wait for
 the displayed label, so that lag cannot make the audio oscillate.
 
-Hinderance checks: punchy hit peak 0.950 in, 0.814 out Smart off and
+Hindrance checks: punchy hit peak 0.950 in, 0.814 out Smart off and
 0.813 out Smart on, so no transient damage was measured. Dense RMS and
 peak both rose with Smart on and crest was unchanged within 0.03 dB, so
 there was no over-compression loudness loss. The pumping index rose on
@@ -220,7 +222,7 @@ Glue 40 Smart off within 0.21 dB at the -20 dBFS knee point and
 16/64/512/8192 within 0.01 dB; sample rates 44.1-192 kHz settled
 within 0.001 dB; state save/recall re-render difference 0.000000;
 Smart/CRUSH/preset toggle steps 0.0097/0.0109/0.0098 against a
-0.0099 natural baseline, no click. Flagged honestly: song RMS
+0.0099 natural baseline, no click. Flagged: song RMS
 falls 0.21 dB (CRUSH off) and 0.18 dB (CRUSH on) at unchanged
 crest because mean gain reduction is deeper on dense material,
 and release after sustained material is deliberately about
@@ -367,20 +369,21 @@ character calls for it.
   and engraved footer text, same column and width as the
   buttons. Smart Glue off: greyed, N/A, because the analyzer is not
   steering anything then. Eye-checked at full resolution.
-- Three dots, in order: matte white (black glass, white Lite panel,
-  opening look, clean gain-reduction trace with no equalizer bars),
+- Three dots, in order: matte white (black glass, matte white theme panel,
+  the fresh-instance opening look; the selected dot persists in saved state, clean gain-reduction trace with no equalizer bars),
   warm (heated backdrop, glow in the back of the glass, same clean
   trace), Void Gold (black void, gold cracks going by in four depth
   layers, slow zap fed slowly by the sound, and the live spectrum
   equalizer behind the trace). Presentation states,
-  honestly labelled: they change the look, not the DSP. All three
-  are included in this first Alpha release as a bonus; following
-  releases Void Gold comes only with the full Maid suite.
+  labelled as such: they change the look, not the DSP. Matte white
+  and warm are included in this first Alpha, with Void Gold included
+  as the bonus; following releases Void Gold comes only with the
+  full Maid suite.
 - Editor eye-checked at 800x521, 960x625 and 1440x938: CRUSH first,
   six uniform buttons (Feedback between Clip and Smart Glue), separation line clear of the OUTPUT ticks,
   pattern meter legible and off the rim at every size.
 
-## Against the top glue compressors
+## Against established glue compressors
 
 Researched 2026-12-22 from the makers' own pages (prices/features as
 researched, not measured by us; sources in PAPER.md references
@@ -405,10 +408,10 @@ Where it matches them: stereo-linked bus glue character, soft-knee
 static curve, sidechain high-pass, parallel mix, presets, automation,
 state recall, mono support — all measured above.
 
-Where it still loses, honestly: no external sidechain, no lookahead,
+Where it still loses: no external sidechain, no lookahead,
 sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 3
 has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
-alias floor −41.4 dBFS worst bin at 9970 Hz with the pre-shaper
+alias floor −41.44 dBFS worst bin at 9970 Hz with the pre-shaper
 drive cap, −42.9 dBFS moderate; oversampling reaches far lower
 at the cost of latency), causal true-peak cap approximate
 (±0.5 dB, estimator ceiling -0.55 dBTP, first peak −0.641 dBTP
@@ -441,9 +444,12 @@ Finish-pass record; the ceiling has since gained envelope-faded
 compensation + causal true-peak gain (PAPER §4.11, finish-Lite
 audit plugin-measured: driven 9970 Hz sample peak -0.62 dBFS,
 ARC true-peak estimate -0.07 dBTP whole-file, worst alias
--25.4 dBFS hard / -42.7 moderate / -44.4 low; estimator ceiling
-lowered to -0.55 dBTP 2026-12-22, current figures in the core
-table above). Below-knee and
+-25.4 dBFS hard / -42.7 moderate / -44.4 low, all superseded;
+estimator ceiling lowered to -0.55 dBTP 2026-12-22 and the
+pre-shaper drive cap then measured hard-drive worst alias
+-41.44 dBFS, settled sample peak -0.918 dBFS, settled true peak
+-0.576 dBTP and first isolated peak -0.641 dBTP — current figures
+in the core table above). Below-knee and
 defaults figures below were re-measured identical after that
 change (1 kHz THD -125.1 dB / THD+N -98.5 dB, 50 Hz THD+N
 -147.7 dB, 100 Hz -80.7 dB).

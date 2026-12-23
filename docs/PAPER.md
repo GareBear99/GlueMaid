@@ -1,5 +1,7 @@
 # GlueMaid: A Program-Dependent Macro Bus Compressor
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 
 > **Status (2026-12-22, 1.0.0 Alpha):** This paper documents the
 > GlueMaid Lite 1.0.0 Alpha implementation: Smart Glue pattern-adaptive
@@ -10,7 +12,7 @@
 > parallel path, and the zero-latency ceiling (Section 4.11). The Alpha
 > is not released yet: no release builds are published, packaged builds
 > carry only an ad-hoc seal and are not Developer ID signed or
-> notarized, and AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22) (Section 9). Measurements are reported in Section 7 and in
+> notarized, and AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted (Section 9). Measurements are reported in Section 7 and in
 > `docs/BENCHMARK.md` and `docs/MEASUREMENTS.md`, with measured,
 > researched and estimated figures labelled as such throughout.
 > Superseded designs (the 4x-oversampled ceiling, the always-on tanh
@@ -67,7 +69,7 @@ beta that froze two controls in a render chain, how it was found, and how
 the fix was verified. Every control on the panel is proven to move the
 audio by the measurement harness in `tools/measure_gluemaid.py` and the
 feature-by-feature audit in `docs/BENCHMARK.md`. The Alpha is not
-released yet; AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and the
+released yet; AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted, and the
 measurements reported here are render-based; the limitations that
 follow from that are stated in Section 9.
 
@@ -100,10 +102,13 @@ further steered within hard bounds by the classified program pattern
 not a marketing idea; Giannoulis, Massberg and Reiss derived algorithms
 for exactly this and compared them against engineer choices [5].
 GlueMaid is a small, opinionated point in that design space, tuned for bus
-work rather than track surgery. The 1.0.0 Alpha includes all three themes (matte white, warm and Void
-Gold); in later releases, Void Gold will be available only with the
-full Maid suite. The Alpha is not released yet, and Ableton Live
-verification is pending (Section 9).
+work rather than track surgery. The 1.0.0 Alpha includes matte white and warm, with Void Gold as
+the bonus; in later releases, Void Gold will be available only with the
+full Maid suite, with Void Gold as the first-Alpha bonus. The Alpha
+is not released yet; AU and VST3 load, editor, audible gain reduction
+and project state save/reopen are verified in Ableton Live on an
+Intel Mac mini running macOS 15.8.1 (2026-12-22), and other hosts
+and Apple silicon verification are still wanted (Section 9).
 
 ## 2. Literature background
 
@@ -400,7 +405,7 @@ gain reduction averaged with a 500 ms time constant and a, q are the
 Smart Glue amount and steadiness of Section 4.3 (both zero in effect
 when Smart Glue is off). A quarter of the average reduction is returned,
 plus a Glue-proportional term and, on steady dense material with Smart
-Glue on, up to +2 dB more, capped at +7 dB. Since 2026-12-22 the whole
+Glue on, up to +2 dB more inside the +7 dB total cap. Since 2026-12-22 the whole
 figure is scaled by clamp(c / 3 dB, 0, 1), where c is the Range cap
 magnitude of Section 4.9: makeup returns level the gain reduction took
 away, so it must vanish when Range forbids that reduction. Before the
@@ -445,14 +450,14 @@ ceiling output is written by branch rather than blended by 1.0, so
 it is bit-identical to the pre-fade ceiling (verified max difference
 0.000e+00 at Mix 5/10/50/100% on the same hot signal and at
 5/35/100% on below-knee programme). The ceiling state keeps tracking
-the signal while faded out, like the warm host-command state, so raising
-Mix again steps from settled state through the same fade.
+the signal while faded out, so raising Mix again steps from settled
+state through the same fade.
 
 CRUSH is the additive counterpart, first in the button panel above Punch,
 Soft, Clip, Feedback and Smart Glue. The same stereo-linked detector signal feeds a
 second envelope and static curve derived from the main targets so it
-tracks the Glue macro: threshold 14 dB lower, ratio three times firmer
-bounded to [6, 12], a narrow 3 dB knee, 1.2 ms attack, 90 ms release
+tracks the Glue macro: threshold 14 dB lower, ratio 3× nominal clamped to [6, 12] (2×–5× in fact,
+depending on the main ratio), a narrow 3 dB knee, 1.2 ms attack, 90 ms release
 (gain smoothing four times faster, as in Section 4.2) and controlled
 +9 dB makeup. Its output is summed underneath the main glued path,
 scaled by the blend, the Mix and Output settings, and still summed
@@ -513,8 +518,8 @@ Section 4.11 describes the current ceiling:
 envelope-faded compensation, a pre-shaper drive cap and causal
 true-peak gain with a -0.55 dBTP estimator ceiling (safety margin
 and drive cap added 2026-12-22), measured on the plugin at driven
-9970 Hz as worst alias -41.4 dBFS hard drive (was -25.6 before the
-drive cap; -42.9 moderate and -44.4 low, bit-identical), settled
+9970 Hz as worst alias -41.44 dBFS hard drive (was -25.61 dBFS before the
+drive cap; -42.9 moderate and -44.4 low, bit-identical), settled sample peak -0.918 dBFS, settled
 true peak -0.576 dBTP by 16x interpolation, first isolated peak
 -0.641 dBTP and cap accuracy about ±0.5 dB as the stated causal
 limits. Oversampling would break the zero-latency ruling, and
@@ -535,7 +540,7 @@ gain reduction, every steered quantity is bounded, and the Smart amount
 ramps over about 120 ms so toggling never steps the sound. Steady,
 dense material gets a
 lower threshold, firmer ratio, narrower knee, faster attack and
-release, and up to +2 dB more makeup; punchy, sparse material gets the
+release, and up to +2 dB more makeup inside the +7 dB total cap; punchy, sparse material gets the
 opposite, so transients keep their life. The lineage is the parameter
 automation of Giannoulis, Massberg and Reiss [5]; the specific bounds
 are our own bench-tuned values with no literature basis claimed.
@@ -655,7 +660,7 @@ branches (fast branch, slow memory floor, applied = maximum). That
 shifted the settled envelope level, because a mean-absolute
 envelope's equilibrium depends on its release time, and the static
 curve moved by over 1 dB while the song render jumped 1.49 dB in
-RMS. The shipped design keeps the original envelope and moves the
+RMS. The current design keeps the original envelope and moves the
 release rate instead, which is why the static curve holds.
 
 Measured before against after, same conditions throughout (Mix Bus
@@ -767,7 +772,7 @@ stretch never exceeds 5.90 dB of gain reduction at Mix Bus Glue
 settings: the cap only acts when the material would otherwise
 cross it, which is the correct behaviour for a ceiling. On
 punchy synthetic material driven at Glue 85, where uncapped gain
-reduction reaches 14.55 dB, the cap binds exactly: mean/maximum
+reduction reaches 14.55 dB, the cap binds exactly at a settled setting (the cap's own 20 ms ramp while it moves is the stated exception): mean/maximum
 gain reduction 12.06/14.55 dB at FULL, 6.00/6.00 dB at -6 dB,
 3.00/3.00 dB at -3 dB and 1.50/1.50 dB at -1.5 dB, with RMS
 rising from -21.91 to -17.16, -16.07 and -15.74 dBFS as the
@@ -1061,7 +1066,7 @@ are bit-identical before/after (worst alias -42.91 and
 programme-like signal, Mix 0 remains genuinely dry with CRUSH,
 Feedback and Glue 100 engaged, silence is exact, a 1e20 input
 renders finite, and reported and measured latency remains
-0 samples. The honest costs are character and low-frequency
+0 samples. The costs are character and low-frequency
 level: hard drive becomes limiter-then-clip instead of pure
 clip, trading square-wave density for cleanliness, and at 50 Hz
 hard drive the settled RMS falls 0.11 dB (-2.671 to -2.782 dBFS)
@@ -1074,17 +1079,19 @@ more RMS and a whole-file true peak of -0.641 dBTP instead of
 ceiling's -99.4 dB; it moves the hard-drive alias floor to the
 moderate-drive floor, at zero latency.
 
-Measured limitations. At hard drive the alias
-floor is now the moderate-drive floor, about -41 dBFS worst bin
-at 9970 Hz, bounded there at any drive level by the pre-shaper
-cap; only oversampling moves it materially further,
-and no causal design guarantees -60 dB alias and 0 dBTP on an
-arbitrary first transient: the first isolated peak measured
-+0.15 dBTP in its first 5 ms at the old -0.3 dBTP estimator
-ceiling and -0.10 dBTP at the current -0.55 dBTP ceiling,
-because causal gain cannot pre-empt it and the margin is what
-covers it; with the drive cap the same first peak measures
--0.641 dBTP, but a hotter or differently phased first transient
+Measured limitations. Current figures: at hard drive the alias
+floor is -41.44 dBFS worst bin at 9970 Hz, bounded there at any
+drive level by the pre-shaper cap, with settled sample peak
+-0.918 dBFS, settled true peak -0.576 dBTP and first isolated
+peak -0.641 dBTP; only oversampling moves the alias floor
+materially further, and no causal design guarantees -60 dB alias
+and 0 dBTP on an arbitrary first transient. Historical,
+superseded: the first isolated peak measured +0.15 dBTP in its
+first 5 ms at the old -0.3 dBTP estimator ceiling and -0.10 dBTP
+at the -0.55 dBTP ceiling before the drive cap, because causal
+gain cannot pre-empt it and the margin is what covers it; with
+the drive cap the same first peak measures -0.641 dBTP, but a
+hotter or differently phased first transient
 can still exceed 0 dBTP, so this is a safety margin, not a
 guarantee. Driven high-frequency fundamental droops toward
 the pure-ADAA response (-0.55 versus -0.25 dBFS at amplitude
@@ -1100,7 +1107,10 @@ passes finite, latency 0, Clip peak never above 0 dBFS, Range
 
 ## 5. Implementation notes
 
-GlueMaid is a JUCE plugin (VST3/AU/Standalone), C++20, JUCE 8.0.0 pinned,
+GlueMaid is a JUCE plugin (VST3/AU/Standalone), C++20; JUCE 8.0.0 is
+the default-path pin only (a local JUCE supplied with `-DJUCE_PATH=`
+is not version-checked, the 8.0.0 tag is mutable and no hash is
+verified),
 version 1.0.0 Alpha in the CMake project, the plugin version reported to
 hosts and the editor footer. Parameter IDs and defaults are stable across
 versions; state is stored as APVTS XML including the current factory
@@ -1109,8 +1119,10 @@ every other control. Seven factory presets are exposed as host programs
 (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight, Dark / Heavy Bus,
 Parallel Smash, Soft Vintage); CRUSH is enabled only in Dark / Heavy Bus
 and Parallel Smash. Mono and stereo layouts are supported, and an oversized
-host block is processed in prepared-size chunks through non-owning buffer
-views rather than growing scratch buffers on the audio thread. The
+host block is processed in chunks of at most 512 samples through
+non-owning buffer views. Scratch storage is sized in
+`prepareToPlay`; if processing starts before prepare has been called,
+that scratch storage can allocate on the audio thread. Otherwise the
 process callback allocates nothing in steady state, takes no locks, and
 does no file IO; NaN or infinite input produces silence. Sidechain filter coefficients are
 double-precision and update only when a parameter changes, using
@@ -1176,13 +1188,15 @@ literature basis is claimed for them.
 
 The editor opens at 960x625 and resizes from 800x521 to 1440x938,
 verified at all three sizes. Three dots under the visualizer's left
-corner switch the theme, in order: matte white first (the opening
-theme), warm second, and Void Gold third. The live spectrum equalizer
+corner switch the theme, in order: matte white first (the
+fresh-instance opening theme; the selected dot persists in saved
+state), warm second, and Void Gold third. The live spectrum equalizer
 belongs to Void Gold specifically; matte white and warm keep the clean
 gain-reduction trace with no equalizer bars and do no spectrum
-analysis. The themes change the presentation only, never the DSP. All
-three are included in the first Alpha; in later releases, Void Gold
-will be available only with the full Maid suite. That is a
+analysis. The themes change the presentation only, never the DSP.
+Matte white and warm are included in the first Alpha, with Void Gold
+included as the bonus; in later releases, Void Gold will be available
+only with the full Maid suite. That is a
 presentation boundary; the Lite DSP is unchanged.
 
 ## 6. The frozen-controls fault (0.1.0-beta.1) and its fix
@@ -1239,7 +1253,7 @@ under +12 dB of drive (peaks −0.33 dBFS at 1 kHz and −0.76 dBFS at
 response measured −0.02 dB from 1 to 20 kHz in that pre-clean-ceiling core build; the current ceiling measures flat at 0.00 dB from 20 Hz to 20 kHz (Section 4.6), which supersedes that figure (the compensated ADAA
 of Section 4.6; uncompensated ADAA measured −11.75 dB at 20 kHz),
 and its strongest
-alias bin on driven 9970 Hz measures −41.4 dBFS hard drive and
+alias bin on driven 9970 Hz measures −41.44 dBFS hard drive and
 −42.9 dBFS at moderate drive (envelope-faded ceiling with
 pre-shaper drive cap, Section 4.11; before the drive cap hard
 drive measured −25.6 dBFS, and the finish-pass instantaneous
@@ -1426,8 +1440,11 @@ does not provide external sidechain, lookahead, sidechain EQ range
 (Lite's high-pass reaches 250 Hz where The Glue reaches 2,000 Hz and
 Pro-C 3 has a full sidechain EQ), AAX,
 oversampled-ceiling aliasing, and host proof and studio trust. Those
-professional features are GlueMaid+ roadmap items; they do not exist in
-Lite and are not claimed here. Against the free field, TDR Kotelnikov
+professional features are GlueMaid+ (planned) roadmap items; they do
+not exist in Lite and are not claimed here. Planned pricing:
+individual Plus plugins $20 USD, the complete Maid suite $99 USD,
+and the suite $50 USD during holiday sales; Lite remains free and
+standalone. Against the free field, TDR Kotelnikov
 [23] is acknowledged as the best free transparent compressor (dual
 peak/RMS release, delta oversampling, AAX; external sidechain is paid
 GE). GlueMaid Lite is not best on the market overall. The certain,
@@ -1447,7 +1464,9 @@ compression, and Section 9 lists those limitations.
 - **No lookahead, no external sidechain, no multiband, no mid/side,
   no AAX in Lite.** De-essing, ducking and frequency-selective glue are
   out of scope for Lite; external sidechain, lookahead, full sidechain
-  EQ and AAX are GlueMaid+ roadmap items (docs/ROADMAP.md), not hidden
+  EQ and AAX are GlueMaid+ (planned) roadmap items (docs/ROADMAP.md;
+  planned pricing $20 USD individual Plus, $99 USD complete Maid
+  suite, $50 USD holiday sale), not hidden
   Lite features. Lite's sidechain high-pass reaches 250 Hz only.
 - **Smart Glue and pattern thresholds are bench-tuned.** The steering
   bounds and classification thresholds are our own measured bench
@@ -1483,17 +1502,18 @@ compression, and Section 9 lists those limitations.
 - **Makeup is not loudness matching** (Section 4.4).
 - **Clip ceiling is causal, not a delivery true-peak limiter.** The
   causal true-peak gain caps its estimate at -0.55 dBTP (safety
-  margin, Section 4.11) with about ±0.5 dB accuracy by frequency
-  and a first isolated driven peak of -0.101 dBTP measured; it does
+  margin, Section 4.11) with about ±0.5 dB accuracy by frequency,
+  a first isolated driven peak of -0.641 dBTP, a settled true peak
+  of -0.576 dBTP and a settled sample peak of -0.918 dBFS measured; it does
   not guarantee inter-sample ceilings for delivery specifications;
   use a dedicated limiter for that purpose.
 - **VCA character is unmodelled.** Original macro glue design, not
   an SSL VCA or hardware model, and not claimed as one.
 - **Latency** is 0 samples, reported and measured, with Clip on or off;
   the cost of that ruling is aliasing performance, since the ADAA
-  ceiling's hard-drive alias floor is about −41 dBFS worst bin at
+  ceiling's hard-drive alias floor is −41.44 dBFS worst bin at
   9970 Hz, bounded there at any drive level by the pre-shaper
-  drive cap (Section 4.11; it was −25.6 dBFS before the cap),
+  drive cap (Section 4.11; it was −25.61 dBFS before the cap (historical)),
   where the retired oversampled ceiling measured −99.4 dB, and
   its causal true-peak cap is approximate (±0.5 dB, first peak
   −0.641 dBTP and settled driven true peak −0.576 dBTP by 16x
@@ -1501,7 +1521,7 @@ compression, and Section 9 lists those limitations.
   exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
   1 kHz defaults, identical to Clip off) at zero latency.
 - **Host verification** is render-based (pedalboard) plus live editor
-  captures, the build matrix, and Ableton Live: AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Remaining
+  captures, the build matrix, and Ableton Live: AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. Remaining
   host breadth (automation, mono behaviour, sample rates, buffer
   sizes, other DAWs) is a pre-release check, and packaged builds
   carry only an ad-hoc seal and are not Developer ID signed or
@@ -1533,7 +1553,9 @@ measurement harness that identified that fault is included with the
 plugin and verifies every control. The Alpha is not released yet:
 the signing decision and approval of the exact
 release artefact remain before publication; the only host claim made
-is the bounded Ableton Live load and editor verification above.
+is the bounded Ableton Live verification above (load, editor,
+audible gain reduction and project state save/reopen, 2026-12-22);
+other hosts and Apple silicon verification are still wanted.
 
 ## Acknowledgments
 
@@ -1559,11 +1581,14 @@ and checks every control, the static curve, timing, ceiling
 THD/aliasing and block-size invariance; the lock-free stress harness
 (`tests/lockfree_test.cpp`) reproduces the metering evidence of
 Section 7; the push workflow is defined to run it in continuous
-integration together with Linux and macOS universal builds, bundle-seal
-and manifest verification, and minimum-OS checks per slice. Release
-builds for macOS (universal, Catalina 10.15 deployment target on the
-Intel slice, minimum-OS verified in CI — not yet a verified Catalina
-host result),
+integration (pushes to `main`, pull requests and manual dispatch;
+Windows is not built in push CI; `tools/measure_alias_cap.py`
+is syntax-checked in CI) together with Linux and macOS universal
+builds, bundle-seal and manifest verification, and minimum-OS checks
+per slice. Release builds for macOS (universal, Catalina 10.15
+deployment target on Intel, macOS 11 or later on Apple silicon,
+minimum-OS verified in CI, no GPU requirement — not yet a verified
+Catalina or Apple silicon host result),
 Windows and Linux are defined in the tag-triggered release workflow
 but have not been published: at the time of writing there is no
 release artefact, and the figures in this paper are measurements of

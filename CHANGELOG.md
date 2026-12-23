@@ -1,20 +1,23 @@
 # Changelog
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 All notable changes to GlueMaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0-alpha] — 2026-12-21
+## [1.0.0-alpha] — 2026-12-21 to 2026-12-22, not released
 
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
-The first Alpha. Everything below, in the order it was built, is what
-leads to this release. The Alpha is documented and measured but
-**not released yet**: AU and VST3 load and editor verified in Ableton
+The first Alpha, in preparation. Everything below, in the order it was
+built, is what leads to the planned Alpha. The Alpha is documented and
+measured but **not released yet**: AU and VST3 load and editor verified in Ableton
 Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); the
-signing decision and release approval remain. This first release
-includes all three dots — matte white, warm and Void Gold — as a
-bonus; in following releases Void Gold comes only with the full Maid
+signing decision and release approval remain; other hosts and Apple
+silicon verification are still wanted. The first Alpha includes
+matte white and warm, with Void Gold included as the bonus; in
+following releases Void Gold comes only with the full Maid
 suite. Pricing ($20 individual Plus / $99 suite / $50 holiday sale)
 is recorded as future suite terms only and is not an Alpha
 blocker. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
@@ -44,22 +47,24 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   +0.229 dBTP. Moderate and low drive renders are bit-identical,
   all seven presets are bit-identical on hot programme, Mix 0
   remains genuinely dry, and silence, huge-input and block-size
-  behaviour are unchanged. Honest cost: hard drive becomes
+  behaviour are unchanged. Cost: hard drive becomes
   limiter-then-clip instead of pure clip, and 50 Hz hard-drive
   settled RMS falls 0.11 dB from envelope gain modulation.
 - Paper §4.6/§4.11/§7/§9, README, benchmark, measurements, FAQ,
   roadmap and the website paper updated to the measured figures;
   historical entries keep their original numbers.
 
-### Final consistency audit (2026-12-22, not released)
+### Consistency audit (2026-12-22, not released; superseded the same day by the pre-shaper drive cap above)
 
 - Every document swept against the verified state: stale
   Ableton-pending wording removed from the FAQ, JUCE README,
   benchmark, measurements, paper and website paper (the website
   paper's conclusion and limitations now match `docs/PAPER.md`);
-  the README ceiling row now pairs the current settled sample peak
-  (-1.62 dBFS) with the current true-peak figures instead of the
-  superseded finish-pass sample peak; the release packet carries
+  the README ceiling row then paired the then-current settled sample
+  peak (-1.62 dBFS, superseded later the same day by the pre-shaper
+  drive cap: settled sample peak -0.918 dBFS, settled true peak
+  -0.576 dBTP, first isolated peak -0.641 dBTP, hard-drive worst
+  alias -41.44 dBFS) with the then-current true-peak figures; the release packet carries
   the current ceiling description and the exact versioned artefact
   names the release workflow produces, including Standalone zips
   and SHA256SUMS files; "no tag" corrected to "no Alpha tag" (the
@@ -68,8 +73,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   pre-release only, so a tag can never publish by itself: the exact
   artefacts must be downloaded fresh, checksum-verified and
   load-checked, and publication remains a separate approved step.
-- CI and the release workflow syntax-check both measurement
-  harnesses. No tag, no release, no signing decision taken.
+- CI and the release workflow syntax-check
+  `tools/measure_gluemaid.py` and `tools/measure_dsp_fixes.py`
+  (`tools/measure_alias_cap.py` is not syntax-checked in CI).
+  No Alpha tag, no release, no signing decision taken.
 
 ### Packaging finish (2026-12-22, not released)
 
@@ -124,12 +131,9 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ### Consistency pass (2026-12-22, local, not released)
 
-- Editor: removed the panel indicator for the standard host
-  parameter (dimming plus label). The parameter itself is unchanged
-  and remains driven by the DAW command only; there is now no
-  button, indicator or user-facing wording for it in the editor.
-- Current true-peak figures (-0.100 dBTP whole-file estimate,
-  -0.101 dBTP first isolated peak) swept into the README, the JUCE
+- Then-current true-peak figures (-0.100 dBTP whole-file estimate,
+  -0.101 dBTP first isolated peak; both superseded later the same day
+  by the pre-shaper drive cap) swept into the README, the JUCE
   README, the roadmap and the draft release notes, replacing the
   superseded -0.07 / +0.15 dBTP figures outside dated history.
 - FAQ and website Downloads/FAQ now state plainly that the Alpha
@@ -142,7 +146,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   availability, and Further reading are now on the site.
 - Everything-on caption now states Range -2.0 dB with all six
   buttons lit in Void Gold, matching the animation's final frame.
-- The best-in-class claim is bounded everywhere it appears: only
+- The feature-combination claim is bounded everywhere it appears: only
   for the specific free, standalone, zero-latency mix-bus-glue
   feature combination, on the researched comparison set, with the
   benchmark's limitations; not best overall and not the best free
@@ -170,7 +174,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   16384 on burst material).
 - Themes wording corrected throughout (they are themes, not
   colours), competitor comparison dated (FabFilter Pro-C 3 is the
-  current flagship; Pro-C 2 is the unit compared), superseded
+  current flagship; Pro-C 3 is the unit compared), superseded
   frequency-response figure labelled, CPU range includes the
   loaded-machine figure, and the BS.1770 true-peak reference added.
 
@@ -197,10 +201,6 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   before, exactly 0 after); Mix 5% and above is bit-identical to
   the previous ceiling. The Output trim still applies at Mix 0
   (PAPER 4.5).
-- The standard host parameter is unchanged and remains driven by
-  the DAW command only, with no button for it in the editor. (A
-  panel indicator for that host state still existed at this point;
-  it was removed in the consistency pass recorded above.)
 - Measurement harness: `tools/measure_dsp_fixes.py` renders the
   identical before/after conditions; full numbers in
   docs/MEASUREMENTS.md and docs/BENCHMARK.md, ARC Audio Bench
@@ -221,7 +221,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   while it was closed; the reopened trace/pattern no longer
   generates from the oldest queued blocks (1024 stale GR blocks
   measured at reopen before the fix, 0 after).
-- README/ROADMAP now carry all next steps and honest limits;
+- README/ROADMAP now carry all next steps and limits;
   stale ceiling/trace numbers swept across PAPER, BENCHMARK,
   MEASUREMENTS and this changelog (finish-pass figures labelled
   superseded where they remain as history).
@@ -265,9 +265,9 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - **GLUEMAID LITE title.** LITE now sits next to the title wordmark
   in translucent grey, readable in all three themes and never
   competing with the gold; no panel layout change. The
-  GLUEMAID_PLUS build flag (default off) puts the Void Gold
-  treatment in that title spot on the full version instead of
-  LITE; it gates presentation only today and no Plus build ships
+  GLUEMAID_PLUS build flag (default off) puts VOID GOLD in that
+  title spot on the full version instead of LITE only while the
+  Void Gold dot is selected; it gates presentation only today and no Plus build ships
   until real Plus features land.
 - **Editor safe fixes, no sound or layout change.** The selected
   dot persists in plugin state (old sessions restore to matte
@@ -334,8 +334,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - **Zero latency.** The ceiling is a compensated first-order ADAA
   tanh at host rate; GlueMaid reports 0 samples of latency and an
   impulse emerges at sample 0, measured. Frequency response measures
-  flat at −0.02 dB at 1/5/10/15/20 kHz across 44.1–192 kHz, and the
-  ceiling never exceeds 0 dBFS under +12 dB drive.
+  flat at −0.02 dB at 1/5/10/15/20 kHz across 44.1–192 kHz in that
+  build (superseded: the current ceiling measures flat at 0.00 dB
+  from 20 Hz to 20 kHz), and the ceiling never exceeded 0 dBFS
+  under the stated +12 dB drive condition.
 - **Smart Glue** adapts threshold, ratio, knee, timing and makeup within bounded
   limits; the pattern analyzer meter sits clean near the bottom in
   the footer section, off the rim, and greys out with N/A when Smart
@@ -358,19 +360,22 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   thread, so latency stays 0 samples. Verified with known tones: 100 Hz, 1 kHz and
   10 kHz each peak in their own band, and silence sits at the
   −72 dB floor with no fake bars.
-- **Three dots.** Matte white first (black glass on the white Lite
+- **Three dots.** Matte white first (black glass on the matte white theme
   panel, the opening look), warm second (heated backdrop with the
   glow in the back of the glass), Void Gold third (black void, gold
   cracks going by in depth, slow zap fed slowly by the sound),
-  included in this first release as a bonus.
+  with Void Gold included in this first Alpha as the bonus.
 - **Seven factory presets** with host program support; CRUSH on only
   in Dark / Heavy Bus and Parallel Smash.
 - **Known limits.** No external sidechain, lookahead, full sidechain
   EQ or AAX in Lite — those are GlueMaid+ roadmap items. Builds are
-  not yet code-signed or notarized. Ableton proof is still pending.
+  not yet code-signed or notarized. (Ableton Live AU/VST3 load,
+  editor, audible gain reduction and project state save/reopen were
+  verified later, on 2026-12-22; other hosts and Apple silicon
+  verification are still wanted.)
 
-### Changed
-- **Smart Glue utilization and hinderance audit.** Smart Glue was
+### Changed — Smart Glue audit and pattern meter
+- **Smart Glue utilization and hindrance audit.** Smart Glue was
   measured on and off, with CRUSH on and off, across steady, dense,
   punchy, sparse and silent material. The audit found that punchy
   material barely steered, that PUNCHY classification was unreachable at
@@ -412,7 +417,7 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   Clip and Smart Glue; all five uniform). A genuine parallel-crush
   DSP path: the same stereo-linked detector feeds a second path
   with threshold 14 dB lower, 1.2 ms attack, 90 ms release, ratio
-  three times firmer (bounded 6:1–12:1), 3 dB knee and controlled
+  3× nominal, clamped to 6:1–12:1 (2×–5× in fact), 3 dB knee and controlled
   +9 dB makeup, blended underneath the main glued path with a
   ~120 ms ramp so toggling never clicks. Phase-coherent and zero
   latency; summed before the existing ceiling. With Smart Glue on
@@ -425,29 +430,28 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   and nowhere near clipping.
 - **Smart Glue** is a real saved parameter (on by default, in the
   factory presets): the pattern analyzer under the button panel
-  shows the real gain-reduction pattern of the last ~9 seconds
+  shows the real gain-reduction pattern of the last ~4.5 seconds
   and classifies it (steady, punchy, dense, sparse, silent) from
   crest factor, transient density and gain-reduction rhythm
   regularity, and Smart Glue adapts the DSP to that same pattern
   within bounded limits — steady, dense material gets a lower
   threshold, firmer ratio, narrower knee, faster timing and up
-  to +2 dB more makeup (capped at +7 dB total); punchy, sparse material gets the
+  to +2 dB more makeup inside the +7 dB total cap; punchy, sparse material gets the
   opposite so transients stay alive. The amount ramps over
-  ~120 ms so toggling never steps the sound. The first dot is
-  now matte white with a soft 3D dome, warm like the gold button
-  colour.
+  ~120 ms so toggling never steps the sound. The first dot selects
+  the matte white theme.
 - **Void Gold theme on the third dot.** The dots under the
   visualizer's left corner are now three, in order: matte white (black
-  glass on the white Lite panel, the opening look), warm (heated
+  glass on the matte white theme panel, the opening look), warm (heated
   backdrop with the glow in the back of the glass), and Void Gold
   — black void panel with gold cracks going by through the
   backdrop in four depth layers, a slow zap travelling along each
   crack like frozen lightning, its brightness and the crack
   travel fed slowly by the sound. Selection ring follows dot
   order in the original gold; clicking the first or second dot
-  returns to the white Lite panel. DSP and parameters unchanged.
+  returns to the matte white theme. DSP and parameters unchanged.
 
-### Changed
+### Changed — editor, ceiling and robustness (earlier in the Alpha)
 - **Pattern meter placement.** The pattern analyzer meter sits
   lower, under the button boxed area, in the same column and
   width as the buttons above it with a clear gap under the box —
@@ -459,8 +463,9 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   ceiling at host rate. GlueMaid now reports 0 samples of latency and
   an impulse emerges at sample 0. The compensation matters: plain
   ADAA averages consecutive samples for small signals and dulled
-  quiet material by -11.75 dB at 20 kHz; the shipped ceiling measures
-  flat at -0.02 dB from 1 to 20 kHz. Measured aliasing on a driven
+  quiet material by -11.75 dB at 20 kHz; the ceiling in that build
+  measured flat at -0.02 dB from 1 to 20 kHz (superseded: the
+  current ceiling measures flat at 0.00 dB from 20 Hz to 20 kHz). Measured aliasing on a driven
   10 kHz sine is -26.3 dB relative to fundamental (plain tanh
   -16.5 dB; the oversampled version reached -99.4 dB but cost
   latency — zero latency is the ruling).
@@ -472,10 +477,10 @@ feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
   atomic snapshot (coherent frame, never torn) plus an SPSC ring carrying
   block-rate gain reduction to the editor history trace. Sidechain
   coefficient updates no longer allocate on the audio thread.
-- **Clean white editor finish with gold gloss.** Clean white marble
+- **Matte white theme editor finish with gold gloss.** Matte white theme
   panel, metallic gold trim and knob bezels, polished top-light sheen,
   boxed MAID wordmark, cyber-angle toggle box. No decorative overlays,
-  no diagonal cut, and no white dial circles on the white finish. The
+  no diagonal cut, and no white dial circles on the matte white theme finish. The
   header panel is taller and the main visualization sits in a slim
   tapered gold gloss rim, a touch deeper along the top edge and
   narrowing down the sides to a fine bottom edge, with the gold

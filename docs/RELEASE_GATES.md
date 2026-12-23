@@ -17,9 +17,27 @@ the Alpha.
 - [ ] Windows build of the current code (release workflow job;
       proven only when an Alpha tag or manual dispatch runs it —
       no Alpha tag has been cut; the April beta tags predate the
-      current DSP and packaging)
+      current DSP and packaging). The workflow now configures with
+      an explicit x64 generator architecture and asserts the PE
+      machine type (0x8664) of both binaries; that assertion is
+      proven only when the job has actually run green.
 - [x] Linux build (CI job added 2026-12-20; local VST3 + Standalone build
       verified 2026-12-20, rendered through pedalboard — see MEASUREMENTS.md)
+- [ ] Linux x86_64 assertion + glibc floor recorded: CI and the
+      release workflow assert the x86-64 architecture of both Linux
+      binaries and print the highest `GLIBC_` symbol version they
+      require. The binaries are built on ubuntu-24.04; the minimum
+      supported distribution / glibc floor is NOT established until
+      that printed floor is recorded here and a host at that floor
+      has loaded the plug-in. No unqualified minimum Linux version
+      may be claimed before then.
+- [ ] Release workflow single-draft proof: one run of
+      `.github/workflows/build.yml` where the tag guard accepts
+      exactly `v1.0.0-alpha` (derived from the CMake version), the
+      three OS jobs upload artefacts only, and the final collect job
+      creates ONE draft prerelease attaching exactly the 10 expected
+      artefacts with checksums verified. Workflow code alone is not
+      proof; this gate needs the run's evidence.
 
 ## Gate 2 — Host trust (DAW load + state save/restore)
 - [x] Render-host load + state round-trip (pedalboard, 2026-12-20)
@@ -34,6 +52,18 @@ CRUSH and Smart Glue still on.
 - [ ] Logic Pro (AU)
 - [ ] FL Studio
 - [ ] Cubase
+- [ ] Catalina host: AU + VST3 + Standalone load, editor, audible
+      processing and state save/restore on a real macOS 10.15
+      Catalina Intel host. The x86_64 slice's minimum-OS field
+      (<= 10.15) is verified in CI, but a minos field is not a host
+      run -- the Catalina claim is unproven until this passes.
+- [ ] Apple-silicon host: AU + VST3 + Standalone load natively
+      (arm64, not Rosetta), editor, audible processing and state
+      save/restore on an Apple-silicon Mac running macOS 11 or
+      later. The universal binary and arm64 minos (<= 11.0) are
+      verified in CI, but no Apple-silicon host run has happened
+      yet, so native Apple-silicon support is unproven until this
+      passes.
 
 ## Gate 3 — RT / performance trust
 - [x] 32-sample buffer stable (rendered, block-size invariance measured)
@@ -64,7 +94,21 @@ CRUSH and Smart Glue still on.
 - [ ] macOS Developer ID signing / notarization decision (no valid
       signing identity exists on the build Mac; ad-hoc seal only —
       see SIGNING.md)
-- [ ] Windows signing
+- [ ] If macOS signing is done: signed/notarized/stapled bundles
+      re-zipped under the exact release names, macOS SHA256SUMS
+      regenerated from the final zips, draft artefacts replaced,
+      re-downloaded, checksum-verified and load-checked, and the
+      exact final hashes re-approved before publishing (approval of
+      the unsigned draft does not carry over -- see SIGNING.md).
+      Includes verifying Standalone audio input under the hardened
+      runtime (audio-input entitlement need is unverified).
+- [ ] Windows signing (currently unsigned: no Authenticode
+      signature, SmartScreen may warn; release notes must state
+      this -- see SIGNING.md)
+- [ ] Linux distribution statement: unsigned artefacts with
+      SHA256SUMS as the only integrity check, and the glibc /
+      minimum-distribution floor from Gate 1 stated honestly in the
+      release notes rather than an unqualified "64-bit Linux".
 
 ## Release promotion rule
 A `v*` tag without `-beta` / `-alpha` / `-rc` must only be cut when

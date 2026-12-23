@@ -1,8 +1,10 @@
 # GlueMaid FAQ
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 GlueMaid Lite 1.0.0 Alpha — free, standalone, stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
-latency. Void Gold is included in the first Alpha. The Alpha is
+latency. Void Gold is included in the first Alpha as the bonus. The Alpha is
 **not released yet**: no release builds are published. AU and VST3
 load and editor were verified in Ableton Live on an Intel Mac mini
 running macOS 15.8.1 (2026-12-22), with audible gain-reduction and
@@ -16,7 +18,7 @@ be built from source
 
 ### What is GlueMaid Lite 1.0.0 Alpha?
 
-GlueMaid Lite 1.0.0 Alpha includes Void Gold. It is not released
+GlueMaid Lite 1.0.0 Alpha includes Void Gold as the first-Alpha bonus. It is not released
 yet: no release builds are published, so the website Downloads
 section lists nothing until the remaining release gates pass, the
 signing decision is taken, and the exact artefact is approved for
@@ -30,10 +32,11 @@ Yes. Lite is free and standalone.
 
 VST3 and Standalone target macOS, Windows and Linux, and AU targets
 macOS. The macOS build is configured universal for Apple silicon and
-Intel, with a macOS 10.15 Catalina deployment target on Intel
-(minimum-OS verified in CI); that is not yet a verified Catalina
-host result,
-and no release build is published yet.
+Intel, with a macOS 10.15 Catalina deployment target on Intel and
+macOS 11 or later on Apple silicon (minimum-OS verified in CI), and
+no GPU requirement; that is not yet a verified Catalina host result,
+no Apple silicon host result is claimed, and no release build is
+published yet.
 
 ### What is the latency?
 
@@ -41,20 +44,25 @@ Zero samples, reported and measured, with Clip on or off. Lite uses
 no oversampling, lookahead or linear-phase processing, so it sits
 on a mix bus without shifting timing. The corresponding trade-off
 is documented in the [paper](PAPER.md): hard-drive aliasing
-measures about -41 dBFS worst bin at 9970 Hz with the pre-shaper
-drive cap, higher than with an oversampled ceiling.
+measures -41.44 dBFS worst bin at 9970 Hz with the pre-shaper
+drive cap (settled sample peak -0.918 dBFS, settled true peak
+-0.576 dBTP, first isolated peak -0.641 dBTP), higher than with an
+oversampled ceiling.
 
 
 ### What are the three themes?
 
-Matte white first, warm second, and Void Gold third. All three are
-included in the first Alpha. In later releases, Void Gold will be
-available only with the full Maid suite.
+Matte white first, warm second, and Void Gold third. Matte white and
+warm are included in the first Alpha, with Void Gold included as the
+bonus. In later releases, Void Gold will be available only with the
+full Maid suite.
 
-### Will GlueMaid+ include more presets?
+### Will GlueMaid+ (planned) include more presets?
 
-Yes. GlueMaid+ will include more presets than Lite's seven
-factory presets.
+Yes, planned: GlueMaid+ (planned) will include more presets than
+Lite's seven factory presets. Planned pricing: individual Plus
+plugins $20 USD, the complete Maid suite $99 USD, and the suite
+$50 USD during holiday sales. Lite remains free and standalone.
 
 ### How do I get support?
 

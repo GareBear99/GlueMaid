@@ -1,5 +1,7 @@
 # GlueMaid — itch.io / KVR release packet (prepared, NOT published)
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 Status: prepared 2026-12-20, updated 2026-12-21 for 1.0.0 Alpha,
 **not released yet**. Nothing here has been submitted or published.
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM). GlueMaid Lite is free
@@ -9,7 +11,7 @@ $50 USD every holiday. Pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion. The
 current build is version 1.0.0 Alpha, ad-hoc sealed only (not
-Developer ID signed or notarized) and not released. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
+Developer ID signed or notarized) and not released. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted.
 Push CI builds macOS universal and Linux; the Windows package of
 the current code is proven only by the tag workflow, and no Alpha
 tag has been cut (the April beta tags predate the current DSP and
@@ -17,7 +19,7 @@ packaging).
 
 ## itch.io listing draft
 
-- **Title:** GlueMaid — Automatic Bus Glue
+- **Title:** GlueMaid Lite — Automatic Bus Glue (1.0.0 Alpha, not released yet)
 - **Classification:** Tools / Audio plugin (closest itch category at publish time)
 - **Cover:** `assets/cover.jpg` (1260×1000, title words on cover)
 - **Description-top preview:** `assets/editor.png`, recaptured from
@@ -31,13 +33,20 @@ packaging).
   (GlueMaid Lite is free and standalone, so no price tag is claimed
   for the Lite listing; Plus/suite pricing is in the status note)
 - **Theme:** background `#f7f3ea`, panels `#fffdf8`, text `#1a1712`,
-  links `#9a7b2d`, accent `#c9a227` — matched to the clean white marble
+  links `#9a7b2d`, accent `#c9a227` — matched to the matte white theme
   and balanced gold editor finish
 - **Adult flag:** off
 
 ### Description draft
 
-**GlueMaid** — one knob of automatic bus glue from TizWildin Maid Audio.
+**GlueMaid Lite** — one knob of automatic bus glue from TizWildin
+Maid Audio. Version 1.0.0 Alpha, **not released yet**: no release
+builds are published. Lite is free and standalone. Planned pricing
+for GlueMaid+ (planned): individual Plus plugins $20 USD, the
+complete Maid suite $99 USD, and the suite $50 USD during holiday
+sales. Measured ceiling (driven 9970 Hz): hard-drive worst alias
+-41.44 dBFS, settled sample peak -0.918 dBFS, settled true peak
+-0.576 dBTP, first isolated peak -0.641 dBTP, at zero latency.
 
 Glue moves threshold, ratio and knee together while the detector reads
 your program's crest factor and sets attack and release from the material
@@ -47,8 +56,8 @@ doesn't pump the bus, parallel Mix for New York style blend, Smart
 Glue pattern adaptation, CRUSH parallel density, a Range ceiling on
 gain reduction, switchable Feedback detector topology, automatic
 makeup, and a zero-latency envelope-faded ADAA ceiling with causal
-true-peak gain. Lite includes all
-three themes in this first Alpha: matte white, warm and Void Gold.
+true-peak gain. Lite includes matte white and warm in this first
+Alpha, with Void Gold included as the bonus.
 GlueMaid reports and measures 0 samples of latency, so it sits on a bus
 or a parallel chain without shifting timing against other tracks.
 
@@ -84,7 +93,7 @@ signing decision in SIGNING.md is taken first.)
 
 ## KVR product page draft
 
-- **Name:** GlueMaid
+- **Name:** GlueMaid Lite (1.0.0 Alpha, not released yet)
 - **Developer:** TizWildin Entertainment (GareBear99)
 - **Type:** Dynamics — bus compressor
 - **Formats:** VST3, AU, Standalone (macOS / Windows / Linux)
@@ -92,7 +101,12 @@ signing decision in SIGNING.md is taken first.)
   compressor. One Glue macro drives threshold/ratio/knee; crest-factor
   analysis sets attack/release from the material; sidechain high-pass,
   parallel mix, auto makeup, zero-latency envelope-faded ADAA ceiling
-with causal true-peak gain, seven presets.
+  with causal true-peak gain, seven presets. Free and standalone;
+  not released yet. Hard-drive worst alias -41.44 dBFS, settled
+  sample peak -0.918 dBFS, settled true peak -0.576 dBTP, first
+  isolated peak -0.641 dBTP (driven 9970 Hz). GlueMaid+ (planned)
+  pricing: $20 USD individual Plus, $99 USD complete Maid suite,
+  $50 USD holiday sale.
 - **Links:** GitHub repo, itch.io page (once live), design paper
   (`docs/PAPER.md`)
 - **Before/after audio:** level-matched A/B listening renders already
@@ -104,11 +118,11 @@ with causal true-peak gain, seven presets.
 ## Pre-publish checklist
 
 - [x] Pricing recorded as future suite terms only; not an Alpha blocker
-- [x] Ableton Live AU + VST3 load/editor (Intel Mac mini, macOS 15.8.1)
+- [x] Ableton Live AU + VST3 load, editor, audible gain reduction and project state save/reopen (Intel Mac mini, macOS 15.8.1, 2026-12-22); other hosts and Apple silicon still wanted
 - [ ] Reaper host check
 - [ ] macOS Developer ID signing/notarization decision (SIGNING.md)
 - [x] Editor screenshots from the real plugin (not a mock) for README +
-      listing — all three themes recaptured at current HEAD with five
+      listing — all three themes recaptured at the then-current commit with five
       knobs, six buttons and the GLUEMAID LITE title; refresh again if
       the editor changes before publish
 - [x] A/B listening renders made and level-matched during the

@@ -1,7 +1,9 @@
 # GlueMaid Roadmap
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 Current version: **1.0.0 Alpha, not released yet** (no published
-builds). AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). The following items
+builds). AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. The following items
 are listed in planned order.
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
 
@@ -23,9 +25,12 @@ feature by feature in [BENCHMARK.md](BENCHMARK.md).
 
 ## Next, in order
 
-### 1. Ableton Live verification
+### 1. Host verification
 
-Done for load and editor: AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Remaining host breadth
+AU and VST3 load, editor, audible gain reduction and project state
+save/reopen are verified in Ableton Live on an Intel Mac mini running
+macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification
+are still wanted. Remaining host breadth
 (automation, mono, sample rates, buffer sizes, other DAWs) is a
 pre-release check tracked in RELEASE_GATES.md.
 
@@ -56,17 +61,19 @@ Before release:
 
 ### 3. First Alpha themes
 
-The first Alpha includes matte white, warm and Void Gold. In later
-releases, Void Gold will be available only with the full Maid suite.
-A full gold plate treatment is planned for the second theme of
-GlueMaid+ and for BassMaid, retaining the existing panel geometry
+The first Alpha includes matte white and warm, with Void Gold
+included as the bonus. In later releases, Void Gold will be
+available only with the full Maid suite. A full gold plate
+treatment is planned for the second theme of GlueMaid+ (planned)
+and for BassMaid, retaining the existing panel geometry
 and control layout. The + in the GlueMaid+ title is rendered in
 gold. In the full version, VOID GOLD occupies the title position
-used by LITE in the Lite edition.
+used by LITE in the Lite edition only while the Void Gold dot is
+selected (the GLUEMAID_PLUS title treatment is dot-dependent).
 
-### 4. GlueMaid+ professional features
+### 4. GlueMaid+ (planned) professional features
 
-GlueMaid+ will add the following features, which are not included
+GlueMaid+ (planned) will add the following features, which are not included
 in Lite:
 
 - External sidechain input, so another track can control the glue.
@@ -93,24 +100,26 @@ wordmark and panel language, anchored by FreeEQ8 in the eight-plugin
 suite: FreeEQ8, BassMaid, SpaceMaid, GlueMaid, MixMaid, MultiMaid,
 MeterMaid and ChainMaid.
 
-### 6. Pricing
+### 6. Pricing (planned future terms)
 
-Individual Plus plugins are $20 USD, the complete Maid suite is
-$99 USD, and the suite is $50 USD during holiday sales. GlueMaid
-Lite remains free and standalone.
+Planned pricing: individual Plus plugins $20 USD, the complete Maid
+suite $99 USD, and the suite $50 USD during holiday sales. These are
+planned future terms for GlueMaid+ (planned) and the suite, not
+Alpha terms. GlueMaid Lite remains free and standalone.
 
 ## Known limits of the Alpha
 
-- AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). Current measurements are
+- AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. Current measurements are
   documented in [BENCHMARK.md](BENCHMARK.md) and
   [MEASUREMENTS.md](MEASUREMENTS.md). Packaged builds carry only an
   ad-hoc seal and are not Developer ID signed or notarized.
 - Lite does not include external sidechain, lookahead, full
   sidechain EQ or AAX.
 - Ceiling limitations (causal, zero latency, PAPER §4.11):
-  hard-drive alias floor about -41 dBFS worst bin at 9970 Hz,
+  hard-drive alias floor -41.44 dBFS worst bin at 9970 Hz,
   bounded there at any drive level by the pre-shaper drive cap
-  (was -25.6 dBFS before the cap) — only oversampling moves it
+  (was -25.61 dBFS before the cap, historical); settled sample
+  peak -0.918 dBFS — only oversampling moves it
   materially further; first isolated driven peak -0.641 dBTP and
   settled driven true peak -0.576 dBTP on measured cold-start
   renders, with the causal true-peak cap accuracy about ±0.5 dB

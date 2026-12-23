@@ -10,8 +10,11 @@ on:
         description: 'Release tag to build (e.g. v1.0.0-alpha)'
         required: true
 
+# Least privilege by default: only the final collect job (which
+# creates the single draft release) gets contents: write. The OS
+# build jobs only upload workflow artefacts.
 permissions:
-  contents: write
+  contents: read
 
 env:
   # Versioned artefact names come from the tag being built, whether
@@ -26,12 +29,36 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
+      - name: Tag must match the CMake version (Alpha guard)
+        # The binary version is hard-coded in CMake, so a mismatched
+        # tag would ship mislabelled artefacts. Derive the expected
+        # tag from GlueMaidJUCE/CMakeLists.txt (project() VERSION and
+        # the juce_add_plugin VERSION must agree) and fail unless the
+        # tag is exactly v<version>-alpha. Cutting a non-Alpha release
+        # therefore requires deliberately updating this guard (and the
+        # prerelease flag in the collect job) in the same change.
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          cmake = open("GlueMaidJUCE/CMakeLists.txt").read()
+          project = re.search(r"project\(GlueMaid VERSION ([0-9]+\.[0-9]+\.[0-9]+)\)", cmake)
+          plugin = re.search(r"juce_add_plugin\(GlueMaid.*?VERSION ([0-9]+\.[0-9]+\.[0-9]+)", cmake, re.S)
+          if not project or not plugin:
+              sys.exit("FAIL: could not parse versions from GlueMaidJUCE/CMakeLists.txt")
+          if project.group(1) != plugin.group(1):
+              sys.exit(f"FAIL: CMake project VERSION {project.group(1)} != juce_add_plugin VERSION {plugin.group(1)}")
+          expected = f"v{project.group(1)}-alpha"
+          tag = os.environ["RELEASE_TAG"]
+          print(f"CMake version {project.group(1)}; expected tag {expected}; actual tag {tag}")
+          if tag != expected:
+              sys.exit(f"FAIL: tag {tag!r} does not match {expected!r}; refusing to build mislabelled artefacts")
+          PY
       - name: Lock-free stress test
         run: |
           g++ -std=c++20 -O2 -pthread tests/lockfree_test.cpp -o /tmp/lockfree_test
           /tmp/lockfree_test
       - name: Measurement harness syntax
-        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py
+        run: python3 -m py_compile tools/measure_gluemaid.py tools/measure_dsp_fixes.py tools/measure_alias_cap.py
 
   build-macos:
     needs: test
@@ -66,6 +93,9 @@ jobs:
                    build/GlueMaid_artefacts/Release/AU/GlueMaid.component/Contents/MacOS/GlueMaid \
                    "build/GlueMaid_artefacts/Release/Standalone/GlueMaid.app/Contents/MacOS/GlueMaid"; do
             echo "=== $f ==="; file "$f"; lipo -info "$f"
+            archs=$(lipo -archs "$f")
+            case " $archs " in *" x86_64 "*) ;; *) echo "FAIL: $f missing x86_64 slice (archs: $archs)"; exit 1;; esac
+            case " $archs " in *" arm64 "*) ;; *) echo "FAIL: $f missing arm64 slice (archs: $archs)"; exit 1;; esac
           done
       - name: Verify minimum macOS per slice
         run: |
@@ -101,19 +131,7 @@ jobs:
         with:
           name: GlueMaid-${{ env.RELEASE_TAG }}-macos-universal
           path: dist/*
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: dist/*
-          prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
-          # Draft only: a tag must never publish by itself. The exact
-          # artefacts are downloaded, checksum-verified and load-checked,
-          # and publication is a separate approved step.
-          draft: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if-no-files-found: error
 
   build-linux:
     needs: test
@@ -135,6 +153,26 @@ jobs:
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
+      - name: Verify x86_64 architecture and report glibc floor
+        # x86_64 must be asserted, not assumed from the runner default.
+        # The glibc floor is reported, not claimed: these binaries are
+        # built on ubuntu-24.04, and no compatibility with older
+        # distributions is established until the highest GLIBC_ symbol
+        # version printed here is recorded and a host on that floor is
+        # actually tested (see docs/RELEASE_GATES.md).
+        run: |
+          test "$(uname -m)" = "x86_64" || { echo "FAIL: runner arch is $(uname -m), not x86_64"; exit 1; }
+          so=$(find build/GlueMaid_artefacts/Release/VST3 -name '*.so' | head -n 1)
+          test -n "$so" || { echo "FAIL: no VST3 .so found"; exit 1; }
+          for f in "$so" build/GlueMaid_artefacts/Release/Standalone/GlueMaid; do
+            echo "=== $f ==="; file "$f"
+            file "$f" | grep -q 'x86-64' || { echo "FAIL: $f is not x86-64"; exit 1; }
+            echo "Highest GLIBC_ symbol versions required by $f:"
+            objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 3 || true
+          done
+          echo "Built on ubuntu-24.04 (glibc 2.39 runner). Minimum supported" >> "$GITHUB_STEP_SUMMARY"
+          echo "Linux distribution / glibc floor: NOT established below the" >> "$GITHUB_STEP_SUMMARY"
+          echo "highest GLIBC_ symbol version printed in this step's log." >> "$GITHUB_STEP_SUMMARY"
       - name: Package versioned zips + checksums
         run: |
           mkdir -p dist
@@ -146,19 +184,7 @@ jobs:
         with:
           name: GlueMaid-${{ env.RELEASE_TAG }}-linux-x86_64
           path: dist/*
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: dist/*
-          prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
-          # Draft only: a tag must never publish by itself. The exact
-          # artefacts are downloaded, checksum-verified and load-checked,
-          # and publication is a separate approved step.
-          draft: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if-no-files-found: error
 
   build-windows:
     needs: test
@@ -168,12 +194,29 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
-      - name: Configure (JUCE 8.0.0 via FetchContent)
-        run: cmake -S GlueMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Configure (JUCE 8.0.0 via FetchContent, explicit x64)
+        run: cmake -S GlueMaidJUCE -B build -A x64 -DCMAKE_BUILD_TYPE=Release -Wno-dev
       - name: Build VST3 + Standalone
         run: |
           cmake --build build --config Release --target GlueMaid_VST3 -j
           cmake --build build --config Release --target GlueMaid_Standalone -j
+      - name: Verify x86_64 (PE machine type) architecture
+        # x86_64 must be asserted from the produced binaries, not
+        # assumed from the runner default. PE machine 0x8664 = AMD64.
+        shell: pwsh
+        run: |
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "FAIL: runner arch is $env:PROCESSOR_ARCHITECTURE, not AMD64" }
+          function Assert-Amd64($path) {
+            $bytes = [System.IO.File]::ReadAllBytes($path)
+            $peOffset = [System.BitConverter]::ToInt32($bytes, 0x3c)
+            $machine = [System.BitConverter]::ToUInt16($bytes, $peOffset + 4)
+            Write-Host "$path PE machine: 0x$($machine.ToString('x4'))"
+            if ($machine -ne 0x8664) { throw "FAIL: $path is not x86_64 (PE machine 0x$($machine.ToString('x4')))" }
+          }
+          $vst3 = Get-ChildItem -Recurse build/GlueMaid_artefacts/Release/VST3 -Filter *.vst3 -File | Select-Object -First 1
+          if (-not $vst3) { throw "FAIL: no VST3 binary found" }
+          Assert-Amd64 $vst3.FullName
+          Assert-Amd64 (Resolve-Path build/GlueMaid_artefacts/Release/Standalone/GlueMaid.exe).Path
       - name: Package versioned zips + checksums
         shell: pwsh
         run: |
@@ -187,16 +230,73 @@ jobs:
         with:
           name: GlueMaid-${{ env.RELEASE_TAG }}-windows-x86_64
           path: dist/*
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+          if-no-files-found: error
+
+  # Single final collect job: the OS jobs above only upload workflow
+  # artefacts, so exactly one job creates the draft release and
+  # attaches all 10 artefacts. (Previously each OS job raced to
+  # create the same draft, which could split assets across duplicate
+  # drafts or fail a job.)
+  collect-release:
+    needs: [build-macos, build-linux, build-windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download all OS artefacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: GlueMaid-${{ env.RELEASE_TAG }}-*
+          path: dist
+          merge-multiple: true
+      - name: Verify exactly the 10 expected artefacts and their checksums
+        run: |
+          cd dist
+          ls -1
+          expected=$(cat <<EOF
+          GlueMaid-${RELEASE_TAG}-AU-macOS-universal.zip
+          GlueMaid-${RELEASE_TAG}-Linux-SHA256SUMS.txt
+          GlueMaid-${RELEASE_TAG}-Standalone-Linux-x86_64.zip
+          GlueMaid-${RELEASE_TAG}-Standalone-Windows-x86_64.zip
+          GlueMaid-${RELEASE_TAG}-Standalone-macOS-universal.zip
+          GlueMaid-${RELEASE_TAG}-VST3-Linux-x86_64.zip
+          GlueMaid-${RELEASE_TAG}-VST3-Windows-x86_64.zip
+          GlueMaid-${RELEASE_TAG}-VST3-macOS-universal.zip
+          GlueMaid-${RELEASE_TAG}-Windows-SHA256SUMS.txt
+          GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt
+          EOF
+          )
+          actual=$(ls -1 | sort)
+          if [ "$actual" != "$(echo "$expected" | sort)" ]; then
+            echo "FAIL: artefact set does not match the expected 10 files"
+            echo "--- expected ---"; echo "$expected" | sort
+            echo "--- actual ---"; echo "$actual"
+            exit 1
+          fi
+          for sums in GlueMaid-${RELEASE_TAG}-macOS-SHA256SUMS.txt \
+                      GlueMaid-${RELEASE_TAG}-Linux-SHA256SUMS.txt \
+                      GlueMaid-${RELEASE_TAG}-Windows-SHA256SUMS.txt; do
+            echo "=== $sums ==="
+            sha256sum -c "$sums"
+          done
+      - name: Create the single draft release with all 10 artefacts
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           files: dist/*
-          prerelease: ${{ contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') || contains(env.RELEASE_TAG, '-rc') }}
+          fail_on_unmatched_files: true
+          # The tag guard in the test job only lets v<version>-alpha
+          # through, so this release is always a prerelease. A future
+          # non-Alpha release must update the guard and this flag
+          # together, deliberately.
+          prerelease: true
           # Draft only: a tag must never publish by itself. The exact
           # artefacts are downloaded, checksum-verified and load-checked,
-          # and publication is a separate approved step.
+          # and publication is a separate approved step. If the macOS
+          # bundles are later Developer ID signed/notarized/stapled,
+          # they must be re-zipped, the SHA256SUMS regenerated, and the
+          # replaced artefacts re-approved before publishing -- see
+          # docs/SIGNING.md.
           draft: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

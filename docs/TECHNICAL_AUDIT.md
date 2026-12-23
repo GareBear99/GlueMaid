@@ -1,5 +1,7 @@
 # GlueMaid — Technical Audit
 
+Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
+
 Scope: GlueMaid release baseline. The 1.0.0 Alpha is **not released
 yet** (no published builds).
 [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM).
@@ -8,14 +10,23 @@ yet** (no published builds).
 - `GlueMaidJUCE/Source/PluginProcessor.{h,cpp}` — audio processor, parameter
   layout, presets, DSP
 - `GlueMaidJUCE/Source/PluginEditor.{h,cpp}` — custom-painted UI
-- `GlueMaidJUCE/CMakeLists.txt` — JUCE plugin build (JUCE 8.0.0 pinned via
-  FetchContent; local checkout via `-DJUCE_PATH=`)
-- `docs/PAPER.md` — design paper; `docs/MEASUREMENTS.md` — measured results;
-  `tools/measure_gluemaid.py` — pedalboard measurement harness
+- `GlueMaidJUCE/CMakeLists.txt` — JUCE plugin build (JUCE 8.0.0 is the
+  default-path pin via FetchContent only; a local checkout supplied
+  via `-DJUCE_PATH=` is not version-checked, the 8.0.0 tag is mutable
+  and no hash is verified)
+- `docs/PAPER.md` — design paper; `docs/MEASUREMENTS.md` — measured
+  results; `docs/BENCHMARK.md` — feature benchmark; `docs/FAQ.md`,
+  `docs/ROADMAP.md`, `docs/README.md` (index), `docs/RELEASE_GATES.md`,
+  `docs/RELEASE_PACKET.md`, `docs/RELEASE_NOTES_1.0.0_ALPHA.md`,
+  `docs/SIGNING.md`
+- `tools/measure_gluemaid.py` — pedalboard measurement harness;
+  `tools/measure_dsp_fixes.py` and `tools/measure_alias_cap.py` —
+  before/after harnesses; `tests/lockfree_test.cpp` and
+  `tests/reference_notes.md`
 
 ## Current state (1.0.0 Alpha, 2026-12-22)
-- Editor: GLUEMAID LITE title (LITE translucent grey), clean white
-  marble panel, balanced gold gloss trim and knob bezels, boxed MAID
+- Editor: GLUEMAID LITE title (LITE translucent grey), matte white theme
+  panel, balanced gold gloss trim and knob bezels, boxed MAID
   wordmark, cyber-angle toggle box; 960x625 default, resizable
   800x521 to 1440x938. Five knobs (Glue, SC HP, Mix, Range, Output),
   six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue).
@@ -29,7 +40,9 @@ yet** (no published builds).
   (safety margin, 2026-12-22; PAPER section 4.11); the plugin reports
   and measures 0 samples of latency. The earlier 4x-oversampled
   ceiling is retired. Range makeup scales to zero at Range 0 (full
-  at a 3 dB cap), and Mix 0 is genuinely dry with the ceiling faded
+  at a 3 dB cap), driven 9970 Hz hard-drive worst alias -41.44 dBFS,
+  settled sample peak -0.918 dBFS, settled true peak -0.576 dBTP and
+  first isolated peak -0.641 dBTP, and Mix 0 is genuinely dry with the ceiling faded
   out over the bottom 5% of Mix; both measured before/after on
   2026-12-22 (docs/MEASUREMENTS.md).
 - Audio/UI handoff: triple-buffered atomic meter snapshot plus an SPSC
@@ -39,18 +52,18 @@ yet** (no published builds).
   path is first in the button panel; pattern analyzer meter sits
   clean near the bottom in the footer section, off the rim, greyed
   N/A when Smart Glue is off; three dots (matte white, warm, Void
-  Gold) included in this first Alpha as a bonus.
+  Gold), with Void Gold included in this first Alpha as the bonus.
 - Packaged builds carry only an ad-hoc seal and are not Developer ID
-  signed or notarized; the Alpha is not released. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
+  signed or notarized; the Alpha is not released. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted.
   GlueMaid Lite free and
   standalone, keeping Range, Feedback and dual release.
 
-Theme direction: GlueMaid Lite comes with
-three themes in this first Alpha — matte white first, warm second,
-Void Gold third — as a bonus. In following releases Void Gold comes
+Theme direction: GlueMaid Lite comes with matte white first and warm
+second in this first Alpha, with Void Gold third included as the
+bonus. In following releases Void Gold comes
 only with the full Maid suite. BassMaid eventually gets a full gold
 plate, and that same full gold plate treatment goes on the second
-theme for Plus GlueMaid: Plus second theme = full gold plate
+theme for GlueMaid+ (planned): Plus second theme = full gold plate
 (planned, not built; there is no gold-plate artwork in this repo
 yet, and the Lite panel is not touched for it). The planned Plus treatment keeps the approved
 panel geometry and control layout exactly and changes only the
@@ -58,21 +71,25 @@ second theme's plate material to the full gold plate; its visual
 design needs approval on stills before it is built or
 claimed. The editor title reads GLUEMAID LITE, with LITE in
 translucent grey next to the wordmark. On the full version the
-Void Gold theme treatment replaces that Lite spot: VOID GOLD in
-the original gold, no LITE. The switch is the GLUEMAID_PLUS build
-flag (CMake option, default off); today it gates only that title
-spot, and no Plus build ships until real Plus features exist.
+Void Gold theme treatment replaces that Lite spot only while the
+Void Gold dot is selected: VOID GOLD in the original gold, no LITE.
+The switch is the GLUEMAID_PLUS build flag (CMake option, default
+off); today it gates only that dot-dependent title spot, and no
+Plus build ships until real Plus features exist.
 
-Future suite terms: individual Plus plugins
+Planned future suite terms: individual Plus plugins
 $20 USD, the complete Maid suite $99 USD, and the suite on sale for
 $50 USD every holiday. Pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion.
 
 ## Build
-`.github/workflows/ci.yml` runs on every push to `main` and on pull
-requests: the lock-free stress test, a syntax check of the
-measurement harness, a Linux VST3 + Standalone build, and a macOS
+`.github/workflows/ci.yml` runs on pushes to `main`, on pull
+requests and on manual dispatch (Windows is not built in push CI):
+the lock-free stress test, a syntax check of
+`tools/measure_gluemaid.py`, `tools/measure_dsp_fixes.py` and
+`tools/measure_alias_cap.py`, a Linux
+VST3 + Standalone build, and a macOS
 universal AU + VST3 + Standalone build that verifies every bundle's
 code-signature seal, the VST3 moduleinfo.json manifest, and the
 minimum-OS field per slice (x86_64 <= 10.15, arm64 <= 11.0); the

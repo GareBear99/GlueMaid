@@ -1,6 +1,6 @@
 > 🌐 **Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/)** · ▶️ **[Watch the GlueMaid Short](https://youtube.com/shorts/iydhnJxGihM)**
 >
-> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 20 named audio plugin projects, creator tools, lists, and release surfaces.
+> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — audio plugin projects, creator tools, lists, and release surfaces.
 >
 > [FreeEQ8](https://github.com/GareBear99/FreeEQ8) · [FreeVox8](https://github.com/GareBear99/FreeVox8) · [XyloCore](https://github.com/GareBear99/XyloCore) · [Instrudio](https://github.com/GareBear99/Instrudio) · [Therum](https://github.com/GareBear99/Therum_JUCE-Plugin) · [BassMaid](https://github.com/GareBear99/BassMaid) · [SpaceMaid](https://github.com/GareBear99/SpaceMaid) · [GlueMaid](https://github.com/GareBear99/GlueMaid) · [MixMaid](https://github.com/GareBear99/MixMaid) · [MultiMaid](https://github.com/GareBear99/MultiMaid) · [MeterMaid](https://github.com/GareBear99/MeterMaid) · [ChainMaid](https://github.com/GareBear99/ChainMaid) · [PaintMask](https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin) · [WURP](https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE) · [AETHER](https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer) · [WhisperGate](https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin) · [RiftWave](https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite) · [FreeSampler](https://github.com/GareBear99/FreeSampler_v0.3) · [VF-PlexLab](https://github.com/GareBear99/VF-PlexLab) · [PAP-Forge-Audio](https://github.com/GareBear99/PAP-Forge-Audio)
 >
@@ -49,8 +49,7 @@ isolated peak, slow under sustained gain reduction, so it recovers
 quickly without pumping — so a mix bus, drum bus or instrument bus sits together tighter,
 smoother and more cohesive without a page of compressor controls.
 
-**GlueMaid Lite is free and standalone.** It opens on the clean white
-marble Lite theme — balanced gold gloss trim, boxed MAID wordmark — with
+**GlueMaid Lite is free and standalone.** It opens on the matte white theme — balanced gold gloss trim, boxed MAID wordmark — with
 three dots under the visualizer's left corner: matte white, warm, and Void Gold.
 The title panel reads GLUEMAID LITE, with LITE in translucent grey
 next to the wordmark. The full version will be available through the Maid suite.
@@ -59,14 +58,15 @@ next to the wordmark. The full version will be available through the Maid suite.
 Gold. In later releases, Void Gold will be available only with the
 full Maid suite. A full gold plate treatment is planned for the
 second theme of GlueMaid+ and for BassMaid. The + in the GlueMaid+
-title is rendered in gold. In the full version, VOID GOLD occupies
-the title position used by LITE in the Lite edition.
+title is rendered in gold. In the planned full version, VOID GOLD
+occupies the title position used by LITE in the Lite edition only
+while the Void Gold dot is selected.
 
 <div align="center">
 
 ![GlueMaid Lite editor](assets/editor.png)
 
-*GlueMaid Lite — GLUEMAID LITE title with translucent-grey LITE, white marble panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box, five knobs (Glue, SC HP, Mix, Range, Output) and six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue). Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: it starts on the first, matte white dot (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold, the only theme with the live equalizer.*
+*GlueMaid Lite — GLUEMAID LITE title with translucent-grey LITE, matte white theme panel, gold gloss trim, boxed MAID wordmark, cyber-angle toggle box, five knobs (Glue, SC HP, Mix, Range, Output) and six buttons (CRUSH, Punch, Soft, Clip, Feedback, Smart Glue). Opens at 960×625, resizes 800×521 to 1440×938. The three dots under the visualizer's left corner switch the look in order: a fresh instance starts on the first, matte white dot (the selected dot then persists in saved state) (black glass, clean gain-reduction trace with no equalizer bars), the second, warm dot switches to the heated warm backdrop with the glow in the back of the glass and the same clean trace, and the third dot is Void Gold, the only theme with the live equalizer.*
 
 ![GlueMaid Lite editor, warm visualizer backdrop](assets/editor-warm.png)
 
@@ -74,7 +74,7 @@ the title position used by LITE in the Lite edition.
 
 ![GlueMaid Void Gold theme](assets/editor-void-gold.png)
 
-*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks across the backdrop, animated in response to the audio, with the live spectrum equalizer behind the gain-reduction trace. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the white Lite panel and its clean trace with no equalizer bars.*
+*Void Gold selected — third dot ringed in the original gold. Black void panel with gold cracks across the backdrop, animated in response to the audio, with the live spectrum equalizer behind the gain-reduction trace. The equalizer belongs to Void Gold specifically; clicking the first or second dot returns to the matte white theme panel and its clean trace with no equalizer bars.*
 
 ![GlueMaid Lite turning everything on](assets/gluemaid-lite-everything-on.gif)
 
@@ -86,12 +86,13 @@ GlueMaid Lite 1.0.0 Alpha is **not released yet**: no release builds are
 published, and no Alpha build is listed on the GitHub Releases page
 until the remaining release gates pass, the signing decision is
 taken, and the exact artefact is approved for publication. Lite will be free and
-standalone, and the first Alpha includes all three themes (matte white,
-warm and Void Gold). Until then, the plugin can be built from source —
+standalone, and the first Alpha includes matte white and warm, with
+Void Gold included as the first-Alpha bonus. Until then, the plugin can be built from source —
 see [Build Instructions](#-build-instructions).
 
-Every release publishes exactly these operating-system builds, and the
-website Downloads table pulls each file from the latest release:
+When a release is published, it will publish exactly these
+operating-system builds, and the website Downloads table will pull
+each file from the latest release. No release is published yet:
 
 | Operating system | Builds | System |
 |---|---|---|
@@ -115,9 +116,11 @@ Artefacts are named `GlueMaid-<tag>-<format>-<os>.zip`, with
 ▶️ **[Watch the GlueMaid Lite 1.0.0 Alpha Short on YouTube](https://youtube.com/shorts/iydhnJxGihM)**
 
 The GlueMaid website presents the Lite panel against a studio-room
-backdrop, with backlight, float and cursor-tilt effects. **Download
-Now** and its arrow open the description section below, including the
-Lite and Full editions, specifications and the complete paper.
+backdrop, with backlight, float and cursor-tilt effects. Its
+Download Now control and arrow open the description section below,
+including the Lite and Full editions, specifications and the complete
+paper; while the Alpha is not released yet, that section lists no
+release builds to download.
 
 ## 📄 Publications
 
@@ -140,6 +143,13 @@ Lite and Full editions, specifications and the complete paper.
 - **[docs/ROADMAP.md](docs/ROADMAP.md)** — Lite and GlueMaid+ roadmap.
 - **[docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)** — remaining release
   requirements.
+- **[docs/README.md](docs/README.md)** — documentation index.
+- **[docs/RELEASE_PACKET.md](docs/RELEASE_PACKET.md)** — prepared,
+  unpublished itch.io / KVR release packet.
+- **[docs/RELEASE_NOTES_1.0.0_ALPHA.md](docs/RELEASE_NOTES_1.0.0_ALPHA.md)**
+  — draft Alpha release notes.
+- **[docs/SIGNING.md](docs/SIGNING.md)** — signing and notarization
+  sequence and current status.
 
 ## 🔍 Code Audit
 
@@ -152,7 +162,7 @@ panel is proven to move the audio by the measurement harness. The first
 beta's parameter-smoother fault — two controls frozen in a render chain —
 is documented with its root cause and fix in
 [docs/PAPER.md](docs/PAPER.md) §6. Packaged builds carry only an ad-hoc seal and are not Developer ID
-signed or notarized. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); no broader host claim is made.
+signed or notarized. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted; no broader host claim is made.
 
 ## 📊 Benchmarks & RT-Safety
 
@@ -167,7 +177,7 @@ method, conditions and machine labels are in
 | Latency | 0 samples reported; impulse first-nonzero at sample 0 |
 | Frequency response, small signal | Flat, 0.00 dB at 20 Hz–20 kHz |
 | Ceiling transparency | THD −125.1 dB at 1 kHz defaults, identical with Clip on or off; transparent below −2.5 dBFS |
-| Ceiling, driven 9970 Hz | Settled sample peak −1.62 dBFS; true-peak estimate −0.100 dBTP whole-file (settled −0.033 dBTP by 16x measurement); first isolated peak −0.101 dBTP (estimate, causal cap accuracy about ±0.5 dB) |
+| Ceiling, driven 9970 Hz | Settled sample peak −0.918 dBFS; settled true peak −0.576 dBTP by 16x measurement; first isolated peak −0.641 dBTP; hard-drive worst alias −41.44 dBFS (causal cap accuracy about ±0.5 dB) |
 | Block sizes 16–8192 | Settled RMS spread 0.002 dB |
 | Mono vs stereo | Sample-identical on identical material |
 | State save/recall | Re-render difference 0.000000, including CRUSH, Range and Feedback |
@@ -181,18 +191,24 @@ Real-time safety, in brief:
 - **Triple-buffered atomic snapshot** for meter frames plus a bounded
   **SPSC ring** for gain-reduction history — if the editor falls behind,
   display data is dropped rather than audio ever being delayed.
-- **Oversized host blocks** are processed in prepared-size chunks through
-  non-owning buffer views, so the audio thread never grows a scratch
-  buffer.
+- **Oversized host blocks** are processed in chunks of at most 512
+  samples through non-owning buffer views. Scratch storage is sized in
+  `prepareToPlay`; if processing starts before prepare has been called,
+  that scratch storage can allocate on the audio thread.
 - **Continuous integration** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
   runs the lock-free stress test, checks the measurement harness, and
   builds Linux VST3/Standalone plus macOS universal AU/VST3/Standalone
-  on every push, verifying each bundle's code-signature seal, the VST3
+  on pushes to `main`, on pull requests and on manual dispatch
+  (Windows is not built in push CI; it is built only by the release
+  workflow), verifying each bundle's code-signature seal, the VST3
   `moduleinfo.json` manifest, and the minimum-OS field per slice
   (x86_64 at or below 10.15, arm64 at or below 11.0). The release
   workflow ([`.github/workflows/build.yml`](.github/workflows/build.yml))
   builds the same macOS packages plus Windows and Linux on a version
-  tag. No published release artefact is claimed yet; CI green on the
+  tag. CI syntax-checks `tools/measure_gluemaid.py`,
+  `tools/measure_dsp_fixes.py` and `tools/measure_alias_cap.py`, which
+  backs the current alias figures.
+  No published release artefact is claimed yet; CI green on the
   exact approved commit is the proof standard (see
   [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)).
 
@@ -200,15 +216,15 @@ Real-time safety, in brief:
 
 |  | GlueMaid Lite | GlueMaid+ (planned) | Cytomic The Glue | FabFilter Pro-C 3 | SSL Bus Compressor 2 |
 |---|---|---|---|---|---|
-| Price | **Free, standalone** | **US$20 individual Plus plugin; US$99 complete Maid suite, US$50 holiday sale** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
-| Latency | **Zero, unconditional** | **Zero by default; planned lookahead mode trades latency, reported to the host** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
-| Range cap | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
-| Program release | **Dual release + Smart Glue pattern steering** | **Dual release + Smart Glue pattern steering** | Auto release | Auto Release + program-dependent curves | Auto release |
-| Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | Manual SSL controls | Manual, fourteen styles | Manual SSL controls |
+| Price | **Free, standalone** | **US$20 individual Plus plugin; US$99 complete Maid suite, US$50 holiday sale (planned)** | US$99 | US$199 | US$99 at the SSL store (US$149 list, frequently on sale) |
+| Latency | **Zero, unconditional** | **Zero by default (planned); planned lookahead mode trades latency, reported to the host** | Zero only with oversampling off | Zero only with lookahead/oversampling off | Oversampling adds delay compensation; no unconditional-zero claim |
+| Range cap | **−70 FULL to 0 dB, main path exact, CRUSH uncapped** | **−70 FULL to 0 dB, main path exact, CRUSH uncapped (planned)** | 0 to Full (−82 dB) | Range limits maximum applied gain change | — |
+| Program release | **Dual release + Smart Glue pattern steering** | **Dual release + Smart Glue pattern steering (planned)** | Auto release | Auto Release + program-dependent curves | Auto release |
+| Control idea | **Macro: crest analysis drives attack, release, threshold, ratio, knee together** | **Macro: crest analysis drives attack, release, threshold, ratio, knee together (planned)** | Manual SSL controls | Manual, fourteen styles | Manual SSL controls |
 | Sidechain HP | 20–250 Hz | **Full sidechain EQ (planned)** | Up to 2,000 Hz | Full sidechain EQ (up to six bands) | Yes |
 | External sidechain | No | **Yes (planned)** | Yes | Yes | Yes |
 | Lookahead | No | **Yes (planned)** | No | Yes | No |
-| AAX | No | Planned, if pursued | Yes | Yes | Yes |
+| AAX | No | Planned, if pursued (planned) | Yes | Yes | Yes |
 | Presets | Seven factory presets | **More than Lite's seven (planned)** | — | — | — |
 
 GlueMaid+ is the planned full version, available through the Maid
@@ -217,7 +233,7 @@ suite; the features marked planned above are roadmap items in
 Lite keeps the complete usable core: Smart Glue, CRUSH, Range,
 Feedback, dual release, the pattern analyzer and zero latency.
 
-The bounded claim is best-in-class only for that specific free,
+The claim is bounded to that specific free,
 standalone, zero-latency mix-bus-glue feature combination, on the
 researched comparison set and with the limitations above and in
 [docs/BENCHMARK.md](docs/BENCHMARK.md); it is not a claim to be the
@@ -243,19 +259,20 @@ crest analysis, at unconditional zero latency.
 - **Smart Glue:** pattern-adaptive glue — steady, dense material glued firmer, punchy, sparse material preserved
 - **Feedback:** switchable feedback detector topology (detector senses post-gain-reduction signal, SSL/API OLD character, softer effective ratio); off by default and in every preset, default feedforward behaviour unchanged
 - **Range:** ceiling on main-path gain-reduction swing, -70 dB FULL (default) to 0 dB; pull it to -6 dB and the glue can never reduce more than 6 dB, however hard it is driven. CRUSH underneath is deliberately not capped
-- **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio three times firmer, controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
+- **CRUSH** (first in the button panel): a parallel crushed path — threshold 14 dB lower, 1.2 ms attack, ratio firmer (3× nominal, clamped to 6:1–12:1, so 2×–5× in fact depending on the main ratio), controlled makeup — blended underneath the main glue for density while the main path keeps its transients; Smart Glue adapts the blend within bounds, otherwise a fixed recipe. Off by default; on in Dark / Heavy Bus and Parallel Smash
 - Automatic makeup gain and output trim
 - Zero-latency ceiling: envelope-faded ADAA compensation plus causal
   true-peak gain ([PAPER §4.11](docs/PAPER.md)), transparent below
   −2.5 dBFS (THD −125.1 dB at 1 kHz defaults, identical with Clip on or
-  off). Driven hard it holds a −0.62 dBFS sample peak at 9970 Hz with a
-  −0.100 dBTP true-peak estimate; the first isolated peak (−0.101 dBTP) and
-  the roughly ±0.5 dB cap accuracy are stated causal limits, so it is not
+  off). Driven hard at 9970 Hz it measures a settled sample peak of
+  −0.918 dBFS, a settled true peak of −0.576 dBTP, a first isolated
+  peak of −0.641 dBTP and a hard-drive worst alias of −41.44 dBFS;
+  the roughly ±0.5 dB cap accuracy is a stated causal limit, so it is not
   a delivery true-peak limiter
 - Mono-in/mono-out supported
 
 ### Visualization & UI
-- Clean white marble Lite panel, balanced gold gloss, boxed MAID wordmark
+- Matte white theme panel, balanced gold gloss, boxed MAID wordmark
 - Gain-reduction display with true slow-average readout
 - Every number in a recessed holster sized to its widest value — no
   clipping, no jitter
@@ -265,7 +282,9 @@ crest analysis, at unconditional zero latency.
 - Metering through a triple-buffered atomic snapshot plus an SPSC
   gain-reduction queue — the audio thread never locks or waits on the UI
 - Allocation-free sidechain coefficient updates, cached parameter pointers
-- Oversized host blocks processed in prepared-size chunks; NaN/Inf samples
+- Oversized host blocks processed in chunks of at most 512 samples;
+  scratch storage can allocate if processing starts before `prepareToPlay`
+  has been called; NaN/Inf samples
   treated as silence
 
 ### DSP Specifications
@@ -288,7 +307,7 @@ no GPU requirement, verified from the built binary's minimum-OS field
 in CI; Catalina host verification is still pending because no Catalina
 machine has run it yet, and local `build-mac.sh` builds default to an
 11.0 deployment target for the host build tools and are not Catalina
-evidence. AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22). No release build is published, and no Windows or
+evidence. AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted. No release build is published, and no Windows or
 Apple-silicon host result is claimed. Minimum Windows and Linux
 versions have not been established.
 
@@ -310,7 +329,8 @@ versions have not been established.
 
 Automatic makeup gain adds up to +3.6 dB from Glue amount plus a quarter of
 the average gain reduction, plus up to +2 dB more from Smart Glue on
-steady, dense material, capped at +7 dB total.
+steady, dense material inside the same +7 dB total cap (the Smart
+Glue term does not raise the cap).
 
 Smart Glue was audited on steady, dense, punchy, sparse and silent
 material on 2026-12-21. It glued steady and dense material firmer while
@@ -455,7 +475,8 @@ with Range at FULL (−70 dB) and Feedback off.
 - **Clip is a ceiling, not a delivery limiter.** It is transparent below
   −2.5 dBFS and holds driven peaks at zero latency, but its causal
   true-peak cap is approximate (about ±0.5 dB, first isolated peak
-  −0.101 dBTP measured). Use a dedicated limiter for delivery true-peak
+  −0.641 dBTP measured, settled true peak −0.576 dBTP, settled sample
+  peak −0.918 dBFS, hard-drive worst alias −41.44 dBFS). Use a dedicated limiter for delivery true-peak
   specifications.
 
 ## 🔧 Technical Details
@@ -506,16 +527,19 @@ and the CRUSH path is phase-coherent with the main path by construction.
   pumping on dense material.
 - **Range cap:** main-path gain reduction is bounded exactly at the set
   ceiling (FULL −70 dB to 0 dB) on both the target and the applied
-  gain; CRUSH underneath is not capped.
+  gain at a settled setting; while the cap itself is moving, its 20 ms
+  ramp is the stated exception. CRUSH underneath is not capped.
 - **CRUSH:** a parallel path with its own envelope, threshold 14 dB
-  lower, 1.2 ms attack, ratio three times firmer (bounded 6–12:1),
+  lower, 1.2 ms attack, ratio 3× nominal clamped to 6–12:1 (2×–5× in fact),
   +9 dB controlled makeup, blended underneath (0.36 fixed, or
   0.20–0.49 adapted by Smart Glue) with a roughly 120 ms ramp.
 - **Ceiling:** first-order ADAA waveshaper at host rate, identity below
   −2.5 dBFS, with envelope-faded compensation and a causal true-peak
   gain stage; measured limits are stated in
   [docs/PAPER.md](docs/PAPER.md) §4.11 and §9.
-- **Real-time safety:** C++20, JUCE 8.0.0 pinned; the process callback
+- **Real-time safety:** C++20; JUCE 8.0.0 is the default-path pin
+  (a local JUCE supplied with `-DJUCE_PATH=` is not version-checked,
+  the 8.0.0 tag is mutable and no hash is verified); the process callback
   allocates nothing in steady state, takes no locks and does no file IO;
   metering uses a triple-buffered atomic snapshot plus a bounded SPSC
   ring (`GlueMaidJUCE/Source/LockFree.h`); parameter IDs and defaults
@@ -523,8 +547,10 @@ and the CRUSH path is phase-coherent with the main path by construction.
   the current factory program.
 - **Platforms:** VST3 and Standalone on macOS, Windows and Linux; AU on
   macOS. The macOS build is configured universal (arm64 + x86_64) with
-  a Catalina 10.15 deployment target on the Intel slice and no GPU
-  requirement; that target is not yet a verified Catalina host result.
+  a Catalina 10.15 deployment target on Intel (macOS 11 or later on
+  Apple silicon) and no GPU requirement; that target is not yet a
+  verified Catalina host result, and no Apple silicon host result is
+  claimed.
 
 ### Project structure
 
@@ -537,21 +563,28 @@ GlueMaid/
 │       ├── PluginEditor.h/.cpp     # Panel, themes, meters, pattern analyzer
 │       └── LockFree.h              # Triple-buffer snapshot + SPSC ring
 ├── docs/
+│   ├── README.md                 # Documentation index
 │   ├── PAPER.md                  # Design paper: DSP, literature, measurements, limits
 │   ├── BENCHMARK.md              # Feature-by-feature measured audit
 │   ├── MEASUREMENTS.md           # Render-harness measurements
 │   ├── TECHNICAL_AUDIT.md        # Source layout, state, build matrix, blockers
 │   ├── FAQ.md                    # Requirements, installation, questions
-│   ├── ROADMAP.md                # Lite and GlueMaid+ roadmap
-│   └── RELEASE_GATES.md          # Remaining release requirements
+│   ├── ROADMAP.md                # Lite and GlueMaid+ (planned) roadmap
+│   ├── RELEASE_GATES.md          # Remaining release requirements
+│   ├── RELEASE_PACKET.md         # Prepared, unpublished itch.io / KVR packet
+│   ├── RELEASE_NOTES_1.0.0_ALPHA.md  # Draft Alpha release notes
+│   └── SIGNING.md                # Signing/notarization sequence and status
 ├── tests/
-│   └── lockfree_test.cpp         # Threaded stress test for the metering handoff
+│   ├── lockfree_test.cpp         # Threaded stress test for the metering handoff
+│   └── reference_notes.md        # Reference notes for the test material
 ├── tools/
-│   └── measure_gluemaid.py       # Pedalboard render harness: every control, curve, timing
+│   ├── measure_gluemaid.py       # Pedalboard render harness: every control, curve, timing
+│   ├── measure_dsp_fixes.py      # Before/after harness for the 2026-12-22 DSP fixes
+│   └── measure_alias_cap.py      # Before/after harness for the pre-shaper drive cap
 ├── assets/                       # Editor captures for the three themes, everything-on GIF
 ├── website/                      # GitHub Pages site source
 ├── .github/workflows/
-│   ├── ci.yml                    # Push CI: stress test, harness check, Linux + macOS builds, seal/minos checks
+│   ├── ci.yml                    # CI (main push/PR/manual): stress test, harness syntax, Linux + macOS builds, seal/minos checks; no Windows
 │   ├── build.yml                 # Tag release builds: macOS universal, Windows, Linux
 │   └── pages.yml                 # Website deployment
 ├── CHANGELOG.md
@@ -599,8 +632,9 @@ interaction between tracks.
 [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 - **Lite** — free, standalone, keeping Range, Feedback, dual
-  release, Smart Glue and CRUSH. Opens on matte white; warm and
-  Void Gold on the other two dots.
+  release, Smart Glue and CRUSH. A fresh instance opens on matte
+  white (the selected dot persists in saved state); warm and
+  Void Gold are on the other two dots, Void Gold as the first-Alpha bonus.
 
 - **GlueMaid+ / Full** — available through the Maid suite.
   GlueMaid+ will add external sidechain,
@@ -614,9 +648,11 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 
 1. **Lite release preparation** — complete host verification and
    release packaging.
-2. **Ableton Live verification** — AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); remaining host breadth
-   (automation, mono, sample rates, buffer sizes) stays a pre-release
-   check, not an Alpha blocker.
+2. **Host verification breadth** — Ableton Live AU/VST3 load, editor,
+   audible gain reduction and project state save/reopen are verified
+   (2026-12-22, Intel Mac mini, macOS 15.8.1); other hosts, Apple
+   silicon, automation, mono, sample rates and buffer sizes remain
+   wanted as pre-release checks.
 3. **Signing and licensing** — decide Developer ID enrolment versus
    shipping the ad-hoc-sealed Alpha with Gatekeeper instructions, and
    confirm the JUCE licence election for the distributed binaries
@@ -641,9 +677,9 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
 - **Signing:** packaged builds carry only an ad-hoc seal and are not
   Developer ID signed or notarized; the signing decision is the
   remaining release call ([docs/SIGNING.md](docs/SIGNING.md)).
-  AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
+  AU and VST3 load, editor, audible gain reduction and project state save/reopen verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22); other hosts and Apple silicon verification are still wanted.
 - **Ceiling limits (causal, zero latency):** hard-drive alias floor
-  about -41 dBFS worst bin at 9970 Hz, bounded there at any drive
+  -41.44 dBFS worst bin at 9970 Hz, bounded there at any drive
   level by the pre-shaper drive cap (PAPER §4.11; it was -25.6 dBFS
   before the cap, and only oversampling moves it materially
   further); first isolated driven peak −0.641 dBTP and settled
@@ -742,8 +778,10 @@ release build is published yet, so testing today means building from
 source (see [Build Instructions](#-build-instructions)); once the Alpha
 is published, the same reports are wanted against the release builds.
 
-Ableton Live verification is the known gap, so reports from Live (AU and
-VST3) are especially useful, alongside any other host. Helpful feedback
+Ableton Live AU/VST3 load, editor, audible gain reduction and project
+state save/reopen are verified on an Intel Mac mini running macOS
+15.8.1 (2026-12-22). Reports from other hosts and from Apple silicon
+are especially useful, alongside further Live reports. Helpful feedback
 includes operating system and version, DAW and version, plugin format,
 sample rate and buffer size, what worked, what broke, and steps to
 reproduce. Please report through
@@ -772,7 +810,3 @@ affiliation with any of those products or companies.
 | [**Free Riser Producer Kit**](https://github.com/GareBear99/Free-Riser-Producer-Kit) | 115+ risers and 63 downlifters - noise, synth, drum, FX, cinematic |
 | [**Phonk Producer Toolkit**](https://github.com/GareBear99/Phonk_Producer_Toolkit) | Drift phonk starter kit - 808s, cowbells, drums, MIDI, templates |
 | [**Free Future Bass Producer Kit**](https://github.com/GareBear99/Free-Future-Bass-Producer-Kit) | Loops, fills, drums, bass, synths, pads, and FX |
-
-### Related audio projects
-- [**VF-PlexLab**](https://github.com/GareBear99/VF-PlexLab) - VocalForge PersonaPlex Lab starter repo for a JUCE plugin + local backend + HTML tester around NVIDIA PersonaPlex.
-- [**PAP-Forge-Audio**](https://github.com/GareBear99/PAP-Forge-Audio) - Procedural Autonomous Plugins runtime for generating, branching, validating, and restoring plugin projects from natural-language sound intent.
