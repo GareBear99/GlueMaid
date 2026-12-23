@@ -22,6 +22,8 @@
   <br><br>
   <a href="https://github.com/GareBear99/GlueMaid/actions/workflows/ci.yml"><img src="https://github.com/GareBear99/GlueMaid/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build status" /></a>
   <br><br>
+  <a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/📥_DOWNLOAD_NOW-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download now" /></a>
+  <br><br>
   <a href="#-status--roadmap"><img src="https://img.shields.io/badge/Lite_1.0.0_Alpha-not_released_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Lite 1.0.0 Alpha, not released yet" /></a>
   <br><br>
   <img src="https://img.shields.io/badge/Licence-MIT-3b82f6?style=flat" alt="MIT" />
