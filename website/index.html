@@ -419,7 +419,6 @@
   .dl-group-head { display:flex; justify-content:space-between; align-items:baseline; gap:20px; }
   .dl-group-head h3 { margin:0; font-size:14px; font-weight:800; letter-spacing:.22em; color:#e9c37a; }
   .dl-group-head span { font-size:12px; letter-spacing:.14em; color:rgba(242,234,216,.55); text-align:right; }
-  .dl-group.dl-here .dl-group-head span::after { content:" \00b7 YOUR SYSTEM"; color:#e9c37a; font-weight:800; }
   .dl-row { display:flex; justify-content:space-between; align-items:baseline; gap:24px; padding:11px 0; }
   .dl-row + .dl-row { border-top:1px solid rgba(242,234,216,.08); }
   .dl-row .dl-what { font-size:15px; }
@@ -1243,15 +1242,6 @@
         if (href) { el.href = href; el.removeAttribute('aria-disabled'); }
       });
     };
-    // Mark the visitor's own operating-system group.
-    const ua = (navigator.userAgentData && navigator.userAgentData.platform) ||
-               navigator.platform || navigator.userAgent || '';
-    const mine = /mac/i.test(ua) ? 'macos' : /win/i.test(ua) ? 'windows'
-               : /linux|x11/i.test(ua) ? 'linux' : null;
-    if (mine) {
-      const g = document.querySelector('.dl-group[data-os="' + mine + '"]');
-      if (g) g.classList.add('dl-here');
-    }
     window.__gluemaidLatest = null;
     try {
       const r = await fetch('https://api.github.com/repos/GareBear99/GlueMaid/releases?per_page=20');
