@@ -70,7 +70,7 @@ The design follows the primary compressor literature, verified
 | Frequency response, small signal | 0.00 dB at 20 Hz–20 kHz after the clean-ceiling fix (supersedes the pre-fix −0.02 dB figure) |
 | Ceiling, +12 dB drive, 1 kHz | peak −2.56 dBFS, never above 0 dBFS |
 | Ceiling, +12 dB drive, 10 kHz | peak −3.86 dBFS |
-| Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True-peak estimator ceiling -0.55 dBTP since 2026-12-22 (safety margin, was -0.3): driven 9970 Hz cold-start ARC estimate +0.150 to -0.100 dBTP whole-file, settled +0.216 to -0.033 dBTP by 16x, first isolated peak +0.159 to -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard / -42.71 to -42.92 moderate / -44.37 low (bit-identical), driven-level cost 0.25 dB. Hard-drive alias floor -22 to -26 dBFS for all zero-latency variants; retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
+| Aliasing, driven 10 kHz sine | Envelope-faded compensation + causal true-peak gain (PAPER 4.11), zero latency, no oversampling/lookahead. Worst alias 9970 Hz: -44.4 dBFS @ amp 0.90, -42.3 @ 1.26, -24.0 @ 1.995 hard drive (was -28.0/-14.1/-22.4). True-peak estimator ceiling -0.55 dBTP since 2026-12-22 (safety margin, was -0.3): driven 9970 Hz cold-start ARC estimate +0.150 to -0.100 dBTP whole-file, settled +0.216 to -0.033 dBTP by 16x, first isolated peak +0.159 to -0.101 dBTP, worst alias -25.36 to -25.61 dBFS hard / -42.71 to -42.92 moderate / -44.37 low (bit-identical), driven-level cost 0.25 dB. Pre-shaper drive cap (2026-12-22, PAPER 4.11): g = min(1, 1.26/envelope) before the waveshaper, so excess drive never squares off; hard-drive worst alias -25.61 to -41.44 dBFS at 18091 Hz (-24.6 to -40.5 dB rel. fundamental) at slightly higher level (fundamental -1.027 to -0.939 dBFS, settled RMS -3.963 to -3.899 dBFS), settled true peak -0.033 to -0.576 dBTP, first isolated peak -0.101 to -0.641 dBTP, extreme drive (~2.99 into ceiling) bounded at the same -41.44 dBFS / -0.576 dBTP (was -21.94 dBFS / +0.229 dBTP whole-file); moderate (1.26) and low (0.90) renders bit-identical, all seven presets bit-identical on hot programme, Mix 0 still genuinely dry, latency 0. Cost: hard drive becomes limiter-then-clip; 50 Hz hard-drive settled RMS -0.11 dB. Retired 4x oversampled -99.4 dB at latency cost. 128-combo factorial passes, latency 0. |
 | Block sizes 16/64/512/8192 | settled RMS −14.564/−14.564/−14.562/−14.562 dBFS (0.002 dB spread) |
 | Mono vs stereo | max sample difference 0.000000 on identical material |
 | State save/recall (program, Glue, CRUSH, Output) | all restored; re-render max difference 0.000000 |
@@ -408,10 +408,11 @@ state recall, mono support — all measured above.
 Where it still loses, honestly: no external sidechain, no lookahead,
 sidechain high-pass only to 250 Hz (The Glue reaches 2,000 Hz, Pro-C 3
 has full sidechain EQ), no AAX, no oversampled ceiling (hard-drive
-alias floor −25.6 dBFS worst bin at 9970 Hz, −42.9 dBFS moderate;
-oversampling reaches far lower at the cost of latency), causal
-true-peak cap approximate (±0.5 dB, estimator ceiling -0.55 dBTP,
-first peak −0.101 dBTP measured), VCA
+alias floor −41.4 dBFS worst bin at 9970 Hz with the pre-shaper
+drive cap, −42.9 dBFS moderate; oversampling reaches far lower
+at the cost of latency), causal true-peak cap approximate
+(±0.5 dB, estimator ceiling -0.55 dBTP, first peak −0.641 dBTP
+measured), VCA
 character unmodelled, ad-hoc sealed only (not Developer ID signed
 or notarized), and host proof bounded to Ableton Live AU/VST3 on
 one Intel Mac mini (macOS 15.8.1, 2026-12-22) — other DAWs, Apple

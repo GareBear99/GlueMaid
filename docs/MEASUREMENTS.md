@@ -259,3 +259,31 @@ and by the ARC Audio Bench 4x estimate on PCM16 copies; alias by
   on below-knee programme. Mix 0 with Output +6 dB peaks at
   +5.913 dBFS: the Output trim still applies, the ceiling does
   not.
+- Pre-shaper drive cap (PAPER 4.11, 2026-12-22,
+  tools/measure_alias_cap.py): the peak-hold envelope applies
+  g = min(1, 1.26/envelope) before the ADAA waveshaper, so excess
+  drive never squares off. Driven 9970 Hz hard drive (Glue 0,
+  Smart off, Output +12 dB, Clip on, 0.5 amplitude in, about
+  1.995 into the ceiling): worst alias -25.61 to -41.44 dBFS at
+  18091 Hz (-24.58 to -40.50 dB rel. fundamental), fundamental
+  -1.027 to -0.939 dBFS, settled RMS -3.963 to -3.899 dBFS,
+  settled sample peak -1.621 to -0.918 dBFS, settled true peak
+  -0.033 to -0.576 dBTP (16x). Extreme drive (0.75 in, about
+  2.99 into the ceiling): alias -21.94 to -41.44 dBFS, whole-file
+  true peak +0.229 to -0.576 dBTP — bounded by construction.
+  First isolated peak (0.5 s silence then hard burst): -0.101 to
+  -0.641 dBTP in first 5 ms. Moderate drive (0.316, about 1.26
+  into the ceiling) and low drive (0.226): bit-identical
+  before/after (alias -42.91 / -44.37 dBFS). All seven presets
+  bit-identical on the hot programme-like signal (peak
+  -1.45 dBFS) and at -8 dB; 1 kHz -6 dBFS at Mix Bus Glue
+  defaults bit-identical. 50 Hz hard drive: settled RMS -2.671
+  to -2.782 dBFS (the 10 ms envelope release modulates gain
+  within the cycle), third harmonic -13.09 to -13.79 dBFS, true
+  peak unchanged at -1.578 dBTP. Transient 9970 Hz bursts
+  peaking at about 2.0 into the ceiling: RMS -11.027 to
+  -10.888 dBFS, whole-file true peak -0.101 to -0.641 dBTP.
+  Mix 0 with CRUSH + Feedback at Glue 100 remains exactly dry;
+  silence exact; 1e20 input finite, peak -1.090 dBFS; latency
+  0 samples reported and measured; block sizes 16/512/8192
+  identical before/after.

@@ -828,6 +828,30 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
         // driven steady state sits the same margin lower, at a
         // measured driven-level cost recorded in PAPER 4.11.
         // Below-knee audio is untouched: the gate is unchanged.
+        //
+        // Drive cap before the waveshaper (2026-12-22, PAPER
+        // 4.11): at hard drive the shaper output is nearly a
+        // square wave, whose third harmonic folds back as the
+        // -25.6 dBFS alias floor; knee smoothness cannot fix a
+        // square wave (C3 knee <= 0.4 dB, ADAA2 -23.9 dBFS,
+        // both measured). Excess drive above amplitude 1.26
+        // buys no loudness, because the true-peak gain stage
+        // already ducks it back after the shaper. Moving that
+        // gain before the shaper changes the waveform itself:
+        // the same peak-hold envelope that steers the
+        // compensation fade applies g = min(1, 1.26/envelope),
+        // so the shaper never sees more than 1.26 and never
+        // squares off. The cap sits exactly at the measured
+        // moderate-drive point, so at or below 1.26 the gain
+        // is exactly 1 and the approved sound, every preset
+        // and below-knee bit-exactness are untouched; the
+        // true-peak stage stays in place afterwards. The
+        // envelope reads current and past samples only
+        // (instant attack), so latency remains 0. The honest
+        // cost is character: hard drive becomes
+        // limiter-then-clip instead of pure clip, trading
+        // square-wave density for the moderate-drive alias
+        // floor, measured in PAPER 4.11.
         static constexpr double tpCoeff[9][12] = {
             {0, 0, 0, 0, 0, -0.0007761559119586071, 0.0058526446914987894, -0.022564801946561006, 0.064632093628404982, -0.16737846767075673, 0.62026811142026717, 0.62026811142026717},
             {0, 0, 0, 0, 0, -0.00050187956550960095, 0.0044153505857587455, -0.017977734205871048, 0.052861991098368047, -0.13688003779178368, 0.45176444858268189, 0.77282662399267021},
@@ -860,17 +884,27 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
             clipEnv = juce::jmax (mag, clipEnv * envRel);
             double w = juce::jlimit (0.0, 1.0, (clipEnv - a) / 0.5);
             w = w * w * (3.0 - 2.0 * w);
+            // Pre-shaper drive cap (see above): stereo-linked,
+            // exactly 1 at or below the cap, so only excess
+            // drive that the true-peak stage would have ducked
+            // afterwards is scaled, before it can square off.
+            // prev[] therefore tracks the scaled input, which
+            // is the signal the ADAA interval actually spans.
+            constexpr double driveCap = 1.26;
+            const double preGain = (clipEnv > driveCap)
+                                       ? driveCap / clipEnv : 1.0;
             for (int ch = 0; ch < numCh; ++ch)
             {
-                const double f = antiderivative (x[ch]);
-                const double dx = x[ch] - prev[ch];
-                const double shapeX = shape (x[ch]);
+                const double xs = x[ch] * preGain;
+                const double f = antiderivative (xs);
+                const double dx = xs - prev[ch];
+                const double shapeX = shape (xs);
                 double o = (std::abs (dx) > 1.0e-9)
                                 ? (f - prevF[ch]) / dx
-                                : shape (0.5 * (x[ch] + prev[ch]));
+                                : shape (0.5 * (xs + prev[ch]));
                 o += (1.0 - w) * 0.5 * (shapeX - prevShape[ch]);
                 out[ch] = juce::jlimit (-0.999, 0.999, o);
-                prev[ch] = x[ch]; prevF[ch] = f; prevShape[ch] = shapeX;
+                prev[ch] = xs; prevF[ch] = f; prevShape[ch] = shapeX;
             }
             // True-peak estimate from past ceiling output + current.
             double est = 0.0;
@@ -947,9 +981,13 @@ void GlueMaidAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, int
     else
     {
         // Keep ADAA state tracking the signal so re-enabling Clip does
-        // not produce a one-sample step from stale state.
+        // not produce a one-sample step from stale state. The
+        // tracked sample is clamped to the 1.26 drive cap,
+        // because clipPrev lives in the pre-gain-scaled domain
+        // the ADAA interval spans (PAPER 4.11).
         for (int ch = 0; ch < numCh; ++ch)
-            clipPrev[ch] = wetBuf.getReadPointer (ch)[n - 1];
+            clipPrev[ch] = juce::jlimit (-1.26f, 1.26f,
+                                         wetBuf.getReadPointer (ch)[n - 1]);
         clipEnv = 0.0; clipTpGain = 1.0;
         // Estimator history must not survive a Clip-off period:
         // stale ring samples would be read as if they preceded

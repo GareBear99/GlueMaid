@@ -25,10 +25,12 @@ in panel order: CRUSH, Punch, Soft, Clip, Feedback, Smart Glue):
   part of Lite)
 - Output (−24…+24 dB): output trim
 - Clip: zero-latency ceiling, transparent below -2.5 dBFS —
-  envelope-faded first-order ADAA compensation + causal true-peak
-  gain (PAPER §4.11; driven 9970 Hz ARC true-peak estimate
-  -0.100 dBTP whole-file, first isolated peak -0.101 dBTP, cap
-  accuracy about ±0.5 dB; reports and measures 0 samples latency)
+  envelope-faded first-order ADAA compensation, pre-shaper drive
+  cap and causal true-peak gain (PAPER §4.11; driven 9970 Hz
+  worst alias -41.4 dBFS hard drive, settled true peak
+  -0.576 dBTP by 16x interpolation, first isolated peak
+  -0.641 dBTP, cap accuracy about ±0.5 dB; reports and measures
+  0 samples latency)
 - Smart Glue: pattern-adaptive glue (crest/density pattern steers
   threshold, ratio, knee, timing and makeup within bounded limits),
   with the pattern analyzer meter clean near the bottom in the

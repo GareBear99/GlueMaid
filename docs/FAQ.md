@@ -40,8 +40,9 @@ and no release build is published yet.
 Zero samples, reported and measured, with Clip on or off. Lite uses
 no oversampling, lookahead or linear-phase processing, so it sits
 on a mix bus without shifting timing. The corresponding trade-off
-is documented in the [paper](PAPER.md): hard-drive aliasing is
-higher than with an oversampled ceiling.
+is documented in the [paper](PAPER.md): hard-drive aliasing
+measures about -41 dBFS worst bin at 9970 Hz with the pre-shaper
+drive cap, higher than with an oversampled ceiling.
 
 
 ### What are the three themes?

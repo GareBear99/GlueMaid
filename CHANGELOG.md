@@ -20,6 +20,37 @@ is recorded as future suite terms only and is not an Alpha
 blocker. The roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md) and the
 feature-by-feature benchmark in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+### Pre-shaper drive cap: hard-drive aliasing solved at zero latency (2026-12-22, not released)
+
+- The hard-drive alias floor (-25.61 dBFS worst bin at 9970 Hz)
+  was not a knee-smoothness problem: at hard drive the ceiling
+  waveshaper output is nearly a square wave whose third harmonic
+  folds back, which is why a C3 knee (<= 0.4 dB) and second-order
+  ADAA (-23.9 dBFS) could not fix it. Excess drive above
+  amplitude 1.26 bought no loudness because the true-peak stage
+  already ducked it back after the shaper, so that gain now sits
+  before the shaper: the stereo-linked peak-hold envelope applies
+  g = min(1, 1.26/envelope), the shaper never sees more than the
+  cap and never squares off, and latency remains 0 samples
+  (PAPER §4.11, tools/measure_alias_cap.py).
+- Measured before/after on identical cold-start renders: driven
+  9970 Hz hard-drive worst alias -25.61 to -41.44 dBFS
+  (-24.6 to -40.5 dB relative to the fundamental) at slightly
+  higher level (fundamental -1.027 to -0.939 dBFS, settled RMS
+  -3.963 to -3.899 dBFS), settled true peak -0.033 to
+  -0.576 dBTP, first isolated peak -0.101 to -0.641 dBTP;
+  extreme drive (about 2.99 into the ceiling) bounded at the
+  same -41.44 dBFS / -0.576 dBTP instead of -21.94 dBFS /
+  +0.229 dBTP. Moderate and low drive renders are bit-identical,
+  all seven presets are bit-identical on hot programme, Mix 0
+  remains genuinely dry, and silence, huge-input and block-size
+  behaviour are unchanged. Honest cost: hard drive becomes
+  limiter-then-clip instead of pure clip, and 50 Hz hard-drive
+  settled RMS falls 0.11 dB from envelope gain modulation.
+- Paper §4.6/§4.11/§7/§9, README, benchmark, measurements, FAQ,
+  roadmap and the website paper updated to the measured figures;
+  historical entries keep their original numbers.
+
 ### Final consistency audit (2026-12-22, not released)
 
 - Every document swept against the verified state: stale

@@ -630,12 +630,14 @@ Maid suite is $99 USD, and the suite is $50 USD during holiday sales.
   remaining release call ([docs/SIGNING.md](docs/SIGNING.md)).
   AU and VST3 load and editor verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22).
 - **Ceiling limits (causal, zero latency):** hard-drive alias floor
-  about -22 to -26 dBFS worst bin at 9970 Hz (only oversampling or
-  less drive moves it materially); first isolated driven peak
-  −0.101 dBTP on the measured cold-start burst, with the causal cap
-  still approximate by frequency; true-peak cap
-  accuracy about ±0.5 dB by frequency — use a dedicated limiter for
-  delivery true-peak specs.
+  about -41 dBFS worst bin at 9970 Hz, bounded there at any drive
+  level by the pre-shaper drive cap (PAPER §4.11; it was -25.6 dBFS
+  before the cap, and only oversampling moves it materially
+  further); first isolated driven peak −0.641 dBTP and settled
+  driven true peak −0.576 dBTP on measured cold-start renders,
+  with the causal cap still approximate by frequency; true-peak
+  cap accuracy about ±0.5 dB by frequency — use a dedicated
+  limiter for delivery true-peak specs.
 - **VCA character is unmodelled:** the detector/gain design is
   original macro glue (mean-absolute, stereo-linked, feedforward
   default with switchable feedback topology), not a model of an SSL

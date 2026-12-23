@@ -510,13 +510,14 @@ Driven hard, the finish-pass ceiling measured sample peak
 -0.01 dBFS, worst alias -24.4 dB relative to the fundamental, and
 true peak +1.52 dBTP estimated at 9970 Hz — a sample-peak ceiling.
 Section 4.11 describes the current ceiling:
-envelope-faded compensation plus causal true-peak gain with a
--0.55 dBTP estimator ceiling (safety margin added 2026-12-22),
-measured on the plugin at driven 9970 Hz as ARC true-peak estimate
--0.100 dBTP whole-file on a cold-start render (was +0.150), worst
-alias -25.6 dBFS hard drive (-42.9 moderate, -44.4 low), first
-isolated peak -0.101 dBTP (was +0.159) and cap accuracy about
-±0.5 dB as the stated causal limits. Oversampling would break the zero-latency ruling, and
+envelope-faded compensation, a pre-shaper drive cap and causal
+true-peak gain with a -0.55 dBTP estimator ceiling (safety margin
+and drive cap added 2026-12-22), measured on the plugin at driven
+9970 Hz as worst alias -41.4 dBFS hard drive (was -25.6 before the
+drive cap; -42.9 moderate and -44.4 low, bit-identical), settled
+true peak -0.576 dBTP by 16x interpolation, first isolated peak
+-0.641 dBTP and cap accuracy about ±0.5 dB as the stated causal
+limits. Oversampling would break the zero-latency ruling, and
 second-order ADAA needs dilogarithm numerics and adds a
 half-sample delay; both were researched and rejected (Section
 2.8). This
@@ -1024,16 +1025,67 @@ Reported and measured latency remains 0 samples (impulse first
 nonzero at the input sample), and a 1e20 input renders finite at
 -0.550 dBFS peak.
 
+Drive cap before the waveshaper (2026-12-22). The
+remaining hard-drive alias floor was not a knee-smoothness
+problem: at amplitude 1.995 into the ceiling the waveshaper
+output is nearly a square wave, and its third harmonic at
+29.91 kHz folds to 18.09 kHz. That is why the routes above
+failed — a C3 knee changed alias by at most 0.4 dB and
+second-order ADAA still measured -23.9 dBFS at hard drive. The
+excess drive above amplitude 1.26 buys no loudness, because the
+true-peak gain stage already ducks it back after the waveshaper
+(settled fundamental -1.03 dBFS). Moving that gain before the
+waveshaper changes the waveform itself: the same stereo-linked
+peak-hold envelope that steers the compensation fade applies
+g = min(1, 1.26/envelope) to the ceiling input, so the shaper
+never sees more than the cap and never squares off. The cap sits
+exactly at the measured moderate-drive point, so at or below
+1.26 the gain is exactly 1 and the approved sound is untouched;
+the envelope reads current and past samples only, so latency
+remains 0, and the true-peak stage stays in place afterwards.
+Measured before/after on identical cold-start renders
+(pedalboard, 48 kHz, Glue 0, Smart Glue off, Output +12 dB, Clip
+on, tools/measure_alias_cap.py; true peak by 16x sinc
+interpolation): driven 9970 Hz hard drive worst alias -25.61 to
+-41.44 dBFS at 18091 Hz (-24.6 to -40.5 dB relative to the
+fundamental, a 15.8 dB improvement at slightly higher level:
+fundamental -1.027 to -0.939 dBFS, settled RMS -3.963 to
+-3.899 dBFS), settled true peak -0.033 to -0.576 dBTP, first
+isolated peak -0.101 to -0.641 dBTP. Extreme drive (amplitude
+about 2.99 into the ceiling) is bounded by construction at the
+same -41.44 dBFS alias and -0.576 dBTP settled true peak, where
+before it measured -21.94 dBFS alias and +0.229 dBTP whole-file
+true peak. Moderate drive (1.26) and low drive (0.90) renders
+are bit-identical before/after (worst alias -42.91 and
+-44.37 dBFS), all seven presets are bit-identical on the hot
+programme-like signal, Mix 0 remains genuinely dry with CRUSH,
+Feedback and Glue 100 engaged, silence is exact, a 1e20 input
+renders finite, and reported and measured latency remains
+0 samples. The honest costs are character and low-frequency
+level: hard drive becomes limiter-then-clip instead of pure
+clip, trading square-wave density for cleanliness, and at 50 Hz
+hard drive the settled RMS falls 0.11 dB (-2.671 to -2.782 dBFS)
+because the 10 ms envelope release modulates gain within the
+cycle, while the third harmonic improves from -13.09 to
+-13.79 dBFS and true peak is unchanged. Transient 9970 Hz
+bursts peaking at about 2.0 into the ceiling measure 0.14 dB
+more RMS and a whole-file true peak of -0.641 dBTP instead of
+-0.101 dBTP. This does not reach the retired oversampled
+ceiling's -99.4 dB; it moves the hard-drive alias floor to the
+moderate-drive floor, at zero latency.
+
 Measured limitations. At hard drive the alias
-floor is -22 to -26 dBFS for every zero-latency variant
-tested; only oversampling or less drive moves it materially,
+floor is now the moderate-drive floor, about -41 dBFS worst bin
+at 9970 Hz, bounded there at any drive level by the pre-shaper
+cap; only oversampling moves it materially further,
 and no causal design guarantees -60 dB alias and 0 dBTP on an
 arbitrary first transient: the first isolated peak measured
 +0.15 dBTP in its first 5 ms at the old -0.3 dBTP estimator
 ceiling and -0.10 dBTP at the current -0.55 dBTP ceiling,
 because causal gain cannot pre-empt it and the margin is what
-covers it; a hotter or differently phased first transient can
-still exceed 0 dBTP, so this is a safety margin, not a
+covers it; with the drive cap the same first peak measures
+-0.641 dBTP, but a hotter or differently phased first transient
+can still exceed 0 dBTP, so this is a safety margin, not a
 guarantee. Driven high-frequency fundamental droops toward
 the pure-ADAA response (-0.55 versus -0.25 dBFS at amplitude
 1.26) and the top octave stays slightly dulled for about
@@ -1187,10 +1239,11 @@ under +12 dB of drive (peaks −0.33 dBFS at 1 kHz and −0.76 dBFS at
 response measured −0.02 dB from 1 to 20 kHz in that pre-clean-ceiling core build; the current ceiling measures flat at 0.00 dB from 20 Hz to 20 kHz (Section 4.6), which supersedes that figure (the compensated ADAA
 of Section 4.6; uncompensated ADAA measured −11.75 dB at 20 kHz),
 and its strongest
-alias bin on driven 9970 Hz measures −25.4 dBFS hard drive and
-−42.7 dBFS at moderate drive (envelope-faded ceiling, Section
-4.11; finish-pass instantaneous fade measured −14.1 dBFS at
-moderate drive), against −16.5 dB for plain tanh under identical
+alias bin on driven 9970 Hz measures −41.4 dBFS hard drive and
+−42.9 dBFS at moderate drive (envelope-faded ceiling with
+pre-shaper drive cap, Section 4.11; before the drive cap hard
+drive measured −25.6 dBFS, and the finish-pass instantaneous
+fade measured −14.1 dBFS at moderate drive), against −16.5 dB for plain tanh under identical
 conditions and −21.8 dB for the original un-oversampled clipper. The
 retired 4x-oversampled ceiling reached −99.4 dB on the same test but
 reported filter latency; zero latency is the ruling, and that trade is
@@ -1438,11 +1491,13 @@ compression, and Section 9 lists those limitations.
   an SSL VCA or hardware model, and not claimed as one.
 - **Latency** is 0 samples, reported and measured, with Clip on or off;
   the cost of that ruling is aliasing performance, since the ADAA
-  ceiling's hard-drive alias floor is about −22 to −26 dBFS worst
-  bin at 9970 Hz where the retired oversampled ceiling measured
-  −99.4 dB, and its causal true-peak cap is approximate (±0.5 dB,
-  first peak −0.101 dBTP; driven 9970 Hz ARC estimate −0.100 dBTP
-  whole-file on a cold-start render). In
+  ceiling's hard-drive alias floor is about −41 dBFS worst bin at
+  9970 Hz, bounded there at any drive level by the pre-shaper
+  drive cap (Section 4.11; it was −25.6 dBFS before the cap),
+  where the retired oversampled ceiling measured −99.4 dB, and
+  its causal true-peak cap is approximate (±0.5 dB, first peak
+  −0.641 dBTP and settled driven true peak −0.576 dBTP by 16x
+  interpolation on cold-start renders). In
   exchange it is transparent below −2.5 dBFS (THD −125.1 dB at
   1 kHz defaults, identical to Clip off) at zero latency.
 - **Host verification** is render-based (pedalboard) plus live editor

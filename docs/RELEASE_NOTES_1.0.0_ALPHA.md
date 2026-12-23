@@ -27,16 +27,18 @@ verification is still pending.
 ## Measured
 
 Latency exactly 0 samples. Clean ceiling THD −125.1 dB at defaults.
-Alias −44.4 dBFS low drive, −42.9 moderate, −25.6 hard drive.
-Driven 9970 Hz true-peak estimate −0.100 dBTP whole-file, first
-isolated peak −0.101 dBTP. Range cap exact. Full tables in
+Alias −44.4 dBFS low drive, −42.9 moderate, −41.4 hard drive
+(pre-shaper drive cap, PAPER §4.11; was −25.6 before the cap).
+Driven 9970 Hz settled true peak −0.576 dBTP by 16x interpolation,
+first isolated peak −0.641 dBTP. Range cap exact. Full tables in
 BENCHMARK.md and MEASUREMENTS.md.
 
 ## Limitations
 
 Packaged builds carry only an ad-hoc seal and are not Developer ID signed or notarized. Hard-drive alias floor
-about −22 to −26 dBFS at zero latency. First isolated driven peak
-−0.101 dBTP measured, with the causal cap still approximate. True-peak cap
+about −41 dBFS at zero latency, bounded there at any drive level
+by the pre-shaper drive cap. First isolated driven peak
+−0.641 dBTP measured, with the causal cap still approximate. True-peak cap
 accuracy about ±0.5 dB. VCA harmonic character unmodelled. No
 external sidechain, lookahead, full sidechain EQ or AAX. These
 features are planned for GlueMaid+, whose title + is rendered in
