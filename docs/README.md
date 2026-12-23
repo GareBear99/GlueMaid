@@ -25,6 +25,8 @@ AU and VST3 load, editor and audible gain reduction were verified in Ableton Liv
 | [RELEASE_PACKET.md](RELEASE_PACKET.md) | Prepared, unpublished itch.io / KVR release packet for GlueMaid Lite |
 | [RELEASE_NOTES_1.0.0_ALPHA.md](RELEASE_NOTES_1.0.0_ALPHA.md) | Draft Alpha release notes (not released yet) |
 | [SIGNING.md](SIGNING.md) | Signing and notarization sequence and current status |
+| [FEATURED_ON.md](FEATURED_ON.md) | Featured / submitted-on tracker: live listings, coverage, pending routes |
+| [SUBMISSIONS_2026.md](SUBMISSIONS_2026.md) | Submission tracker 2026: every route with its real status |
 | [../CHANGELOG.md](../CHANGELOG.md) | Version history |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution rules and verification standard |
 
