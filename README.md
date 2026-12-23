@@ -285,12 +285,6 @@ Tracking our first **1,200 users** — at 1,000 we'll run giveaways (sample pack
 
 ## GlueMaid in Ableton Live
 
-<img src="assets/ableton-gluemaid-vst3-gr-live.jpg" width="900">
-
-<img src="assets/ableton-gluemaid-mix0-dry.jpg" width="900">
-
-<img src="assets/ableton-gluemaid-reopened-state.jpg" width="900">
-
 AU and VST3 load, editor and audible gain reduction verified in Ableton
 Live on an Intel Mac mini (2026-12-22), zero samples latency, Mix 0%
 genuinely dry, and project state save/reopen verified for the VST3.
