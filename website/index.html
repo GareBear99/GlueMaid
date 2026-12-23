@@ -180,7 +180,13 @@
     display:block; width:100%; height:100%;
     position:relative; z-index:1;
     /* Pristine: no filter, no transform; 960x625 asset downscaled
-       to 840x544, a little smaller than 900. */
+       to 840x544, a little smaller than 900.
+       Cut at Lite's exact gold rim on all four corners: the rim's
+       outer edge sits 5px inside the 960x625 asset on every side
+       (0.52% of width, 0.8% of height) with a ~13px corner arc,
+       so the white outer edge beyond the rim never shows against
+       the dark room. */
+    clip-path:inset(0.8% 0.52% 0.8% 0.52% round 11px);
   }
   @media (max-width:780px) {
     nav { gap:16px; font-size:10px; }
