@@ -2,8 +2,8 @@
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
-Current version: **1.0.0 Alpha, not released yet** (no published
-builds). AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. The following items
+Current version: **v1.0.0-alpha, pre-release 2026-12-23**.
+GlueMaid+ and the full Maid suite are not released yet. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. The following items
 are listed in planned order.
 ## Where 1.0.0 Alpha stands
 

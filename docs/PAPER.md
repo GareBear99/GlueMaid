@@ -3,15 +3,15 @@
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 
-> **Status (2026-12-22, 1.0.0 Alpha):** This paper documents the
+> **Status (2026-12-24, 1.0.0 Alpha):** This paper documents the
 > GlueMaid Lite 1.0.0 Alpha implementation: Smart Glue pattern-adaptive
 > steering with the pattern analyzer meter (Section 4.7),
 > program-dependent dual release (Section 4.8), the Range
 > gain-reduction cap (Section 4.9), switchable feedback detector
 > topology with feedforward as the default (Section 4.10), the CRUSH
 > parallel path, and the zero-latency ceiling (Section 4.11). The Alpha
-> is not released yet: no release builds are published, packaged builds
-> carry only an ad-hoc seal and are not Developer ID signed or
+> was released as the free v1.0.0-alpha pre-release on 2026-12-23;
+> packaged macOS builds carry only an ad-hoc seal and are not Developer ID signed or
 > notarized, and AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted (Section 9). Measurements are reported in Section 7 and in
 > `docs/BENCHMARK.md` and `docs/MEASUREMENTS.md`, with measured,
 > researched and estimated figures labelled as such throughout.
@@ -105,8 +105,8 @@ for exactly this and compared them against engineer choices [5].
 GlueMaid is a small, opinionated point in that design space, tuned for bus
 work rather than track surgery. The 1.0.0 Alpha includes matte white and warm, with Void Gold as
 the first-Alpha bonus; in later releases, Void Gold will be available only with the
-full Maid suite. The Alpha
-is not released yet; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted (Section 9).
+full Maid suite. The Alpha was
+released as the free v1.0.0-alpha pre-release on 2026-12-23; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted (Section 9).
 
 ## 2. Literature background
 
@@ -1627,9 +1627,9 @@ hard-drive alias floor and first-peak causal limit documented in
 Section 9. Its first beta also demonstrated how a plugin can pass
 informal listening tests while controls remain inactive; the
 measurement harness that identified that fault is included with the
-plugin and verifies every control. The Alpha is not released yet:
-the signing decision and approval of the exact
-release artefact remain before publication; the only host claim made
+plugin and verifies every control. The Alpha was released as the
+free v1.0.0-alpha pre-release on 2026-12-23 with ad-hoc signing,
+not Developer ID notarized; the only host claim made
 is the bounded Ableton Live verification above: AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
 
 ## Acknowledgments
@@ -1665,10 +1665,10 @@ deployment target on Intel, macOS 11 or later on Apple silicon,
 minimum-OS verified in CI, no GPU requirement — not yet a verified
 Catalina or Apple silicon host result),
 Windows and Linux are defined in the tag-triggered release workflow
-but have not been published: at the time of writing there is no
-release artefact, and the figures in this paper are measurements of
-local builds, labelled with their machine and method where they
-appear. Rival prices
+and were published as the free v1.0.0-alpha pre-release on
+2026-12-23; the figures in this paper are measurements of local
+builds of that implementation, labelled with their machine and
+method where they appear. Rival prices
 and features in Section 8 are researched from the makers' own pages
 on the date stated, not measured.
 

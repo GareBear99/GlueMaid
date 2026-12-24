@@ -10,9 +10,9 @@ Changelog layout — and version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with
 pre-release suffixes. Headings use the exact git tag form.
 
-## [v1.0.0-alpha] — 2026-12-21 to 2026-12-22, unreleased (planned tag, not cut)
+## [v1.0.0-alpha] — pre-release 2026-12-23
 
-### Smooth panel + stronger CRUSH (2026-12-23, unreleased)
+### Smooth panel + stronger CRUSH (2026-12-23)
 
 - Editor display tick 20 Hz to 60 Hz, every per-tick smoothing
   coefficient rescaled so time constants in seconds are unchanged.
@@ -47,10 +47,11 @@ pre-release suffixes. Headings use the exact git tag form.
   before they landed are corrected where they appear; no Alpha tag
   or release resulted.
 
-The first Alpha, in preparation. Everything below, in the order it was
-built, is what leads to the planned Alpha. The Alpha is documented and
-measured but **not released yet**: AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted; the
-signing decision and release approval remain. The first Alpha includes
+The first Alpha, released as the free v1.0.0-alpha pre-release on
+2026-12-23. Everything below, in the order it was built, is what led
+to it; dated entries before the release keep their original
+unreleased wording as history. The Alpha is documented and measured: AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted; the
+packaged macOS builds carry an ad-hoc seal only. The first Alpha includes
 matte white and warm, with Void Gold included as the bonus; in
 following releases Void Gold comes only with the full Maid
 suite. Planned pricing ($20 individual Plus / $99 suite / $50 during holiday sales)

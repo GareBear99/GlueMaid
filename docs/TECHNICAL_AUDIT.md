@@ -2,8 +2,8 @@
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
-Scope: GlueMaid release baseline. The 1.0.0 Alpha is **not released
-yet** (no published builds).
+Scope: GlueMaid release baseline. The 1.0.0 Alpha was released
+as the free **v1.0.0-alpha pre-release on 2026-12-23**.
 
 ## Source layout
 - `GlueMaidJUCE/Source/PluginProcessor.{h,cpp}` — audio processor, parameter
@@ -53,7 +53,7 @@ yet** (no published builds).
   N/A when Smart Glue is off; three dots (matte white, warm, Void
   Gold), with Void Gold included in this first Alpha as the bonus.
 - Packaged builds carry only an ad-hoc seal and are not Developer ID
-  signed or notarized; the Alpha is not released. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
+  signed or notarized; the Alpha shipped as the v1.0.0-alpha pre-release. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
   GlueMaid Lite free and
   standalone, keeping Range, Feedback and dual release.
 
@@ -100,8 +100,9 @@ verification before packaging, and attaches its artefacts to a
 **draft** GitHub pre-release only: nothing is published until the
 draft artefacts are downloaded fresh, their checksums verified,
 the universal build load-checked on the Mac, and the exact
-artefact approved. Until then, no published release artefact is
-claimed:
+artefact approved. That promotion happened for v1.0.0-alpha on
+2026-12-23; the next version must first update the exact-tag
+guard. Published artefacts:
 - macOS (`macos-26` in both push CI and the release workflow): universal arm64 + x86_64 VST3 + AU + Standalone,
   slices checked with `lipo -info`, seals and manifest verified, then
   zipped with SHA256 checksums for the GitHub Release.

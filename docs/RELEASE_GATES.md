@@ -3,7 +3,7 @@
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
 A release is only green when every gate below has evidence attached.
-Version: 1.0.0 Alpha, **not released yet** (no published builds).
+Version: v1.0.0-alpha, **pre-release 2026-12-23**. These gates now govern the next GlueMaid Lite version; GlueMaid+ and the full Maid suite are not released yet.
 Finish order: plugin completeness, proof,
 release, then suite completion; planned pricing/pickup/payment never block
 the Alpha. A gate is checked only with dated evidence; workflow
@@ -19,8 +19,8 @@ definition alone is not evidence of a green run.
       the tag release workflow `.github/workflows/build.yml` with the
       same verification before packaging
 - [ ] Windows build of the current code (release workflow job;
-      proven only when an Alpha tag or manual dispatch runs it —
-      no Alpha tag has been cut; the April beta tags predate the
+      proven by the v1.0.0-alpha tag run that published the
+      2026-12-23 pre-release; the April beta tags predate the
       current DSP and packaging). The workflow now configures with
       an explicit x64 generator architecture and asserts the PE
       machine type (0x8664) of both binaries; that assertion is
@@ -136,5 +136,6 @@ from the CMake version) and creates a draft prerelease only; any
 other tag, including a non-Alpha release tag, is refused. Promoting
 beyond the Alpha therefore requires changing the guard and the
 prerelease flag in the same change, and only when Gates 1–5 are all
-green with dated evidence. Until then, builds ship as draft
-pre-release artefacts for approval, not as a published release.
+green with dated evidence. The v1.0.0-alpha pre-release was
+published on 2026-12-23; the next version must update the guard
+before its tag can build.

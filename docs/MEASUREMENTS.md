@@ -2,7 +2,7 @@
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
-Status: 1.0.0 Alpha, **not released yet** (no published builds).
+Status: v1.0.0-alpha, **pre-release 2026-12-23**.
 
 Method: Linux VST3 built from this repo. The core measurement build
 used a local JUCE 8.0.5 checkout, not the default FetchContent tag;

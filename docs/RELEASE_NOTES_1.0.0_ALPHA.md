@@ -2,7 +2,7 @@
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
-**Status:** Draft — **not released yet**. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted; pending release approval and the signing decision (see SIGNING.md). No release builds are published.
+**Status:** Released as the free [v1.0.0-alpha](https://github.com/GareBear99/GlueMaid/releases/tag/v1.0.0-alpha) pre-release on 2026-12-23. GlueMaid+ and the full Maid suite are not released yet. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. Packaged macOS builds carry an ad-hoc seal only, not Developer ID notarization (see SIGNING.md).
 GlueMaid Lite is free and standalone: a stereo-linked,
 program-dependent macro bus glue compressor at unconditional zero
 latency, targeting macOS, Windows, and Linux in VST3, AU (macOS),
@@ -40,7 +40,7 @@ BENCHMARK.md and MEASUREMENTS.md.
 
 ## Limitations
 
-Packaged macOS builds carry only an ad-hoc seal and are not Developer ID signed or notarized. Windows and Linux builds are unsigned (no Authenticode or package signature; SHA-256 checksums are an integrity check, not a signature). The JUCE licence election for the distributed binaries is still to be confirmed and must be stated here before publication (see SIGNING.md).
+Packaged macOS builds carry only an ad-hoc seal and are not Developer ID signed or notarized. Windows and Linux builds are unsigned (no Authenticode or package signature; SHA-256 checksums are an integrity check, not a signature). The JUCE licence election for the distributed binaries is still to be confirmed and stated (see SIGNING.md).
 
 **macOS Gatekeeper:** if a downloaded copy is blocked, try to open the Standalone app once, then use **Open Anyway** — macOS 10.15–12: System Preferences → Security & Privacy → General; macOS 13 or later: System Settings → Privacy & Security. For the plug-in bundles, remove the quarantine attribute from the installed copies: `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/GlueMaid.vst3 ~/Library/Audio/Plug-Ins/Components/GlueMaid.component`. Hard-drive alias floor
 −41.44 dBFS at zero latency, bounded there at any drive level

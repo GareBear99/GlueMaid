@@ -37,7 +37,7 @@
   <br><br>
   <a href="https://garebear99.github.io/GlueMaid/#downloads"><img src="https://img.shields.io/badge/📥_DOWNLOAD_NOW-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download now" /></a>
   <br><br>
-  <a href="#-status--roadmap"><img src="https://img.shields.io/badge/Lite_1.0.0_Alpha-not_released_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Lite 1.0.0 Alpha, not released yet" /></a>
+  <a href="https://github.com/GareBear99/GlueMaid/releases/tag/v1.0.0-alpha"><img src="https://img.shields.io/badge/Lite_v1.0.0--alpha-pre--release-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Lite v1.0.0-alpha pre-release" /></a>
   <br><br>
   <img src="https://img.shields.io/badge/Licence-MIT-3b82f6?style=flat" alt="MIT" />
   <img src="https://img.shields.io/badge/Formats-VST3%20%7C%20AU%20%7C%20Standalone-d8a84e?style=flat" alt="Formats" />
@@ -111,21 +111,20 @@ Tested in Ableton Live — AU and VST3 load, editor and audible gain reduction v
 
 **[All releases →](https://github.com/GareBear99/GlueMaid/releases)**
 
-GlueMaid Lite 1.0.0 Alpha is **not released yet**: no release builds are
-published, and no Alpha build is listed on the GitHub Releases page
-until the remaining release gates pass, the signing decision is
-taken, and the exact artefact is approved for publication. Lite will be free and
-standalone, and the first Alpha includes matte white and warm, with
-Void Gold included as the first-Alpha bonus. Until then, the plugin can be built from source —
-see [Build Instructions](#-build-instructions).
+GlueMaid Lite [v1.0.0-alpha](https://github.com/GareBear99/GlueMaid/releases/tag/v1.0.0-alpha) was released as a free
+pre-release on 2026-12-23. Lite is free and standalone, and the first
+Alpha includes matte white and warm, with Void Gold included as the
+first-Alpha bonus. GlueMaid+ and the full Maid suite are not released
+yet. The plugin can also be built from source — see
+[Build Instructions](#-build-instructions).
 
-When a release is published, it will publish exactly these
-operating-system builds, and the website Downloads table will pull
-each file from the latest release. No release is published yet:
+The release publishes exactly these operating-system builds, and the
+website Downloads table pulls each file from the latest release, so
+it updates to the newest version automatically:
 
 | Operating system | Builds | System |
 |---|---|---|
-| macOS universal | VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
+| macOS universal | Installer DMG, VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
 | Windows x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Windows; minimum Windows version not established; unsigned |
 | Linux x86_64 | VST3, Standalone, SHA-256 checksums | 64-bit Linux; minimum distribution / glibc floor not established; unsigned |
 
@@ -134,7 +133,7 @@ Artefacts are named `GlueMaid-<tag>-<format>-<os>.zip`, with
 `GlueMaid-<tag>-<os>-SHA256SUMS.txt` beside them.
 
 <a href="#-build-instructions"><img src="https://img.shields.io/badge/🔨_Build_from_source-94a3b8?style=for-the-badge&logo=github&logoColor=white" alt="Build from source" /></a>
-<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/Releases-no_builds_published_yet-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Releases: no builds published yet" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/Releases-v1.0.0--alpha-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Releases: v1.0.0-alpha" /></a>
 
 </div>
 
@@ -157,7 +156,7 @@ The reference song GlueMaid is always shown and judged with.
 | **Product** | GlueMaid Lite — free standalone macro bus glue compressor |
 | **Formats** | VST3 · AU · Standalone |
 | **Platforms** | macOS (universal) · Windows · Linux |
-| **Version** | 1.0.0 Alpha (not released yet) |
+| **Version** | v1.0.0-alpha (pre-release, 2026-12-23) |
 | **Licence** | MIT |
 
 **Tested in:** Ableton Live (AU and VST3, Intel Mac mini, 2026-12-22)
@@ -205,8 +204,9 @@ a free glue compressor must prove has been permanently elevated.
 
 ## 📰 Press & Coverage
 
-No third-party press coverage yet — GlueMaid Lite 1.0.0 Alpha is not
-released, and nothing here is dressed up as coverage it does not have.
+No third-party press coverage yet — GlueMaid Lite v1.0.0-alpha
+was released as a pre-release on 2026-12-23, and nothing here is
+dressed up as coverage it does not have.
 Self-maintained pages are labelled as such and are not counted as
 third-party validation.
 
@@ -222,8 +222,9 @@ third-party validation.
 ### Worth being straight about
 
 KVR, Rekkerd and the other directories that covered FreeEQ8 have not
-covered GlueMaid yet — those submissions belong after the Alpha
-release, and the tracker records them as pending rather than done.
+covered GlueMaid yet — those submissions are now due after the
+Alpha pre-release, and the tracker records them as pending rather
+than done.
 Full evidence and the pending-submission tracker:
 [`docs/FEATURED_ON.md`](docs/FEATURED_ON.md).
 
@@ -236,8 +237,8 @@ The GlueMaid website presents the Lite panel against a studio-room
 backdrop, with backlight, float and cursor-tilt effects. Its
 Download Now control and arrow open the description section below,
 including the Lite and Full editions, specifications and the complete
-paper; while the Alpha is not released yet, that section lists no
-release builds to download.
+paper; its Downloads section lists every build from the latest
+GlueMaid Lite release and updates automatically to newer versions.
 
 ## 📄 Publications
 
@@ -349,8 +350,9 @@ Real-time safety, in brief:
   tag. CI syntax-checks `tools/measure_gluemaid.py`,
   `tools/measure_dsp_fixes.py` and `tools/measure_alias_cap.py`, which
   backs the current alias figures.
-  No published release artefact is claimed yet; CI green on the
-  exact approved commit is the proof standard (see
+  The published v1.0.0-alpha pre-release artefacts are on the
+  GitHub Releases page; CI green on the exact approved commit
+  remains the proof standard (see
   [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)).
 
 ## 🆚 How GlueMaid Compares
@@ -459,8 +461,8 @@ no GPU requirement, verified from the built binary's minimum-OS field
 in CI; Catalina host verification is still pending because no Catalina
 machine has run it yet, and local `build-mac.sh` builds default to an
 11.0 deployment target for the host build tools and are not Catalina
-evidence. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. No release build is published, and no Windows or
-Apple-silicon host result is claimed. Minimum Windows and Linux
+evidence. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted. Release builds are published as the v1.0.0-alpha
+pre-release; no Windows or Apple-silicon host result is claimed. Minimum Windows and Linux
 versions have not been established.
 
 ## 🎛️ Controls
@@ -498,12 +500,12 @@ Tight · Dark / Heavy Bus · Parallel Smash · Soft Vintage.
 
 ## 🚀 Quick Start
 
-No release build is published yet, so today GlueMaid is built from source
-(see [Build Instructions](#-build-instructions) below). Once the Alpha is
-published, its archives will appear on the
-[Releases](https://github.com/GareBear99/GlueMaid/releases) page. Either
-way, install the built plugin by copying it to your platform's plugin
-folder:
+Download GlueMaid Lite [v1.0.0-alpha](https://github.com/GareBear99/GlueMaid/releases/tag/v1.0.0-alpha) from the
+[Releases](https://github.com/GareBear99/GlueMaid/releases) page or the
+website Downloads section — on macOS the installer DMG is the
+recommended route — or build from source (see
+[Build Instructions](#-build-instructions) below). Install the plugin
+by copying it to your platform's plugin folder:
 
 - **macOS VST3:** copy `GlueMaid.vst3` to `~/Library/Audio/Plug-Ins/VST3/`
 - **macOS AU:** copy `GlueMaid.component` to `~/Library/Audio/Plug-Ins/Components/`
@@ -778,7 +780,7 @@ interaction between tracks.
 | | |
 |---|---|
 | **Product** | GlueMaid Lite — free, standalone bus glue compressor |
-| **Version** | 1.0.0 Alpha, **not released yet** (no published builds) |
+| **Version** | v1.0.0-alpha, **pre-release 2026-12-23** |
 | **Formats** | VST3 · AU (macOS) · Standalone |
 | **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI; Catalina host run pending) · Windows · Linux |
 | **Latency** | 0 samples, reported and measured |
@@ -1023,10 +1025,9 @@ https://github.com/GareBear99/XyloCore
 
 ## Tester Call
 
-GlueMaid Lite 1.0.0 Alpha is looking for real-world DAW testers. No
-release build is published yet, so testing today means building from
-source (see [Build Instructions](#-build-instructions)); once the Alpha
-is published, the same reports are wanted against the release builds.
+GlueMaid Lite 1.0.0 Alpha is looking for real-world DAW testers
+against the published v1.0.0-alpha pre-release builds (or a source
+build — see [Build Instructions](#-build-instructions)).
 
 AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
 Reports from other hosts and from Apple silicon

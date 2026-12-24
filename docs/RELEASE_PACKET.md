@@ -2,24 +2,24 @@
 
 Website: [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) · [Watch the GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)
 
-Status: prepared 2026-12-20, updated 2026-12-22 for 1.0.0 Alpha,
-**not released yet**. Nothing here has been submitted or published.
+Status: prepared 2026-12-20, updated 2026-12-24. GlueMaid Lite
+v1.0.0-alpha was released as a free pre-release on 2026-12-23;
+this packet itself has not been submitted anywhere yet.
 GlueMaid Lite is free
 and standalone. Planned pricing (future suite terms): individual Plus plugins
 $20 USD, the complete Maid suite $99 USD, and the suite $50 USD
 during holiday sales. Planned pricing, pickup and payment are not Alpha
 finish blockers; the finish order is plugin completeness, proof,
 release, then suite completion. The
-current build is version 1.0.0 Alpha, ad-hoc sealed only (not
-Developer ID signed or notarized) and not released. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
+current build is version v1.0.0-alpha, ad-hoc sealed only (not
+Developer ID signed or notarized), released 2026-12-23. AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted.
 Push CI builds macOS universal and Linux; the Windows package of
-the current code is proven only by the tag workflow, and no Alpha
-tag has been cut (the April beta tags predate the current DSP and
-packaging).
+the current code was proven by the v1.0.0-alpha tag workflow that
+published the 2026-12-23 pre-release.
 
 ## itch.io listing draft
 
-- **Title:** GlueMaid Lite — Automatic Bus Glue (1.0.0 Alpha, not released yet)
+- **Title:** GlueMaid Lite — Automatic Bus Glue (v1.0.0-alpha, free pre-release)
 - **Classification:** Tools / Audio plugin (closest itch category at publish time)
 - **Cover:** `assets/cover.jpg` (1260×1000, title words on cover)
 - **Description-top preview:** `assets/editor.png`, recaptured from
@@ -42,8 +42,9 @@ packaging).
 ### Description draft
 
 **GlueMaid Lite** — one knob of automatic bus glue from TizWildin
-Maid Audio. Version 1.0.0 Alpha, **not released yet**: no release
-builds are published. Lite is free and standalone. Planned pricing
+Maid Audio. Version v1.0.0-alpha, **free pre-release**.
+Lite is free and standalone; GlueMaid+ and the full Maid suite
+are not released yet. Planned pricing
 for GlueMaid+ (planned): individual Plus plugins $20 USD, the
 complete Maid suite $99 USD, and the suite $50 USD during holiday
 sales. Measured ceiling (driven 9970 Hz): hard-drive worst alias
@@ -72,7 +73,7 @@ Catalina host verification pending; ad-hoc seal only, not Developer
 ID signed or notarized); Windows x86_64 — VST3, Standalone (minimum
 Windows version not established; unsigned); Linux x86_64 — VST3,
 Standalone (minimum distribution / glibc floor not established;
-unsigned). Not released yet. Source is MIT-licensed:
+unsigned). Source is MIT-licensed:
 https://github.com/GareBear99/GlueMaid — design paper at
 https://github.com/GareBear99/GlueMaid/blob/main/docs/PAPER.md and
 website at https://garebear99.github.io/GlueMaid/.
@@ -97,14 +98,14 @@ GlueMaid.
 
 (All ten are defined in `.github/workflows/build.yml`, whose guard
 accepts exactly the `v1.0.0-alpha` tag,
-but none is published yet: do not attach or announce downloads until
-the exact approved artefacts are produced and their hashes verified.
+and the published v1.0.0-alpha artefacts are the downloads to
+attach and announce, with their hashes verified.
 The macOS builds carry only an ad-hoc seal unless the Developer ID
 signing decision in SIGNING.md is taken first.)
 
 ## KVR product page draft
 
-- **Name:** GlueMaid Lite (1.0.0 Alpha, not released yet)
+- **Name:** GlueMaid Lite (v1.0.0-alpha, free pre-release)
 - **Developer:** TizWildin Entertainment (GareBear99)
 - **Type:** Dynamics — bus compressor
 - **Formats by operating system:** macOS universal — VST3, AU,
@@ -117,7 +118,7 @@ signing decision in SIGNING.md is taken first.)
   analysis sets attack/release from the material; sidechain high-pass,
   parallel mix, auto makeup, zero-latency envelope-faded ADAA ceiling
   with causal true-peak gain, seven presets. Free and standalone;
-  not released yet. Hard-drive worst alias -41.44 dBFS, settled
+  free v1.0.0-alpha pre-release. Hard-drive worst alias -41.44 dBFS, settled
   sample peak -0.918 dBFS, settled true peak -0.576 dBTP, first
   isolated peak -0.641 dBTP (driven 9970 Hz). Planned pricing for
   GlueMaid+ (planned): $20 USD individual Plus, $99 USD complete Maid

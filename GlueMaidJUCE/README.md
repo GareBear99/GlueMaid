@@ -50,7 +50,7 @@ opens at 960x625 and resizes from 800x521 to 1440x938, with three
 presentation dots under the visualizer's left corner (matte white
 and warm included, with Void Gold included in this first Alpha as
 the bonus; Void Gold full-suite only in following releases). Version
-1.0.0 Alpha, not released yet; AU and VST3 load and editor verified
+v1.0.0-alpha, released as a free pre-release on 2026-12-23; AU and VST3 load and editor verified
 in Ableton Live on an Intel Mac mini running macOS 15.8.1
 (2026-12-22), with audible gain-reduction and project state
 save/reopen checks. Packaged builds carry only an ad-hoc seal and

@@ -14,9 +14,9 @@ pass re-ran the full benchmark at the then-current commit; later
 2026-12-22 changes are dated where they appear. CPU figures state their method: the ~90× figure below is
 14 s of music on the benchmark machine; MEASUREMENTS.md's ~160× is a
 35 s render-host pass — different material and host overhead, both
-labelled, neither a universal CPU claim. The Alpha is **not released
-yet**; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted, and the signing
-decision and release approval remain before release. Nothing on the panel is decorative-only: every
+labelled, neither a universal CPU claim. The Alpha was released
+as the free **v1.0.0-alpha pre-release on 2026-12-23**; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted, and the signing
+packaged macOS builds carry an ad-hoc seal only. Nothing on the panel is decorative-only: every
 control, button, dot, meter and preset below either changes the sound
 measurably, shows a true measured quantity, or switches a named
 presentation state.
