@@ -513,8 +513,12 @@ dBFS bounded at any drive (still FAIL against ARC's provisional
 -60/-40 oversampled-design bar — the zero-latency floor,
 recorded plainly). Strengthened CRUSH measured on Final Decree
 at Glue 75: RMS +2.000 dB, peak +2.037 dB, crest +0.037 dB —
-ARC density bar FAIL, recorded: CRUSH adds level and body
-together, not peak-matched density. Earlier ARC rounds
+ARC density bar FAIL on that already-dense material, recorded;
+on transient programme with crest to lose the same CRUSH PASSes
+the density bar at Mix Bus Glue (RMS +2.425 dB, peak +0.357,
+crest -2.067) and Glue 75 (+2.056/+0.446/-1.609), and ceiling
+renders from the current-source build are bit-identical to the
+drive-cap renders. Earlier ARC rounds
 (2026-12-21 finish pass, finish-Lite and DSP-fixes re-renders)
 and their superseded figures are kept in ARC as evidence; the
 finished round is the current verdict.
