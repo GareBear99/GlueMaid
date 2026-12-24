@@ -24,36 +24,40 @@ listed where they are relevant to a free bus compressor, marked as such.
 | Awesome Audio Plugins Dev List | Live | Self-maintained index, not third-party validation |
 | Awesome Audio Lists | Live | Self-maintained index, not third-party validation |
 
-## Submitted — awaiting editorial decision
+## Submitted — awaiting editorial or maintainer decision
+
+Submissions are not coverage. Nothing below is listed as covered or
+listed anywhere until the outlet or maintainer actually publishes or
+merges it.
 
 | Route | Status | Notes |
 |---|---|---|
 | Rekkerd.org | Submitted 2026-12-24 | Returning-developer pitch; Rekkerd covered FreeEQ8 on 2026-05-19. Coverage is Ronnie's decision; no follow-up nagging |
+| Bedroom Producers Blog | Submitted 2026-12-24 | Submitted by email to the published address; awaiting editorial decision |
+| webprofusion/OpenAudio | Submitted 2026-12-24 | Issue https://github.com/webprofusion/OpenAudio/issues/710; automation PR https://github.com/webprofusion/OpenAudio/pull/711 awaiting maintainer |
+| ad-si/awesome-music-production | PR submitted 2026-12-24 | https://github.com/ad-si/awesome-music-production/pull/372 awaiting maintainer; adoption caveat disclosed in the PR (7 stars; list guideline is 100 stars or coverage) |
+| sudara/awesome-juce | PR submitted 2026-12-24 | https://github.com/sudara/awesome-juce/pull/85 awaiting maintainer |
 
-## Editorial — packet ready, not yet sent
+## Editorial — not sent
 
 | Route | Status | Notes |
 |---|---|---|
 | KVR Audio | Gary personally | KVR requires Gary personally; Gary applies for developer access and submits product + news himself. Time-sensitive: news should be new |
-| Bedroom Producers Blog | Packet ready | One route only: contact form or published email, not both. Pitched for FreeEQ8 with no confirmed reply; send as a fresh tip |
-| AudiArtist | Packet ready | Covered FreeEQ8 long-form, unsolicited; English long-form block ready, use the route the site publishes |
-| AudioApp.cn | Packet ready | Covered FreeEQ8 unsolicited; free vendor route as published on the site, Chinese copy ready |
-| Midifan.com | Packet ready | Covered FreeEQ8 unsolicited; on-site route, Chinese copy ready |
+| AudiArtist | No verified editorial email | No verified plugin-editorial email address; on-site route only. Covered FreeEQ8 long-form, unsolicited; English long-form block ready |
+| AudioApp.cn | Blocked on terms, not sent | A verified submission address exists, but the terms require real name, address, postcode and telephone, plus an exclusivity guarantee incompatible with simultaneous release; not sent. Covered FreeEQ8 unsolicited; Chinese copy ready |
+| Midifan.com | No verified editorial email | No verified editorial email address; on-site route only. Covered FreeEQ8 unsolicited; Chinese copy ready |
 
-## Directories and registries — packet ready, not yet sent
+## Directories and registries — not yet submitted
 
 | Route | Status | Notes |
 |---|---|---|
-| Open Audio Stack / StudioRack | Packet ready | Registry PR; FreeEQ8 is listed. Needs exact release hashes/sizes, screenshot JPEG, FLAC preview from The Final Decree |
-| webprofusion/OpenAudio | Packet ready | Issue template; FreeEQ8 listed as Effect / JUCE |
-| ad-si/awesome-music-production | Packet ready | PR, one line alphabetical; FreeEQ8 entered via PR #197 |
-| awesome-juce | Packet ready | PR, Effects section, short description |
-| guaud.com | Packet ready | Curated free VST3 list; listed FreeEQ8 unsolicited; Chinese listing line ready |
-| geekaifree / BookShelf | Packet ready | Listed FreeEQ8 unsolicited; music-production listing line ready |
-| AlternativeTo | Wave 2 | Confirmed absent for FreeEQ8; verified-email account required |
-| Plugins4Free | Wave 2 | Confirmed absent for FreeEQ8; site's own submission route only |
-| Audio Plugins For Free | Wave 2 | Confirmed absent for FreeEQ8; use only a route the site publishes |
-| itch.io | Packet ready | Full listing ready; confirm a project slot first (account was at its limit 2026-12-20) |
+| Open Audio Stack / StudioRack | Metadata prepared, PR not submitted | Screenshot JPEG, FLAC preview and exact release hashes prepared; PR not yet submitted pending Gary's go-ahead on the flagged registry instructions. FreeEQ8 is listed |
+| guaud.com | No verified editorial email | No verified editorial email address; on-site route only. Curated free VST3 list; listed FreeEQ8 unsolicited; Chinese listing line ready |
+| geekaifree / BookShelf | No verified editorial email | No verified editorial email address; on-site route only. Listed FreeEQ8 unsolicited; music-production listing line ready |
+| AlternativeTo | Wave 2 | Account/form route; confirmed absent for FreeEQ8; verified-email account required |
+| Plugins4Free | Wave 2 | Account/form route; confirmed absent for FreeEQ8; site's own submission route only |
+| Audio Plugins For Free | Wave 2 | Account/form route; confirmed absent for FreeEQ8; use only a route the site publishes |
+| itch.io | Confirm slot | Full listing ready; confirm a project slot first (account was at its limit 2026-12-20) |
 
 ## Community — only under each community's own rules
 
@@ -68,10 +72,10 @@ listed where they are relevant to a free bus compressor, marked as such.
 
 | Route | Status | Notes |
 |---|---|---|
-| Threads day-two | Queued | Different angle (release behaviour, crest factor), poster caps enforced |
-| Bluesky | Draft ready | Drops into the Mac poster's queue at the next due slot |
-| Nostr | Draft ready | Posted from the Mac; the key never leaves it |
-| dev.to | Article ready | Publishing needs Gary's account |
+| Threads day-two | Queued 2026-12-24T19:44Z | Queued slot; different angle (release behaviour, crest factor), poster caps enforced |
+| Bluesky | Draft ready | Draft for the next slot, 2026-12-24T20:44Z |
+| Nostr | Draft ready | Draft on the Mac; posted from the Mac, the key never leaves it |
+| dev.to | Article ready | Article ready; publishing needs Gary's account |
 
 ## Paid tier only — when GlueMaid+ / the suite exist
 

@@ -25,20 +25,39 @@ here once an outlet actually publishes, with its live URL.
 
 ## Submitted, awaiting decision
 
+Submissions are not coverage; each entry below is awaiting an
+editorial or maintainer decision.
+
 - Rekkerd.org — submitted 2026-12-24 as a returning developer
   (Rekkerd covered FreeEQ8 on 2026-05-19).
+- Bedroom Producers Blog — submitted 2026-12-24 by email to the
+  published address; awaiting editorial decision.
+- webprofusion/OpenAudio — submitted 2026-12-24, issue
+  https://github.com/webprofusion/OpenAudio/issues/710, automation PR
+  https://github.com/webprofusion/OpenAudio/pull/711 awaiting maintainer.
+- ad-si/awesome-music-production — PR submitted
+  https://github.com/ad-si/awesome-music-production/pull/372 awaiting
+  maintainer; adoption caveat disclosed in the PR (7 stars; list
+  guideline is 100 stars or coverage).
+- sudara/awesome-juce — PR submitted
+  https://github.com/sudara/awesome-juce/pull/85 awaiting maintainer.
 
 ## Pending submissions
 
 - KVR Audio product listing — Gary personally; KVR requires Gary personally.
-- Bedroom Producers Blog, AudiArtist, AudioApp.cn, Midifan.com —
-  editorial packets ready.
-- Open Audio Stack/StudioRack, OpenAudio, awesome-music-production,
-  awesome-juce, guaud, geekaifree — registry/directory packets ready.
-- AlternativeTo, Plugins4Free, Audio Plugins For Free — wave 2.
-- itch.io listing — ready, pending a project slot.
+- Open Audio Stack/StudioRack — metadata prepared (screenshot JPEG,
+  FLAC preview, exact release hashes); PR not yet submitted pending
+  Gary's go-ahead on the flagged registry instructions.
+- AudioApp.cn — verified submission address exists, but blocked on
+  terms (real name/address/postcode/telephone and an exclusivity
+  guarantee incompatible with simultaneous release); not sent.
+- AudiArtist, Midifan.com, guaud, geekaifree — no verified editorial
+  email; on-site routes only.
+- AlternativeTo, Plugins4Free, Audio Plugins For Free — wave 2,
+  account/form routes.
+- itch.io listing — ready, confirm a project slot first.
 - Gearspace, KVR forum, r/AudioProductionDeals, REAPER forum —
-  community wave, each under its own rules.
+  community wave, not started, each under its own rules.
 
 Full route-by-route status:
 [SUBMISSIONS_2026.md](SUBMISSIONS_2026.md).
