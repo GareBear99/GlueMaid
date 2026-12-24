@@ -217,15 +217,18 @@ third-party validation.
 | **Awesome Audio Plugins Dev List** | [GlueMaid entry](https://github.com/GareBear99/awesome-audio-plugins-dev) — self-maintained index | EN |
 | **Awesome Audio Lists** | [GlueMaid entry](https://github.com/GareBear99/awesome-audio-lists) — self-maintained index | EN |
 | **YouTube** | [GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM) — three themes, everything on | EN |
+| **Threads** | [GlueMaid Lite announcement, 2026-12-23](https://www.threads.com/@garebearproductionz/post/DhTxfxXj658) — own account | EN |
 | **Website** | [garebear99.github.io/GlueMaid](https://garebear99.github.io/GlueMaid/) | EN |
 
 ### Worth being straight about
 
-KVR, Rekkerd and the other directories that covered FreeEQ8 have not
-covered GlueMaid yet — those submissions are now due after the
-Alpha pre-release, and the tracker records them as pending rather
-than done.
-Full evidence and the pending-submission tracker:
+Rekkerd has not covered GlueMaid yet — it was submitted on
+2026-12-24 and is awaiting an editorial decision, so it is recorded
+as submitted rather than as coverage. KVR and the other directories
+that covered FreeEQ8 have not covered GlueMaid yet either, and the
+tracker records those routes by their real status rather than as
+done.
+Full evidence and the submission tracker:
 [`docs/FEATURED_ON.md`](docs/FEATURED_ON.md).
 
 

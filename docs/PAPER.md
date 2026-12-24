@@ -69,8 +69,8 @@ Alpha implementation — including a parameter-smoother fault in the first
 beta that froze two controls in a render chain, how it was found, and how
 the fix was verified. Every control on the panel is proven to move the
 audio by the measurement harness in `tools/measure_gluemaid.py` and the
-feature-by-feature audit in `docs/BENCHMARK.md`. The Alpha is not
-released yet; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted, and the
+feature-by-feature audit in `docs/BENCHMARK.md`. The Alpha was released as the free v1.0.0-alpha pre-release on
+2026-12-23; AU and VST3 load, editor and audible gain reduction were verified in Ableton Live on an Intel Mac mini running macOS 15.8.1 (2026-12-22), and project state save/reopen was verified for the VST3 in that session; AU state save/reopen, other hosts and Apple silicon verification are still wanted, and the
 measurements reported here are render-based; the limitations that
 follow from that are stated in Section 9.
 
@@ -181,8 +181,10 @@ detectors plus a fast peak detector, with explicit Crest Factor, Timing
 and Release Hysteresis controls, using slow RMS as program level and peak
 detection for the steepest transients [7][8]. Detector theory — peak vs
 RMS sensing, one-pole smoothing and time-constant relations — is covered
-in [6, §2.3]. GlueMaid estimates crest factor from exponential peak and
-mean-square windows (300 ms decay) and smooths the ratio itself (150 ms),
+in [6, §2.3]. GlueMaid estimates crest factor from an instant-attack peak-hold
+window with 300 ms exponential decay and a one-pole mean-square
+window with the same 300 ms time constant, and smooths the ratio
+itself (150 ms),
 so the descriptor is time-based and independent of host block size.
 
 ### 2.5 Sidechain filtering
@@ -220,7 +222,7 @@ CRUSH: a second compression path with its own detector envelope, threshold
 under the main glued signal before the ceiling (Section 4.5). Parallel
 compression has no single primary DSP paper; it is established studio
 practice, and this paper claims no literature basis for the CRUSH recipe
-itself — its numbers are our own measured measured results, labelled as
+itself — its numbers are our own measured results, labelled as
 such wherever they appear.
 
 ### 2.7 Stereo linking
@@ -424,7 +426,9 @@ when Smart Glue is off). A quarter of the average reduction is returned,
 plus a Glue-proportional term and, on steady dense material with Smart
 Glue on, up to +2 dB more inside the +7 dB total cap. Since 2026-12-22 the whole
 figure is scaled by clamp(c / 3 dB, 0, 1), where c is the Range cap
-magnitude of Section 4.9: makeup returns level the gain reduction took
+magnitude read from the Range parameter (Section 4.9; the resulting
+makeup target then passes through the 50 ms makeup smoother, so
+Range automation cannot step the makeup): makeup returns level the gain reduction took
 away, so it must vanish when Range forbids that reduction. Before the
 scaling, the Glue-proportional term survived at Range 0 dB -- no
 main-path compression at all -- as a plain boost (measured settled
@@ -479,7 +483,9 @@ Soft, Clip, Feedback and Smart Glue. The same stereo-linked detector signal feed
 second envelope and static curve derived from the main targets so it
 tracks the Glue macro: threshold 14 dB lower, ratio 3× nominal clamped to [6, 12] (2×–5× in fact,
 depending on the main ratio), a narrow 3 dB knee, 1.2 ms attack, 90 ms release
-(gain-smoother time constant one quarter of the detector time constant, as in Section 4.2) and controlled
+(gain smoothing in the linear-gain domain, unlike the main path's
+dB-domain smoother, with time constant one quarter of the detector
+time constant in each direction) and controlled
 +15 dB makeup. Its output is summed underneath the main glued path,
 scaled by the blend, the Mix and Output settings, and still summed
 before the ceiling, so the ceiling protects the combined signal. The
@@ -504,6 +510,13 @@ signal when Clip is on). Honest limit: on this dense programme the
 added path is near-proportional to the main output (difference-signal
 ratio p10–p90 0.245–0.281), so loudness-matched crest barely moves;
 the strength is density and level, and Gary's ear is the final judge.
+The ARC Audio Bench finished round (2026-12-23) states the same
+boundary as a verdict: CRUSH density passes its bar on transient
+programme (Mix Bus Glue RMS +2.425 dB, peak +0.357 dB, crest
+-2.067 dB) and fails it on The Final Decree, because that material
+is already dense with no crest left to trade; the failure is
+material-dependent, not a recipe fault, and it is recorded rather
+than averaged away.
 CRUSH is a real saved, automatable
 parameter, off by default and in most factory presets, on only in
 Dark / Heavy Bus and Parallel Smash, whose character calls for it.
@@ -526,9 +539,11 @@ waveshaper is now piecewise: identity for |x| <= 0.75
 (-2.5 dBFS), and above that a C1-continuous soft knee
 y = sign(x)(0.75 + 0.25 tanh((|x|-0.75)/0.25)) whose slope is 1
 at the join and whose asymptote is the 0 dBFS ceiling. Its
-antiderivative is analytic (x^2/2 below the join;
-a|x| + (1-a)^2 log cosh((|x|-a)/(1-a)) above it, a = 0.75,
-offset for continuity), so first-order ADAA (Parker, Zavalishin
+antiderivative is analytic and continuous at the join: F(x) = x^2/2
+for |x| <= a, and F(x) = a^2/2 + a(|x|-a) + (1-a)^2
+log cosh((|x|-a)/(1-a)) for |x| > a, with a = 0.75 (both branches
+equal a^2/2 at |x| = a, and F'(x) is the waveshaper on each side),
+so first-order ADAA (Parker, Zavalishin
 and Le Bivic, DAFx-16) applies unchanged: the output is the
 antiderivative difference over consecutive samples, computed in
 double precision because the float quotient cancels at low
@@ -1015,10 +1030,12 @@ worst alias: -44.4 dBFS at amplitude 0.90 (was -28.0), -42.3
 at 1.26 (was -14.1), -24.0 at the hard ARC drive amplitude
 1.995 (was -22.4), bit-exact below the knee. Second, a causal
 true-peak gain stage: a 12-tap Kaiser windowed-sinc estimator
-over past ceiling output only estimates the inter-sample peak
-straddling the current sample, and stereo-linked gain
-(instant attack, 20 ms release, gated on recent input above
-the knee so below-knee audio stays bit-exact) caps the
+over the eleven previous ceiling-output samples plus the current
+sample estimates the inter-sample peak straddling the current
+sample at nine sub-sample phases, and stereo-linked gain
+(instant attack, 20 ms release, gated on any of the last eight
+pre-ceiling input magnitudes exceeding the knee, so below-knee
+audio stays bit-exact) caps the
 estimate at -0.55 dBTP since 2026-12-22 (-0.3 dBTP before; see
 the safety-margin measurement below). Prototype steady-state true
 peak on driven 9970 Hz: +1.51 to -0.07 dBTP; driven programme
@@ -1123,6 +1140,9 @@ more RMS and a whole-file true peak of -0.641 dBTP instead of
 ceiling's -99.4 dB; it moves the hard-drive alias floor to the
 moderate-drive floor, at zero latency.
 
+The ADAA-plus-compensation output is additionally hard-bounded to
++/-0.999 (about -0.009 dBFS) before the true-peak gain, so no
+compensation overshoot can write a sample above that bound.
 Measured limitations. Current figures: at hard drive the alias
 floor is -41.44 dBFS worst bin at 9970 Hz, bounded there at any
 drive level by the pre-shaper cap, with settled sample peak
@@ -1162,13 +1182,17 @@ program, and Smart Glue, CRUSH, Range and Feedback are saved, automatable parame
 every other control. Seven factory presets are exposed as host programs
 (Init, Gentle Cohesion, Mix Bus Glue, Drum Bus Tight, Dark / Heavy Bus,
 Parallel Smash, Soft Vintage); CRUSH is enabled only in Dark / Heavy Bus
-and Parallel Smash. Mono and stereo layouts are supported, and an oversized
-host block is processed in chunks of at most 512 samples through
-non-owning buffer views. Scratch storage is sized in
-`prepareToPlay`; if processing starts before prepare has been called,
-that scratch storage can allocate on the audio thread. Otherwise the
-process callback allocates nothing in steady state, takes no locks, and
-does no file IO; NaN or infinite input produces silence. Sidechain filter coefficients are
+and Parallel Smash. Mono and stereo layouts are supported, and every host block is
+processed in chunks of at most 512 samples through non-owning
+buffer views. Scratch storage is pre-sized to that fixed chunk in
+the constructor, so the process callback allocates nothing on the
+audio thread even if a host calls it before `prepareToPlay`, takes
+no locks, and does no file IO. Non-finite input samples are
+sanitised to silence for processing and finite samples are bounded
+to +/-64 before the detector and crest state, so one upstream fault
+cannot poison the envelope permanently; the host-side disable path is warm (the
+full path runs into scratch to keep state settled) and copies the
+untouched dry input back bit-identically. Sidechain filter coefficients are
 double-precision and update only when a parameter changes, using
 non-allocating array coefficients. Mix, Output, makeup and the CRUSH
 blend are smoothed per sample (20/20/50 ms ramps and a ~120 ms CRUSH
@@ -1176,9 +1200,9 @@ ramp).
 
 Metering crosses from the audio thread to the editor through the
 lock-free design in `GlueMaidJUCE/Source/LockFree.h`, in the same spirit
-as FreeEQ8's SPSC design: the audio thread never locks, allocates nothing in steady state
-(scratch storage is sized in `prepareToPlay`; see above)
-and never waits for the UI, and if the UI falls behind, display data is
+as FreeEQ8's SPSC design: the audio thread never locks, allocates
+nothing (scratch is constructor-pre-sized; see above) and never
+waits for the UI, and if the UI falls behind, display data is
 dropped or overwritten rather than audio ever being delayed for
 graphics. A triple-buffered atomic snapshot carries each meter frame:
 three slots rotate between writer, published and reader, the writer
@@ -1340,7 +1364,12 @@ comparable with the Glue 0 / Output +12 dB condition above, and are
 labelled as unstated-condition figures in `docs/BENCHMARK.md`.
 
 Smart Glue and CRUSH were measured in a four-state matrix on the same
-14 s Final Decree stretch, Mix Bus Glue: Smart off/CRUSH off RMS
+14 s Final Decree stretch, Mix Bus Glue. This matrix and the Smart
+Glue audit below predate the 2026-12-23 CRUSH strengthening
+(Section 4.5): their CRUSH figures use the superseded 0.36-blend /
++9 dB recipe and are retained as dated history, not as the current
+recipe's density claim, which Section 4.5 and the ARC finished
+round state. Smart off/CRUSH off RMS
 −16.90 dBFS, peak −4.56, crest 12.34 dB; Smart off/CRUSH on (fixed 0.36
 recipe) −16.00, −3.94, 12.06; Smart on/CRUSH off −16.67, −4.34, 12.33;
 Smart on/CRUSH on (Smart-adapted blend) −15.83, −3.78, 12.05. CRUSH
