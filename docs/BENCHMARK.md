@@ -497,3 +497,24 @@ GE). GlueMaid Lite is not the best compressor on the market overall;
 the narrow claim is the feature combination — free, standalone,
 zero-latency, Smart-adaptive glue with CRUSH, Range and switchable
 feedback in one macro panel — stated with its limitations above.
+
+## ARC Audio Bench finished round (2026-12-23)
+
+GlueMaid is benchmarked in
+[ARC-AudioBench](https://github.com/GareBear99/ARC-AudioBench)
+(compressor round, `docs/GLUEMAID_BENCHMARK_SUITE.md` there;
+result JSON `results/compressor/gluemaid_*_2026-12-23.json`).
+The 2026-12-23 finished round re-rendered the driven 9970 Hz
+ceiling/alias protocol at low, moderate, hard and extreme drive
+from the shipped v1.0.0-alpha ceiling: ceiling PASS at every
+level against the -0.3 dB bar (ARC true-peak estimate -0.682
+dBTP hard and extreme, bounded identical), alias worst -41.443
+dBFS bounded at any drive (still FAIL against ARC's provisional
+-60/-40 oversampled-design bar — the zero-latency floor,
+recorded plainly). Strengthened CRUSH measured on Final Decree
+at Glue 75: RMS +2.000 dB, peak +2.037 dB, crest +0.037 dB —
+ARC density bar FAIL, recorded: CRUSH adds level and body
+together, not peak-matched density. Earlier ARC rounds
+(2026-12-21 finish pass, finish-Lite and DSP-fixes re-renders)
+and their superseded figures are kept in ARC as evidence; the
+finished round is the current verdict.
