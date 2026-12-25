@@ -67,3 +67,14 @@ editorial or maintainer decision.
 
 Full route-by-route status:
 [SUBMISSIONS_2026.md](SUBMISSIONS_2026.md).
+
+## Plugin lists audit — 2026-12-25
+
+LibHunt already lists GlueMaid (auto-indexed, stats stale):
+https://www.libhunt.com/r/GlueMaid
+
+Submitted 2026-12-25, none of these is coverage yet:
+awesome-sound-design-resources PR 148, awesome-free-vst issue 40, MusicTech,
+Sonicstate, Sound On Sound News, Plugins4Free (form server error, emailed),
+Audio Plugins For Free. KVR remains a packet for Gary personally because KVR
+prohibits agent email.

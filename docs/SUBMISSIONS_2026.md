@@ -96,3 +96,29 @@ while only the free Lite Alpha exists.
 - On acceptance: record the live URL here and in
   [FEATURED_ON.md](FEATURED_ON.md) in the same pass, after opening the
   live page and checking it reads correctly.
+
+## Plugin lists audit submissions — 2026-12-25
+
+Submitted is not coverage or listing. Authorship disclosed in every submission;
+Alpha, ad-hoc/not-notarized macOS and unsigned Windows/Linux stated plainly;
+Plus planned and not available. No AI declared; no referral.
+
+| Outlet | Route | Date | Status |
+|---|---|---|---|
+| awesome-sound-design-resources (landscape82) | Pull request https://github.com/landscape82/awesome-sound-design-resources/pull/148 | 2026-12-25 | Submitted, open, maintainer decision pending |
+| awesome-free-vst (miskibin) | Submit-a-plugin issue https://github.com/miskibin/awesome-free-vst/issues/40 | 2026-12-25 | Submitted, bot pull request and Windows/Linux check pending |
+| MusicTech | News tip email to editors@musictech.com | 2026-12-25 | Submitted, editorial decision pending |
+| Sonicstate | News email to news@sonicstate.com | 2026-12-25 | Submitted, editorial decision pending |
+| Sound On Sound | Press release email to news@soundonsound.com (News only; paid forum route not used) | 2026-12-25 | Submitted, editorial decision pending |
+| Plugins4Free | Contact form returned a server mail-transport error; same submission emailed to info@plugins4free.com | 2026-12-25 | Submitted by email, listing decision pending |
+| Audio Plugins For Free | Email to info@audiopluginsforfree.com | 2026-12-25 | Submitted, listing decision pending |
+| LibHunt | Auto-indexed from GitHub, https://www.libhunt.com/r/GlueMaid | found 2026-12-25 | Already listed; indexed stats stale |
+
+Packeted for Gary / human routes from the same audit: KVR (agent email
+prohibited by KVR), Gearspace Emerging, JUCE Marketplace, AlternativeTo
+(deferred until open beta), Product Hunt, Hacker News Show HN (hand-written
+only), Reddit, dev.to (human-written technical post only), Open Hub,
+SourceForge, awesome-linuxaudio and Linux packaging (GlueMaid only).
+Disqualified with reasons in the audit record, including BillyDM
+awesome-audio-dsp, OpenAlternative, SaaSHub under the current github.io URL,
+CLAP/LV2 indexes, and outlets with no verified submission route.
