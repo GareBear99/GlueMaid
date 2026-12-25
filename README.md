@@ -11,16 +11,17 @@
 > 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — My (FREE) Awesome Audio Dev List
 >
 > ▶️ **[YouTube](https://www.youtube.com/@gfgfvmhj)** — music, visuals, demos, and releases · **[GlueMaid Lite Short](https://youtube.com/shorts/iydhnJxGihM)**  
+>
 > 🌊 **[Voxel Audio](https://github.com/GareBear99/Voxel_Audio)** — free RGB waveform visualizer and audio export tool  
-> 📘 **[Facebook Page](https://www.facebook.com/profile.php?id=61564485196765)** — TizWildin / GareBearProductionz updates and Media  
-
-🎧 [Awesome Audio Lists](https://github.com/GareBear99/awesome-audio-lists) — even more audio lists, submission routes, and promotional directories
+>
+> 🎧 [Awesome Audio Lists](https://github.com/GareBear99/awesome-audio-lists) — even more audio lists, submission routes, and promotional directories
 
 <div align="center">
   <a href="docs/FEATURED_ON.md"><sub><b>⭐ Featured / submitted on</b> — full tracker →</sub></a><br>
   <a href="https://github.com/GareBear99/awesome-audio-plugins-dev"><img src="https://img.shields.io/badge/Listed-Awesome_Audio_Dev_List-6C7BBD?style=for-the-badge&logo=awesomelists&logoColor=white" alt="Listed on Awesome Audio Plugins Dev List" /></a>
   <a href="https://github.com/GareBear99/awesome-audio-lists"><img src="https://img.shields.io/badge/Listed-Awesome_Audio_Lists-1f6feb?style=for-the-badge&logo=awesomelists&logoColor=white" alt="Listed on Awesome Audio Lists" /></a>
   <a href="https://youtube.com/shorts/iydhnJxGihM"><img src="https://img.shields.io/badge/Watch-GlueMaid_Lite_Short-ff0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the GlueMaid Lite Short" /></a>
+  <br>
   <a href="https://garebear99.github.io/GlueMaid/"><img src="https://img.shields.io/badge/Website-GlueMaid-d8a84e?style=for-the-badge&logo=githubpages&logoColor=white" alt="GlueMaid website" /></a>
   <a href="docs/SUBMISSIONS_2026.md"><img src="https://img.shields.io/badge/Submission_Tracker-2026-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="GlueMaid submission tracker" /></a>
 </div>
