@@ -48,9 +48,7 @@ editorial or maintainer decision.
 ## Pending submissions
 
 - KVR Audio product listing — Gary personally; KVR requires Gary personally.
-- Open Audio Stack/StudioRack — metadata prepared (screenshot JPEG,
-  FLAC preview, exact release hashes); PR not yet submitted pending
-  Gary's go-ahead on the flagged registry instructions.
+- Open Audio Stack/StudioRack — PR submitted https://github.com/open-audio-stack/open-audio-stack-registry/pull/1165 awaiting maintainer; submitted is not coverage.
 - AudioApp.cn — verified submission address exists, but blocked on
   terms (real name/address/postcode/telephone and an exclusivity
   guarantee incompatible with simultaneous release); not sent.
