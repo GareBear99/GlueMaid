@@ -35,6 +35,11 @@ editorial or maintainer decision.
   (Category: Content tip; site confirmed "Thanks for contacting
   us! We will be in touch with you shortly."); awaiting editorial
   decision. Submitted is not coverage.
+- Audio Plugin Guy — New Product news submission 2026-12-25
+  through the site's submission form; the AI-use question was
+  answered "AI was not used"; site confirmed "Thank you for
+  submitting your news!" Awaiting editorial decision. Submitted
+  is not coverage.
 - webprofusion/OpenAudio — submitted 2026-12-24, issue
   https://github.com/webprofusion/OpenAudio/issues/710, automation PR
   https://github.com/webprofusion/OpenAudio/pull/711 awaiting maintainer.
