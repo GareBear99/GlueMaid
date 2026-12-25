@@ -33,7 +33,7 @@ merges it.
 | Route | Status | Notes |
 |---|---|---|
 | Rekkerd.org | Submitted 2026-12-24 | Returning-developer pitch; Rekkerd covered FreeEQ8 on 2026-05-19. Coverage is Ronnie's decision; no follow-up nagging |
-| Bedroom Producers Blog | Submitted 2026-12-24 | Submitted by email to the published address; awaiting editorial decision |
+| Bedroom Producers Blog | Submitted 2026-12-24 by email; on-site contact form submitted 2026-12-25 | BPB requires the form on site: submitted once through https://bedroomproducersblog.com/contact/ (Category: Content tip), site confirmed "Thanks for contacting us! We will be in touch with you shortly."; the earlier email was disclosed in the form message as the same submission. Awaiting editorial decision; submitted is not coverage |
 | webprofusion/OpenAudio | Submitted 2026-12-24 | Issue https://github.com/webprofusion/OpenAudio/issues/710; automation PR https://github.com/webprofusion/OpenAudio/pull/711 awaiting maintainer |
 | ad-si/awesome-music-production | PR submitted 2026-12-24 | https://github.com/ad-si/awesome-music-production/pull/372 awaiting maintainer; adoption caveat disclosed in the PR (7 stars; list guideline is 100 stars or coverage) |
 | sudara/awesome-juce | PR submitted 2026-12-24 | https://github.com/sudara/awesome-juce/pull/85 awaiting maintainer |

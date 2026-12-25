@@ -30,8 +30,11 @@ editorial or maintainer decision.
 
 - Rekkerd.org — submitted 2026-12-24 as a returning developer
   (Rekkerd covered FreeEQ8 on 2026-05-19).
-- Bedroom Producers Blog — submitted 2026-12-24 by email to the
-  published address; awaiting editorial decision.
+- Bedroom Producers Blog — submitted 2026-12-24 by email, then
+  through BPB's on-site contact form on 2026-12-25 as BPB requires
+  (Category: Content tip; site confirmed "Thanks for contacting
+  us! We will be in touch with you shortly."); awaiting editorial
+  decision. Submitted is not coverage.
 - webprofusion/OpenAudio — submitted 2026-12-24, issue
   https://github.com/webprofusion/OpenAudio/issues/710, automation PR
   https://github.com/webprofusion/OpenAudio/pull/711 awaiting maintainer.
