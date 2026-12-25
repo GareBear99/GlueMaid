@@ -105,9 +105,9 @@ Tested in Ableton Live — AU and VST3 load, editor and audible gain reduction v
 
 ### ⬇️ Download Now — Free
 
-<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_ZIP_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
-<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Windows_ZIP_(VST3)-6c7bbd?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
-<a href="https://github.com/GareBear99/GlueMaid/releases"><img src="https://img.shields.io/badge/⬇_Linux_ZIP_(VST3)-eab308?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases/download/v1.0.0-alpha/GlueMaid-v1.0.0-alpha-macOS-universal.dmg"><img src="https://img.shields.io/badge/⬇_macOS_DMG_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS DMG" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases/download/v1.0.0-alpha/GlueMaid-v1.0.0-alpha-VST3-Windows-x86_64.zip"><img src="https://img.shields.io/badge/⬇_Windows_ZIP_(VST3)-6c7bbd?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows" /></a>
+<a href="https://github.com/GareBear99/GlueMaid/releases/download/v1.0.0-alpha/GlueMaid-v1.0.0-alpha-VST3-Linux-x86_64.zip"><img src="https://img.shields.io/badge/⬇_Linux_ZIP_(VST3)-eab308?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux" /></a>
 
 **[All releases →](https://github.com/GareBear99/GlueMaid/releases)**
 
@@ -268,7 +268,7 @@ GlueMaid Lite release and updates automatically to newer versions.
 - **[docs/RELEASE_PACKET.md](docs/RELEASE_PACKET.md)** — prepared,
   unpublished itch.io / KVR release packet.
 - **[docs/RELEASE_NOTES_1.0.0_ALPHA.md](docs/RELEASE_NOTES_1.0.0_ALPHA.md)**
-  — draft Alpha release notes.
+  — Alpha release notes.
 - **[docs/SIGNING.md](docs/SIGNING.md)** — signing and notarization
   sequence and current status.
 - **[docs/FEATURED_ON.md](docs/FEATURED_ON.md)** — featured / submitted-on
@@ -337,9 +337,10 @@ Real-time safety, in brief:
   **SPSC ring** for gain-reduction history — if the editor falls behind,
   display data is dropped rather than audio ever being delayed.
 - **Oversized host blocks** are processed in chunks of at most 512
-  samples through non-owning buffer views. Scratch storage is sized in
-  `prepareToPlay`; if processing starts before prepare has been called,
-  that scratch storage can allocate on the audio thread.
+  samples through non-owning buffer views. Scratch storage is
+  pre-sized to that fixed chunk in the constructor, so the process
+  callback allocates nothing on the audio thread even if a host calls
+  it before `prepareToPlay`.
 - **Continuous integration** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
   runs the lock-free stress test, checks the measurement harness, and
   builds Linux VST3/Standalone plus macOS universal AU/VST3/Standalone
@@ -440,9 +441,10 @@ crest analysis, at unconditional zero latency.
   gain-reduction queue — the audio thread never locks or waits on the UI
 - Allocation-free sidechain coefficient updates, cached parameter pointers
 - Oversized host blocks processed in chunks of at most 512 samples;
-  scratch storage can allocate if processing starts before `prepareToPlay`
-  has been called; NaN/Inf samples
-  treated as silence
+  scratch storage is constructor-pre-sized to that fixed chunk, so
+  processing allocates nothing even before `prepareToPlay`;
+  non-finite samples are sanitised to silence for processing and
+  finite samples are bounded to +/-64 before the detector
 
 ### DSP Specifications
 | Spec | Value |
@@ -923,7 +925,7 @@ Maid suite is planned at $99 USD, and the suite is planned at $50 USD during hol
 ## 🤝 Contributing
 
 Issues and pull requests welcome. Keep the audio thread lock-free and
-allocation-free in steady state (scratch storage is sized in `prepareToPlay`), and run the measurement harness before submitting DSP
+allocation-free (scratch storage is constructor-pre-sized to the fixed 512-sample chunk), and run the measurement harness before submitting DSP
 changes.
 
 ## 📝 Changelog

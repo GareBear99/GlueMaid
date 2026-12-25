@@ -42,8 +42,9 @@ definition alone is not evidence of a green run.
       `.github/workflows/build.yml` where the tag guard accepts
       exactly `v1.0.0-alpha` (derived from the CMake version), the
       three OS jobs upload artefacts only, and the final collect job
-      creates ONE draft prerelease attaching exactly the 10 expected
-      artefacts with checksums verified. Workflow code alone is not
+      creates ONE draft prerelease attaching exactly the 11 expected
+      artefacts (macOS DMG first, then the per-format archives and
+      per-OS SHA256SUMS files) with checksums verified. Workflow code alone is not
       proof; this gate needs the run's evidence.
 
 ## Gate 2 — Host trust (DAW load + state save/restore)
@@ -121,7 +122,7 @@ CRUSH and Smart Glue still on.
 - [ ] JUCE licence election confirmed for the distributed binaries
       (AGPLv3 or commercial JUCE 8 EULA tier) and stated in the
       release notes (see SIGNING.md).
-- [ ] Exact artefact approval: the exact commit, the exact 10 release
+- [ ] Exact artefact approval: the exact commit, the exact 11 release
       artefacts and their SHA-256 hashes approved for publication;
       approval does not carry over to rebuilt or re-signed artefacts.
 - [ ] Gatekeeper instructions present in the release notes and FAQ

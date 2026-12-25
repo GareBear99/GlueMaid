@@ -10,6 +10,24 @@ Changelog layout — and version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with
 pre-release suffixes. Headings use the exact git tag form.
 
+## [Unreleased]
+
+### Documentation and website parity pass (2026-12-25)
+
+- Website paper brought back into line with the corrected
+  `docs/PAPER.md`: continuous antiderivative form at the ceiling join,
+  instant-attack peak-hold crest estimator, exact true-peak estimator
+  specification, constructor-pre-sized scratch storage, and the ARC
+  Audio Bench CRUSH density verdict (pass on transient programme,
+  fail on already-dense material, recorded).
+- README real-time-safety wording corrected to the same
+  constructor-pre-sized scratch behaviour, and the per-operating-system
+  download buttons now link directly to their release artefacts
+  (macOS installer DMG first).
+- Release gates corrected from ten to the eleven published artefacts.
+- No DSP, panel, preset or artefact change in this pass; the
+  v1.0.0-alpha binaries are unchanged.
+
 ## [v1.0.0-alpha] — pre-release 2026-12-23
 
 ### Smooth panel + stronger CRUSH (2026-12-23)

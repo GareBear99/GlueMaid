@@ -140,7 +140,7 @@ signing decision in SIGNING.md is taken first.)
 - [ ] JUCE licence election confirmed and stated in the release notes
 - [ ] Windows/Linux unsigned statements and minimum-version /
       glibc-floor statements in the release notes
-- [ ] Exact commit, exact 10 artefacts and SHA-256 hashes approved
+- [ ] Exact commit, exact 11 artefacts (macOS DMG first) and SHA-256 hashes approved
 - [x] Editor screenshots from the real plugin (not a mock) for README +
       listing — all three themes recaptured at the then-current commit with five
       knobs (Range fourth), six buttons (Feedback fifth) and the
