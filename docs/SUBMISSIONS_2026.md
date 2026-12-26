@@ -52,7 +52,7 @@ merges it.
 
 | Route | Status | Notes |
 |---|---|---|
-| Open Audio Stack / StudioRack | PR submitted, pending maintainer review | 2026-12-25 | [PR](https://github.com/open-audio-stack/open-audio-stack-registry/pull/1165); registry entry validated locally before submission. Submitted is not listed and is not coverage. FreeEQ8 is listed |
+| Open Audio Stack / StudioRack | **Merged and listed** | 2026-12-25 | [PR #1165](https://github.com/open-audio-stack/open-audio-stack-registry/pull/1165) merged; registry entry live and verified at https://open-audio-stack.github.io/open-audio-stack-registry/plugins/garebear99/gluemaid-lite (all platforms: macOS, Windows and Linux). StudioRack site page pending rebuild. FreeEQ8 is listed |
 | guaud.com | No verified editorial email | No verified editorial email address; on-site route only. Curated free VST3 list; listed FreeEQ8 unsolicited; Chinese listing line ready |
 | geekaifree / BookShelf | No verified editorial email | No verified editorial email address; on-site route only. Listed FreeEQ8 unsolicited; music-production listing line ready |
 | AlternativeTo | Wave 2 | Account/form route; confirmed absent for FreeEQ8; verified-email account required |
